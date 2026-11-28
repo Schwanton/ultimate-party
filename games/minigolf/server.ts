@@ -10,7 +10,7 @@ export const COLORS = ['#E8364F', '#3B7BE8', '#FFC93C', '#F28C28', '#9B5DE5', '#
 export const NP = 8, NF = 8, NS = 6, NJ = 6, NC2 = 8;
 export interface Design { c: number; p: number; c2: number; f: number; s: number; j: number }
 
-const T = { intro: 7, designer: 60, preview: 5, card: 9, holeInfo: 2.5 };
+const T = { intro: 7, designer: 60, preview: 7, card: 9, holeInfo: 2.5 };
 const TICK = 1 / 30;
 const SUB = Math.round(TICK / DT);
 

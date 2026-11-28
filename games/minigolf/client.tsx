@@ -20,6 +20,22 @@ function bbox(h: Hole) {
   return { x0: x0 - 30, y0: y0 - 30, x1: x1 + 30, y1: y1 + 30 };
 }
 
+/** Vorschau: kurz die ganze Bahn, dann vom Abschlag zum Loch fliegen und wieder herauszoomen */
+const PREVIEW_MS = 7000;
+function camera(h: Hole, box: { x0: number; y0: number; x1: number; y1: number }, t: number) {
+  const ease = (v: number) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v));
+  const full = { x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2, z: 1 };
+  const [tx, ty] = scr(h, ...h.tee), [cx, cy] = scr(h, ...h.cup);
+  const Z = Math.min(2.4, Math.max(1.5, (box.x1 - box.x0) / 420));
+  const mix = (a: typeof full, b: typeof full, u: number) => ({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, z: a.z + (b.z - a.z) * u });
+  const tee = { x: tx, y: ty, z: Z }, cup = { x: cx, y: cy - 10, z: Z };
+  if (t < 1.6) return full;
+  if (t < 2.6) return mix(full, tee, ease(t - 1.6));
+  if (t < 4.9) { const u = ease((t - 2.6) / 2.3); const c = mix(tee, cup, u); c.z -= Math.sin(Math.PI * u) * Z * 0.25; return c; }
+  if (t < 5.9) return mix(cup, full, ease(t - 4.9));
+  return full;
+}
+
 function BallIcon({ design, size }: { design?: DesignLike; size: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -80,7 +96,7 @@ function HostDesigner({ view, t, player }: HostViewProps) {
   );
 }
 
-function HostHole({ view, t, player }: HostViewProps) {
+function HostHole({ view, t, player, room }: HostViewProps) {
   const hole = getHole(view.set, view.holeIdx);
   const th = theme(view.set);
   const stat = useStatic(hole, th);
@@ -91,14 +107,19 @@ function HostHole({ view, t, player }: HostViewProps) {
   const W = 1240, H = 610, SIDE = 270;
   const box = useMemo(() => bbox(hole), [hole]);
   const sc = Math.min((W - SIDE - 20) / (box.x1 - box.x0), H / (box.y1 - box.y0));
-  const ox = (W - SIDE - (box.x1 - box.x0) * sc) / 2 - box.x0 * sc, oy = (H - (box.y1 - box.y0) * sc) / 2 - box.y0 * sc;
-  const st = useRef({ prev: null as Frame | null, cur: null as Frame | null, at: 0, rollAt: 0, trails: new Map<string, Pt[]>(), bursts: [] as Burst[], key: '' });
+  const st = useRef({ prev: null as Frame | null, cur: null as Frame | null, at: 0, rollAt: 0, trails: new Map<string, Pt[]>(), bursts: [] as Burst[], key: '', pvAt: 0, pvKey: 0 });
 
   useEffect(() => {
     const s = st.current;
     const key = `${view.holeNo}-${view.turn}`;
     if (s.key !== key) { s.key = key; s.trails.clear(); s.prev = s.cur = null; }
-  }, [view.holeNo, view.turn]);
+    if (view.phase === 'preview' && s.pvKey !== view.holeNo) {
+      s.pvKey = view.holeNo;
+      // Kamerafahrt an der restlichen Vorschauzeit ausrichten (falls der TV mitten drin neu lädt)
+      const left = view.previewUntil ? Math.max(0, view.previewUntil - Date.now()) : PREVIEW_MS;
+      s.pvAt = performance.now() - Math.max(0, PREVIEW_MS - left);
+    }
+  }, [view.holeNo, view.turn, view.phase]);
   useEffect(() => {
     const s = st.current;
     if (!frame || frame.k !== view.holeNo - 1) return;
@@ -109,6 +130,7 @@ function HostHole({ view, t, player }: HostViewProps) {
       for (const e of new Set(evs)) {
         if (e === 'wall') sfx.custom((x) => x.tone(900, 0.04, { type: 'square', vol: 0.06 }));
         if (e === 'bump') sfx.custom((x) => x.tone(500, 0.12, { type: 'sine', vol: 0.14, to: 1200 }));
+        if (e === 'tele') { s.trails.delete(id); sfx.custom((x) => { x.tone(400, 0.25, { type: 'sine', vol: 0.12, to: 1600 }); x.tone(1600, 0.2, { type: 'triangle', vol: 0.08, at: 0.18, to: 600 }); }); }
         if (e === 'jump') sfx.custom((x) => x.tone(300, 0.3, { type: 'sine', vol: 0.12, to: 900 }));
         if (e === 'splash') sfx.custom((x) => { x.noise(0.35, { filter: 700, vol: 0.25 }); x.tone(220, 0.25, { type: 'sine', vol: 0.12, to: 80 }); });
         if (e === 'cup' && i >= 0) {
@@ -133,11 +155,12 @@ function HostHole({ view, t, player }: HostViewProps) {
       const n = performance.now();
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, W, H);
-      g.save(); g.translate(ox, oy); g.scale(sc, sc);
+      const cam = view.phase === 'preview' ? camera(hole, box, (n - s.pvAt) / 1000) : { x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2, z: 1 };
+      g.save(); g.translate((W - SIDE) / 2, H / 2); g.scale(sc * cam.z, sc * cam.z); g.translate(-cam.x, -cam.y);
       if (stat) g.drawImage(stat, 0, 0, hole.w, hole.h);
       const rolling = view.phase === 'roll' && s.cur && s.cur.turn === view.turn;
       const tRoll = rolling ? (n - s.rollAt) / 1000 : 0;
-      drawMills(g, hole, th, tRoll, view.turn);
+      drawMills(g, hole, th, tRoll, view.turn, undefined, n / 1000);
       const lerp = s.prev && s.cur ? Math.min(1, (n - s.at) / 34) : 1;
       ids.forEach((id, i) => {
         if ((view.inCup as string[]).includes(id) && !(rolling && s.cur!.b[i][4] === 0)) return;
@@ -145,7 +168,8 @@ function HostHole({ view, t, player }: HostViewProps) {
         if (rolling && s.cur) {
           const c = s.cur.b[i], p = s.prev?.b[i] ?? c;
           if (c[4]) return;
-          x = p[0] + (c[0] - p[0]) * lerp; y = p[1] + (c[1] - p[1]) * lerp; air = c[2]; rot = c[3] / 10;
+          const jump = Math.hypot(c[0] - p[0], c[1] - p[1]) > 60; // Teleporter: nicht über die Bahn gleiten
+          x = jump ? c[0] : p[0] + (c[0] - p[0]) * lerp; y = jump ? c[1] : p[1] + (c[1] - p[1]) * lerp; air = c[2]; rot = c[3] / 10;
         } else {
           const pp = view.pos[id]; if (!pp) return; [x, y] = pp;
         }
@@ -154,6 +178,7 @@ function HostHole({ view, t, player }: HostViewProps) {
         if (rolling) {
           const tr = s.trails.get(id) ?? [];
           const last = tr[tr.length - 1];
+          if (last && Math.hypot(last[0] - sx, last[1] - sy) > 80) tr.length = 0;
           if (!last || Math.hypot(last[0] - sx, last[1] - sy) > 4) { tr.push([sx, sy]); if (tr.length > 26) tr.shift(); s.trails.set(id, tr); }
           drawTrail(g, tr, d, COLORS);
         }
@@ -170,17 +195,18 @@ function HostHole({ view, t, player }: HostViewProps) {
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [stat, view, sc, ox, oy]);
+  }, [stat, view, sc, box]);
 
   const cd = view.countdownUntil && now < view.countdownUntil ? Math.ceil((view.countdownUntil - now) / 1000) : 0;
   const preview = view.phase === 'preview';
+  const showPanel = preview && (!view.previewUntil || view.previewUntil - now > PREVIEW_MS - 1700);
   const notReady = ids.filter((id) => !(view.ready as string[]).includes(id) && !(view.inCup as string[]).includes(id));
   return (
     <div style={{ flex: 1, position: 'relative', overflow: 'hidden', background: th.bg, borderRadius: 18 }}>
       <canvas ref={ref} style={{ position: 'absolute', left: 0, top: 50, width: W, height: H }} aria-hidden="true" />
       <div style={{ position: 'absolute', left: 20, top: 10, display: 'flex', alignItems: 'baseline', gap: 14, fontFamily: FONT, color: th.ink }}>
         <span style={{ background: th.ink, color: th.bg, fontWeight: 800, fontSize: 22, padding: '2px 14px', borderRadius: 10 }}>{t('hole', { n: view.holeNo, total: view.total })}</span>
-        <span style={{ fontWeight: 800, fontSize: 30 }}>{hole.name[props.room.lang] ?? hole.name.de}</span>
+        <span style={{ fontWeight: 800, fontSize: 30 }}>{hole.name[room.lang as "de" | "en"] ?? hole.name.de}</span>
         <span style={{ fontWeight: 600, fontSize: 22, color: th.accent }}>{t('par', { n: hole.par })}</span>
       </div>
       {!preview && (
@@ -189,10 +215,10 @@ function HostHole({ view, t, player }: HostViewProps) {
           <span>{t('turn', { n: view.turn + 1 })} · {view.phase === 'roll' ? t('rolling') : cd && notReady.length === 1 ? t('allButOne', { name: player(notReady[0])?.name ?? '' }) : t('aiming')}</span>
         </div>
       )}
-      {preview && (
+      {showPanel && (
         <div className="anim-pop" style={{ position: 'absolute', left: '40%', top: '45%', transform: 'translate(-50%,-50%)', background: th.panel, color: th.ink, border: `6px solid ${th.wood}`, borderRadius: 26, padding: '20px 40px', textAlign: 'center', fontFamily: FONT }}>
           <div style={{ fontSize: 26, fontWeight: 600 }}>{t('hole', { n: view.holeNo, total: view.total })}</div>
-          <div style={{ fontSize: 52, fontWeight: 800 }}>{hole.name[props.room.lang] ?? hole.name.de}</div>
+          <div style={{ fontSize: 52, fontWeight: 800 }}>{hole.name[room.lang as "de" | "en"] ?? hole.name.de}</div>
           <div style={{ fontSize: 30, fontWeight: 800, color: th.accent }}>{t('par', { n: hole.par })}</div>
         </div>
       )}
@@ -397,6 +423,7 @@ function PhoneAim({ view, t, send }: ControllerViewProps) {
       g.save(); g.setLineDash([2, 10]); g.lineCap = 'round'; g.lineWidth = 4;
       const nB = path.bounced ? Math.max(1, pts.length - 12) : pts.length;
       for (let i = 1; i < pts.length; i++) {
+        if (Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) > 60) continue;
         g.strokeStyle = `rgba(255,248,231,${i < nB ? 1 : Math.max(0, 1 - (i - nB) / 12)})`;
         g.beginPath(); g.moveTo(...pts[i - 1]); g.lineTo(...pts[i]); g.stroke();
       }

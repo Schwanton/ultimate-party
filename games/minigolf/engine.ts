@@ -10,6 +10,10 @@ export interface Circle { x: number; y: number; r: number }
 /** Band quer zur Laufrichtung: dir 'x+' = es geht in +x-Richtung (bergab beim Hang, bergauf bei der Schanze) */
 export interface Band extends Rect { dir: 'x+' | 'x-' | 'y+' | 'y-' }
 export interface Mill { x: number; y: number; len: number; speed: number; phase: number }
+/** Teleporter: wer in a hineinrollt, kommt bei b heraus (nur in eine Richtung). out = Austrittsrichtung (Bogenmaß), sonst bleibt die Richtung */
+export interface Portal { a: Pt; b: Pt; out?: number }
+/** Schiebetor: Wandstück, das zwischen Ruhelage und Ruhelage + (dx, dy) hin und her gleitet */
+export interface Gate { x1: number; y1: number; x2: number; y2: number; dx: number; dy: number; period: number; phase: number }
 export interface Step { x1: number; y1: number; x2: number; y2: number; /** Seite, auf die man hinunterfällt: Normale (nx, ny) */ nx: number; ny: number }
 export interface Hole {
   name: { de: string; en: string };
@@ -32,6 +36,10 @@ export interface Hole {
   mills?: Mill[];
   bumpers?: Circle[];
   turbos?: Band[];
+  /** Förderbänder: schieben den Ball gleichmäßig in Pfeilrichtung */
+  belts?: Band[];
+  portals?: Portal[];
+  gates?: Gate[];
 }
 
 export const BALL_R = 10;
@@ -45,6 +53,8 @@ const RUBBER = 1.05;
 const JUMP_SPEED = 330;
 const STOP_SPEED = 5;
 export const ROLL_MAX = 10;
+export const PORTAL_R = 22;
+export const BELT_V = 210;
 
 const isCircle = (s: Rect | Circle): s is Circle => (s as Circle).r !== undefined;
 export function inShape(s: Rect | Circle, x: number, y: number) {
@@ -66,6 +76,13 @@ export function bandDir(b: Band): Pt {
   return b.dir === 'x+' ? [1, 0] : b.dir === 'x-' ? [-1, 0] : b.dir === 'y+' ? [0, 1] : [0, -1];
 }
 const bandLen = (b: Band) => (b.dir[0] === 'x' ? b.w : b.h);
+
+/** Schiebetor zur Zeit t: Strecke und Geschwindigkeit */
+export function gateAt(gt: Gate, t: number, turn: number): { seg: [number, number, number, number]; v: Pt } {
+  const w = (2 * Math.PI) / gt.period, a = w * t + gt.phase + turn * 0.9;
+  const s = (1 - Math.cos(a)) / 2, ds = (w * Math.sin(a)) / 2;
+  return { seg: [gt.x1 + gt.dx * s, gt.y1 + gt.dy * s, gt.x2 + gt.dx * s, gt.y2 + gt.dy * s], v: [gt.dx * ds, gt.dy * ds] };
+}
 
 /** Mühlenflügel als Strecken zur Zeit t (Sekunden seit Rollbeginn) */
 export function millBlades(m: Mill, t: number, turn: number): [number, number, number, number][] {
@@ -98,12 +115,14 @@ export interface BallState {
   sx: number; sy: number;
   splash: number; // Anzahl Wasser in diesem Schlag
   walls: number; // Bandenkontakte
+  /** gerade aus diesem Teleporter gekommen (bis der Ball den Ausgang verlassen hat) */
+  tp: number;
 }
 
 export function newBall(x: number, y: number, angle: number, power: number): BallState {
   const p = Math.max(0, Math.min(1, power));
   const sp = MAX_SPEED * p * p * 0.85 + MAX_SPEED * p * 0.15;
-  return { x, y, vx: Math.cos(angle) * sp, vy: Math.sin(angle) * sp, air: 0, rot: 0, done: sp < 1, inCup: false, sx: x, sy: y, splash: 0, walls: 0 };
+  return { x, y, vx: Math.cos(angle) * sp, vy: Math.sin(angle) * sp, air: 0, rot: 0, done: sp < 1, inCup: false, sx: x, sy: y, splash: 0, walls: 0, tp: -1 };
 }
 
 function collideSeg(b: BallState, s: [number, number, number, number], rest: number, vel: Pt = [0, 0]) {
@@ -128,7 +147,13 @@ function collideSeg(b: BallState, s: [number, number, number, number], rest: num
   return false;
 }
 
-/** Ein Teilschritt. t = Zeit seit Rollbeginn. Gibt Ereignisse zurück ('wall' | 'splash' | 'cup' | 'jump' | 'bump') */
+/** Förderband unter dem Ball: Bandgeschwindigkeit, sonst null */
+function beltVel(h: Hole, x: number, y: number): Pt | null {
+  for (const bl of h.belts ?? []) if (bandT(bl, x, y) >= 0) { const [dx, dy] = bandDir(bl); return [dx * BELT_V, dy * BELT_V]; }
+  return null;
+}
+
+/** Ein Teilschritt. t = Zeit seit Rollbeginn. Gibt Ereignisse zurück ('wall' | 'splash' | 'cup' | 'jump' | 'bump' | 'tele') */
 export function stepBall(h: Hole, walls: [number, number, number, number][], b: BallState, t: number, turn: number, ev?: string[]) {
   if (b.done || b.inCup) return;
   const sp0 = Math.hypot(b.vx, b.vy);
@@ -175,17 +200,20 @@ export function stepBall(h: Hole, walls: [number, number, number, number][], b: 
   }
   b.vx += ax * DT;
   b.vy += ay * DT;
-  // Reibung
+  // Reibung (auf dem Förderband gegenüber dem Band: dort nimmt das Band den Ball mit)
   let fr: readonly [number, number] = FR.base;
   if ((h.sand ?? []).some((s) => inShape(s, b.x, b.y))) fr = FR.sand;
   else if ((h.ice ?? []).some((s) => inShape(s, b.x, b.y))) fr = FR.ice;
-  let sp = Math.hypot(b.vx, b.vy);
-  if (sp > 0) {
-    const ns = Math.max(0, sp * Math.exp(-fr[0] * DT) - fr[1] * DT);
-    b.vx *= ns / sp;
-    b.vy *= ns / sp;
-    sp = ns;
+  const bv = beltVel(h, b.x, b.y);
+  const ux = bv ? bv[0] : 0, uy = bv ? bv[1] : 0;
+  let rvx = b.vx - ux, rvy = b.vy - uy;
+  const rs = Math.hypot(rvx, rvy);
+  if (rs > 0) {
+    const ns = Math.max(0, rs * Math.exp(-fr[0] * (bv ? 3 : 1) * DT) - fr[1] * (bv ? 3 : 1) * DT);
+    rvx *= ns / rs; rvy *= ns / rs;
   }
+  b.vx = rvx + ux; b.vy = rvy + uy;
+  let sp = Math.hypot(b.vx, b.vy);
   const ox = b.x, oy = b.y;
   b.x += b.vx * DT;
   b.y += b.vy * DT;
@@ -209,6 +237,10 @@ export function stepBall(h: Hole, walls: [number, number, number, number][], b: 
   }
   for (const s of walls) if (collideSeg(b, s, REST)) { b.walls++; ev?.push('wall'); }
   for (const s of h.rubber ?? []) if (collideSeg(b, s, RUBBER)) { b.walls++; ev?.push('wall'); }
+  for (const gt of h.gates ?? []) {
+    const { seg, v } = gateAt(gt, t, turn);
+    if (collideSeg(b, seg, REST, v)) { b.walls++; ev?.push('wall'); }
+  }
   for (const m of h.mills ?? []) {
     for (const s of millBlades(m, t, turn)) {
       // Geschwindigkeit des Flügels an der Stelle des Balls
@@ -228,6 +260,17 @@ export function stepBall(h: Hole, walls: [number, number, number, number][], b: 
       ev?.push('bump');
     }
   }
+  // Teleporter
+  (h.portals ?? []).forEach((pt, i) => {
+    if (b.tp === i) { if (Math.hypot(b.x - pt.b[0], b.y - pt.b[1]) > PORTAL_R + BALL_R) b.tp = -1; return; }
+    if (Math.hypot(b.x - pt.a[0], b.y - pt.a[1]) > PORTAL_R - 4) return;
+    const s = Math.max(160, Math.hypot(b.vx, b.vy) * 0.9);
+    const ang = pt.out ?? Math.atan2(b.vy, b.vx);
+    b.x = pt.b[0]; b.y = pt.b[1];
+    b.vx = Math.cos(ang) * s; b.vy = Math.sin(ang) * s;
+    b.tp = i;
+    ev?.push('tele');
+  });
   // Wasser
   if ((h.water ?? []).some((s) => inShape(s, b.x, b.y))) {
     b.splash++;
@@ -243,7 +286,7 @@ export function stepBall(h: Hole, walls: [number, number, number, number][], b: 
     b.vx += ((h.cup[0] - b.x) / cd) * 1800 * DT;
     b.vy += ((h.cup[1] - b.y) / cd) * 1800 * DT;
   }
-  if (sp < STOP_SPEED && Math.hypot(ax, ay) < 60) { b.vx = b.vy = 0; b.done = true; }
+  if (!bv && sp < STOP_SPEED && Math.hypot(ax, ay) < 60) { b.vx = b.vy = 0; b.done = true; }
 }
 
 /** Ganzen Schlag rechnen (für Bots und Zielhilfe). Gibt Weg-Punkte zurück. */
@@ -258,7 +301,7 @@ export function simulate(h: Hole, x: number, y: number, angle: number, power: nu
     stepBall(h, walls, b, t, turn, ev);
     t += DT;
     if (opts.trace && Math.round(t / DT) % 3 === 0) pts.push([b.x, b.y]);
-    if (ev.includes('wall') || ev.includes('bump')) { wallHits++; if (afterWall < 0) afterWall = t; }
+    if (ev.includes('wall') || ev.includes('bump') || ev.includes('tele')) { wallHits++; if (afterWall < 0) afterWall = t; }
     if (opts.stopAfterWall != null && afterWall >= 0 && t - afterWall > opts.stopAfterWall) break;
     if (ev.includes('splash')) break;
   }

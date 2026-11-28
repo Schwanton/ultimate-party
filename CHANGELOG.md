@@ -7,6 +7,8 @@ Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick 
 - Neues Spiel: **Minigolf-Chaos** (1–16 Spieler) – alle spielen gleichzeitig dasselbe Loch. Am Handy zurückziehen wie eine Steinschleuder, mit zwei Pfeilen Richtung und Kraft fein einstellen, „Bereit“ tippen – dann rollen alle Bälle zusammen los und rollen einfach durcheinander durch
 - Am Anfang gestaltet jeder seinen eigenen Golfball: Farbe, Muster, Gesicht, Spur und Jubel beim Einlochen
 - Zwei Sets mit je 9 Löchern: Freizeitpark und Bonbonland – mit Windmühlen, Teichen, Sand, Eis, Hügeln, Hängen, Schanzen, Stufen, Lutscher-Pilzen und Turbo-Pfeilen
+- Außerdem auf manchen Bahnen: Teleporter als riskante Abkürzung, Förderbänder, die den Ball mitnehmen, und Schiebetore, die auf und zu gleiten
+- Vor jedem Loch fliegt die Kamera vom Abschlag zum Loch, damit alle die Bahn sehen
 - Zielhilfe am Handy zeigt den Weg bis kurz nach dem ersten Abpraller; der Countdown startet, wenn alle bis auf einen bereit sind
 - Wertung wie beim echten Minigolf: Am Ende zählt die Scorekarte im Stil des Sets, mit Clubmeister-Stempel und Abzeichen
 

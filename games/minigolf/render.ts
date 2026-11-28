@@ -1,5 +1,5 @@
 /** Zeichnen auf Canvas: Bahn (Schachbrett mit Hügel/Hang), Elemente, Bälle. Gleich für TV und Handy. */
-import { BALL_R, CUP_R, bandDir, bandT, hangOffset, millBlades, type Band, type Hole, type Pt } from './engine';
+import { BALL_R, CUP_R, PORTAL_R, bandDir, bandT, gateAt, hangOffset, millBlades, type Band, type Hole, type Pt } from './engine';
 
 export interface Theme {
   bg: string; dot: string; dot2: string; light: string; dark: string; wood: string; wood2: string; candy: boolean;
@@ -25,6 +25,24 @@ function warp(h: Hole, x: number, y: number): Pt {
   }
   return [X, Y + hangOffset(h, x, y)];
 }
+/** Schanze im Muster: Felder werden zur Kante hin gestaucht (steiler), dahinter liegt das Muster etwas versetzt */
+const RAMP_C = 0.12;
+function rampSquash(h: Hole, x: number, y: number): Pt {
+  for (const rp of h.ramps ?? []) {
+    const [dx, dy] = bandDir(rp);
+    const inCross = dx ? y >= rp.y && y <= rp.y + rp.h : x >= rp.x && x <= rp.x + rp.w;
+    if (!inCross) continue;
+    const L = dx ? rp.w : rp.h;
+    // Abstand ab Steigungsbeginn in Sprungrichtung
+    const d = dx > 0 ? x - rp.x : dx < 0 ? rp.x + rp.w - x : dy > 0 ? y - rp.y : rp.y + rp.h - y;
+    if (d <= 0) continue;
+    const u = Math.min(1, d / L);
+    const shift = d >= L ? RAMP_C * L : RAMP_C * L * u * u * u;
+    x -= dx * shift; y -= dy * shift;
+  }
+  return [x, y];
+}
+const warpPat = (h: Hole, x: number, y: number): Pt => { const [a, b] = rampSquash(h, x, y); return warp(h, a, b); };
 function pathPoly(g: CanvasRenderingContext2D, h: Hole, pts: Pt[], f: (h: Hole, x: number, y: number) => Pt, n = 10) {
   g.beginPath();
   pts.forEach((a, i) => {
@@ -88,7 +106,7 @@ export function renderStatic(h: Hole, th: Theme, scale = 2): HTMLCanvasElement {
   const c = 20;
   for (let j = -2; j < h.h / c + 2; j++) for (let i = -1; i < h.w / c + 1; i++) {
     if ((i + j) % 2) continue;
-    pathPoly(g, h, [[i * c, j * c], [i * c + c, j * c], [i * c + c, j * c + c], [i * c, j * c + c]], warp, 3);
+    pathPoly(g, h, [[i * c, j * c], [i * c + c, j * c], [i * c + c, j * c + c], [i * c, j * c + c]], warpPat, 3);
     g.fill();
   }
   // Hügel-Licht
@@ -148,6 +166,34 @@ export function renderStatic(h: Hole, th: Theme, scale = 2): HTMLCanvasElement {
     g.strokeStyle = th.water2; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 24, y); g.quadraticCurveTo(x - 12, y - 8, x, y); g.quadraticCurveTo(x + 12, y + 8, x + 24, y); g.stroke();
   }
   for (const tb of h.turbos ?? []) chevrons(g, h, tb, '#FFD66B', 0.95);
+  // Förderbänder: Gummiband mit Rollen an beiden Enden (Streifen bewegen sich in drawMills)
+  for (const bl of h.belts ?? []) {
+    const [dx] = bandDir(bl);
+    g.fillStyle = th.candy ? '#6B3E26' : '#3A3F44'; pathPoly(g, h, rectPts(bl), scr, 6); g.fill();
+    g.strokeStyle = th.candy ? '#FFFFFF' : '#C9CED3'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = th.candy ? '#E8364F' : '#8A939B';
+    const rollers: Pt[][] = dx ? [[[bl.x, bl.y], [bl.x, bl.y + bl.h]], [[bl.x + bl.w, bl.y], [bl.x + bl.w, bl.y + bl.h]]] : [[[bl.x, bl.y], [bl.x + bl.w, bl.y]], [[bl.x, bl.y + bl.h], [bl.x + bl.w, bl.y + bl.h]]];
+    for (const [a, b] of rollers) {
+      g.save(); g.lineCap = 'round'; g.strokeStyle = g.fillStyle as string; g.lineWidth = 9;
+      g.beginPath(); g.moveTo(...scr(h, ...a)); g.lineTo(...scr(h, ...b)); g.stroke(); g.restore();
+    }
+  }
+  // Teleporter: Eingang als Strudel-Mulde, Ausgang als Ring (Wirbel bewegt sich in drawMills)
+  for (const pt of h.portals ?? []) {
+    const [ax, ay] = scr(h, ...pt.a), [bx, by] = scr(h, ...pt.b);
+    let gr = g.createRadialGradient(ax, ay, 2, ax, ay, PORTAL_R + 6);
+    gr.addColorStop(0, '#1A0B33'); gr.addColorStop(0.7, '#6A2FD6'); gr.addColorStop(1, 'rgba(155,93,229,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(ax, ay, PORTAL_R + 6, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#C9A8FF'; g.lineWidth = 3; g.beginPath(); g.arc(ax, ay, PORTAL_R, 0, Math.PI * 2); g.stroke();
+    gr = g.createRadialGradient(bx, by, 2, bx, by, PORTAL_R + 6);
+    gr.addColorStop(0, 'rgba(155,93,229,0.15)'); gr.addColorStop(0.75, 'rgba(155,93,229,0.45)'); gr.addColorStop(1, 'rgba(155,93,229,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(bx, by, PORTAL_R + 6, 0, Math.PI * 2); g.fill();
+    g.save(); g.setLineDash([7, 6]); g.strokeStyle = th.candy ? '#7B3FE4' : '#C9A8FF'; g.lineWidth = 4; g.beginPath(); g.arc(bx, by, PORTAL_R, 0, Math.PI * 2); g.stroke(); g.restore();
+    if (pt.out !== undefined) { // kleiner Pfeil: hier geht es raus
+      const c = Math.cos(pt.out), sn = Math.sin(pt.out), ex = bx + c * (PORTAL_R + 14), ey = by + sn * (PORTAL_R + 14);
+      g.fillStyle = th.candy ? '#7B3FE4' : '#C9A8FF'; g.beginPath(); g.moveTo(ex + c * 8, ey + sn * 8); g.lineTo(ex - sn * 7, ey + c * 7); g.lineTo(ex + sn * 7, ey - c * 7); g.closePath(); g.fill();
+    }
+  }
   g.restore();
   // Banden
   const walls = (h.walls ?? []);
@@ -177,7 +223,51 @@ export function renderStatic(h: Hole, th: Theme, scale = 2): HTMLCanvasElement {
   return cv;
 }
 
-export function drawMills(g: CanvasRenderingContext2D, h: Hole, th: Theme, t: number, turn: number, ghostT?: number) {
+/** Bewegte Teile: Mühlen und Schiebetore (zeitgenau wie die Physik), dazu Förderband-Streifen und Teleporter-Wirbel (anim = laufende Uhr in s) */
+export function drawMills(g: CanvasRenderingContext2D, h: Hole, th: Theme, t: number, turn: number, ghostT?: number, anim = t) {
+  for (const bl of h.belts ?? []) {
+    const [dx, dy] = bandDir(bl);
+    const L = dx ? bl.w : bl.h, span = dx ? bl.h : bl.w, gap = 26;
+    const off = ((anim * 210) % gap + gap) % gap;
+    g.save(); g.beginPath();
+    const [x0, y0] = scr(h, bl.x, bl.y), [x1, y1] = scr(h, bl.x + bl.w, bl.y + bl.h);
+    g.rect(x0 + 3, y0 + 3, x1 - x0 - 6, y1 - y0 - 6); g.clip();
+    g.strokeStyle = th.candy ? 'rgba(255,214,107,0.9)' : 'rgba(255,214,107,0.75)'; g.lineWidth = 4; g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let d = -gap + off; d < L + gap; d += gap) {
+      // Winkel in Laufrichtung, quer über das ganze Band
+      const fwd = (dx > 0 || dy > 0) ? d : L - d;
+      const cx = dx ? bl.x + fwd : bl.x + span / 2, cy = dx ? bl.y + span / 2 : bl.y + fwd;
+      const [sx, sy] = scr(h, cx, cy);
+      const half = span / 2 - 8;
+      g.beginPath();
+      g.moveTo(sx - dx * 9 - dy * half, sy - dy * 9 - dx * half); g.lineTo(sx, sy); g.lineTo(sx - dx * 9 + dy * half, sy - dy * 9 + dx * half);
+      g.stroke();
+    }
+    g.restore();
+  }
+  for (const pt of h.portals ?? []) {
+    for (const [p, dir] of [[pt.a, 1], [pt.b, -1]] as [Pt, number][]) {
+      const [x, y] = scr(h, ...p);
+      g.save(); g.translate(x, y); g.rotate(anim * 2.4 * dir);
+      g.strokeStyle = dir > 0 ? 'rgba(230,214,255,0.85)' : 'rgba(230,214,255,0.55)'; g.lineWidth = 2.5; g.lineCap = 'round';
+      for (let k = 0; k < 3; k++) { g.rotate((Math.PI * 2) / 3); g.beginPath(); g.arc(0, 0, PORTAL_R * 0.62, 0, 1.6); g.stroke(); g.beginPath(); g.arc(0, 0, PORTAL_R * 0.3, 0.6, 2); g.stroke(); }
+      g.restore();
+    }
+  }
+  for (const gt of h.gates ?? []) {
+    const bar = (seg: [number, number, number, number]) => {
+      const [x1, y1, x2, y2] = seg;
+      g.save(); g.lineCap = 'round';
+      g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 18; g.beginPath(); g.moveTo(...scr(h, x1 + 3, y1 + 4)); g.lineTo(...scr(h, x2 + 3, y2 + 4)); g.stroke();
+      g.strokeStyle = th.candy ? '#3FC1A8' : '#5C6770'; g.lineWidth = 18; g.beginPath(); g.moveTo(...scr(h, x1, y1)); g.lineTo(...scr(h, x2, y2)); g.stroke();
+      g.strokeStyle = th.candy ? '#FFFFFF' : '#FFD66B'; g.lineWidth = 6; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(...scr(h, x1, y1)); g.lineTo(...scr(h, x2, y2)); g.stroke();
+      g.restore();
+    };
+    // Schiene, auf der das Tor gleitet
+    const mx = (gt.x1 + gt.x2) / 2, my = (gt.y1 + gt.y2) / 2;
+    g.save(); g.strokeStyle = 'rgba(0,0,0,0.22)'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(...scr(h, mx, my)); g.lineTo(...scr(h, mx + gt.dx, my + gt.dy)); g.stroke(); g.restore();
+    bar(gateAt(gt, t, turn).seg);
+  }
   for (const m of h.mills ?? []) {
     if (ghostT !== undefined) {
       g.save(); g.setLineDash([8, 6]); g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 3;
