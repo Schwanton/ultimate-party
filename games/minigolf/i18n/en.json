@@ -63,7 +63,7 @@
   "aim.ready": "Ready",
   "aim.unready": "Not yet",
   "aim.power": "Power",
-  "aim.zoom": "Two fingers: zoom",
+  "aim.zoom": "Two fingers: zoom and move",
   "my.stroke": "your stroke {n}",
   "roll.phone": "Rolling …",
   "cup.phone": "In the cup!",
@@ -84,5 +84,11 @@
   "badge.close": "Closest miss: {name}",
   "me.place": "Place {place} of {of}",
   "me.total": "{n} strokes · {par}",
-  "lookAtTv": "Look at the TV."
+  "lookAtTv": "Look at the TV.",
+  "go.kicker": "Get ready …",
+  "go.title": "Here they go!",
+  "go.phone": "Look at the TV!",
+  "go.phoneSub": "All balls are about to roll.",
+  "aim.waiting": "Ready – waiting for the others",
+  "aim.toBall": "To my ball"
 }

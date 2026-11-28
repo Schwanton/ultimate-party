@@ -266,15 +266,15 @@ export function drawMills(g: CanvasRenderingContext2D, h: Hole, th: Theme, t: nu
     // Schiene, auf der das Tor gleitet
     const mx = (gt.x1 + gt.x2) / 2, my = (gt.y1 + gt.y2) / 2;
     g.save(); g.strokeStyle = 'rgba(0,0,0,0.22)'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(...scr(h, mx, my)); g.lineTo(...scr(h, mx + gt.dx, my + gt.dy)); g.stroke(); g.restore();
-    bar(gateAt(gt, t, turn).seg);
+    bar(gateAt(gt, t).seg);
   }
   for (const m of h.mills ?? []) {
     if (ghostT !== undefined) {
       g.save(); g.setLineDash([8, 6]); g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 3;
-      for (const [x1, y1, x2, y2] of millBlades(m, ghostT, turn)) { g.beginPath(); g.moveTo(...scr(h, x1, y1)); g.lineTo(...scr(h, x2, y2)); g.stroke(); }
+      for (const [x1, y1, x2, y2] of millBlades(m, ghostT)) { g.beginPath(); g.moveTo(...scr(h, x1, y1)); g.lineTo(...scr(h, x2, y2)); g.stroke(); }
       g.restore();
     }
-    for (const [x1, y1, x2, y2] of millBlades(m, t, turn)) {
+    for (const [x1, y1, x2, y2] of millBlades(m, t)) {
       g.lineCap = 'round';
       g.strokeStyle = th.candy ? '#8E5BD9' : '#7A4A22'; g.lineWidth = 22; g.beginPath(); g.moveTo(...scr(h, x1, y1)); g.lineTo(...scr(h, x2, y2)); g.stroke();
       g.strokeStyle = th.candy ? '#FFFFFF' : '#E6DCC8'; g.lineWidth = 15; g.beginPath(); g.moveTo(...scr(h, x1, y1)); g.lineTo(...scr(h, x2, y2)); g.stroke();

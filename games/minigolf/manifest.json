@@ -12,7 +12,7 @@
   "color": "#43A24F",
   "tags": ["action"],
   "sdkVersion": 1,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "UP!",
   "noDeck": true,
   "olympia": { "options": { "loecher": 3 } },

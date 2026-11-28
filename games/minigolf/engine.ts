@@ -47,11 +47,15 @@ export const CUP_R = 14;
 export const MAX_SPEED = 1150;
 export const DT = 1 / 120;
 const G = 950; // Stärke der Hangabtriebskraft
+const HILL_H = 30; // Höhe eines Hügels (h = 1) in Bahn-Pixeln
 const FR = { base: [0.55, 70], sand: [4.5, 320], ice: [0.08, 8] } as const;
 const REST = 0.72;
 const RUBBER = 1.05;
 const JUMP_SPEED = 330;
 const STOP_SPEED = 5;
+/** schneller als das (px/s) über der Lochmitte → der Ball springt drüber */
+export const CUP_IN = 215;
+const CUP_PULL = 2200;
 export const ROLL_MAX = 10;
 export const PORTAL_R = 22;
 export const BELT_V = 210;
@@ -78,21 +82,28 @@ export function bandDir(b: Band): Pt {
 const bandLen = (b: Band) => (b.dir[0] === 'x' ? b.w : b.h);
 
 /** Schiebetor zur Zeit t: Strecke und Geschwindigkeit */
-export function gateAt(gt: Gate, t: number, turn: number): { seg: [number, number, number, number]; v: Pt } {
-  const w = (2 * Math.PI) / gt.period, a = w * t + gt.phase + turn * 0.9;
+export function gateAt(gt: Gate, t: number): { seg: [number, number, number, number]; v: Pt } {
+  const w = (2 * Math.PI) / gt.period, a = w * t + gt.phase;
   const s = (1 - Math.cos(a)) / 2, ds = (w * Math.sin(a)) / 2;
   return { seg: [gt.x1 + gt.dx * s, gt.y1 + gt.dy * s, gt.x2 + gt.dx * s, gt.y2 + gt.dy * s], v: [gt.dx * ds, gt.dy * ds] };
 }
 
-/** Mühlenflügel als Strecken zur Zeit t (Sekunden seit Rollbeginn) */
-export function millBlades(m: Mill, t: number, turn: number): [number, number, number, number][] {
-  const a = m.phase + turn * 0.9 + m.speed * t;
+/** Mühlenflügel als Strecken zur Zeit t (Sekunden der Loch-Uhr) */
+export function millBlades(m: Mill, t: number): [number, number, number, number][] {
+  const a = m.phase + m.speed * t;
   const out: [number, number, number, number][] = [];
   for (let k = 0; k < 2; k++) {
     const c = Math.cos(a + (k * Math.PI) / 2), s = Math.sin(a + (k * Math.PI) / 2);
     out.push([m.x - c * m.len, m.y - s * m.len, m.x + c * m.len, m.y + s * m.len]);
   }
   return out;
+}
+
+/** Takt der beweglichen Teile: danach steht alles wieder gleich (0 = nichts bewegt sich).
+ *  Mühlen mit Kreuzflügeln wiederholen sich nach einer Vierteldrehung. Mehrere Teile auf einem Loch → gleicher Takt nötig. */
+export function holeCycle(h: Hole) {
+  const ps = [...(h.mills ?? []).map((m) => Math.PI / 2 / Math.abs(m.speed)), ...(h.gates ?? []).map((g) => g.period)];
+  return ps.length ? Math.max(...ps) : 0;
 }
 
 export function holeWalls(h: Hole): [number, number, number, number][] {
@@ -117,12 +128,14 @@ export interface BallState {
   walls: number; // Bandenkontakte
   /** gerade aus diesem Teleporter gekommen (bis der Ball den Ausgang verlassen hat) */
   tp: number;
+  /** gerade über dem Loch (für das Lippen-Geräusch) */
+  lip: boolean;
 }
 
 export function newBall(x: number, y: number, angle: number, power: number): BallState {
   const p = Math.max(0, Math.min(1, power));
   const sp = MAX_SPEED * p * p * 0.85 + MAX_SPEED * p * 0.15;
-  return { x, y, vx: Math.cos(angle) * sp, vy: Math.sin(angle) * sp, air: 0, rot: 0, done: sp < 1, inCup: false, sx: x, sy: y, splash: 0, walls: 0, tp: -1 };
+  return { x, y, vx: Math.cos(angle) * sp, vy: Math.sin(angle) * sp, air: 0, rot: 0, done: sp < 1, inCup: false, sx: x, sy: y, splash: 0, walls: 0, tp: -1, lip: false };
 }
 
 function collideSeg(b: BallState, s: [number, number, number, number], rest: number, vel: Pt = [0, 0]) {
@@ -153,8 +166,8 @@ function beltVel(h: Hole, x: number, y: number): Pt | null {
   return null;
 }
 
-/** Ein Teilschritt. t = Zeit seit Rollbeginn. Gibt Ereignisse zurück ('wall' | 'splash' | 'cup' | 'jump' | 'bump' | 'tele') */
-export function stepBall(h: Hole, walls: [number, number, number, number][], b: BallState, t: number, turn: number, ev?: string[]) {
+/** Ein Teilschritt. t = Loch-Uhr in Sekunden (für Mühlen und Tore). Gibt Ereignisse zurück ('wall' | 'splash' | 'cup' | 'jump' | 'bump' | 'tele') */
+export function stepBall(h: Hole, walls: [number, number, number, number][], b: BallState, t: number, ev?: string[]) {
   if (b.done || b.inCup) return;
   const sp0 = Math.hypot(b.vx, b.vy);
   if (b.air > 0) {
@@ -173,8 +186,8 @@ export function stepBall(h: Hole, walls: [number, number, number, number][], b: 
     if (d >= hl.r || d === 0) continue;
     const q = 1 - (d / hl.r) ** 2; // H = h q²  → dH/dd = -4h q d / r²
     const g = (4 * hl.h * q * d) / (hl.r * hl.r);
-    ax += (G * g * dx) / d / 100;
-    ay += (G * g * dy) / d / 100;
+    ax += (G * g * HILL_H * dx) / d;
+    ay += (G * g * HILL_H * dy) / d;
   }
   for (const hg of h.hangs ?? []) {
     const u = bandT(hg, b.x, b.y);
@@ -238,11 +251,11 @@ export function stepBall(h: Hole, walls: [number, number, number, number][], b: 
   for (const s of walls) if (collideSeg(b, s, REST)) { b.walls++; ev?.push('wall'); }
   for (const s of h.rubber ?? []) if (collideSeg(b, s, RUBBER)) { b.walls++; ev?.push('wall'); }
   for (const gt of h.gates ?? []) {
-    const { seg, v } = gateAt(gt, t, turn);
+    const { seg, v } = gateAt(gt, t);
     if (collideSeg(b, seg, REST, v)) { b.walls++; ev?.push('wall'); }
   }
   for (const m of h.mills ?? []) {
-    for (const s of millBlades(m, t, turn)) {
+    for (const s of millBlades(m, t)) {
       // Geschwindigkeit des Flügels an der Stelle des Balls
       const rx = b.x - m.x, ry = b.y - m.y;
       if (collideSeg(b, s, 0.6, [-m.speed * ry, m.speed * rx])) ev?.push('wall');
@@ -281,32 +294,40 @@ export function stepBall(h: Hole, walls: [number, number, number, number][], b: 
   // Loch
   const cd = Math.hypot(b.x - h.cup[0], b.y - h.cup[1]);
   sp = Math.hypot(b.vx, b.vy);
-  if (cd < CUP_R && sp < 560) { b.inCup = true; b.x = h.cup[0]; b.y = h.cup[1]; b.vx = b.vy = 0; ev?.push('cup'); return; }
-  if (cd < CUP_R + BALL_R * 0.6 && sp < 260) { // Rand zieht leicht hinein
-    b.vx += ((h.cup[0] - b.x) / cd) * 1800 * DT;
-    b.vy += ((h.cup[1] - b.y) / cd) * 1800 * DT;
-  }
+  if (cd < CUP_R && cd > 0) {
+    // Über dem Loch: Der Ball sackt ein und wird zur Mitte gezogen. Langsam genug → drin; zu schnell → springt
+    // über das Loch hinweg und rollt mit geänderter Richtung weiter (wie beim echten Minigolf).
+    if (cd < CUP_R - 5 && sp < CUP_IN) { b.inCup = true; b.x = h.cup[0]; b.y = h.cup[1]; b.vx = b.vy = 0; ev?.push('cup'); return; }
+    const pull = CUP_PULL * (1 - cd / CUP_R) + 600;
+    b.vx += ((h.cup[0] - b.x) / cd) * pull * DT;
+    b.vy += ((h.cup[1] - b.y) / cd) * pull * DT;
+    b.vx *= 1 - 1.2 * DT; b.vy *= 1 - 1.2 * DT;
+    if (!b.lip) { b.lip = true; ev?.push('lip'); }
+  } else if (cd < CUP_R + 4 && cd > 0) { // Lochrand gestreift: leichte Ablenkung
+    b.vx += ((h.cup[0] - b.x) / cd) * 500 * DT;
+    b.vy += ((h.cup[1] - b.y) / cd) * 500 * DT;
+  } else b.lip = false;
   if (!bv && sp < STOP_SPEED && Math.hypot(ax, ay) < 60) { b.vx = b.vy = 0; b.done = true; }
 }
 
 /** Ganzen Schlag rechnen (für Bots und Zielhilfe). Gibt Weg-Punkte zurück. */
-export function simulate(h: Hole, x: number, y: number, angle: number, power: number, turn: number, opts: { maxT?: number; trace?: boolean; stopAfterWall?: number } = {}) {
+export function simulate(h: Hole, x: number, y: number, angle: number, power: number, t0: number, opts: { maxT?: number; trace?: boolean; stopAfterWall?: number } = {}) {
   const walls = holeWalls(h);
   const b = newBall(x, y, angle, power);
   const pts: Pt[] = [[x, y]];
-  let t = 0, wallHits = 0, afterWall = -1;
+  let t = 0, wallHits = 0, afterWall = -1, bounceIdx = -1;
   const maxT = opts.maxT ?? ROLL_MAX;
   while (!b.done && !b.inCup && t < maxT) {
     const ev: string[] = [];
-    stepBall(h, walls, b, t, turn, ev);
+    stepBall(h, walls, b, t0 + t, ev);
     t += DT;
     if (opts.trace && Math.round(t / DT) % 3 === 0) pts.push([b.x, b.y]);
-    if (ev.includes('wall') || ev.includes('bump') || ev.includes('tele')) { wallHits++; if (afterWall < 0) afterWall = t; }
+    if (ev.includes('wall') || ev.includes('bump') || ev.includes('tele')) { wallHits++; if (afterWall < 0) { afterWall = t; bounceIdx = pts.length; } }
     if (opts.stopAfterWall != null && afterWall >= 0 && t - afterWall > opts.stopAfterWall) break;
     if (ev.includes('splash')) break;
   }
   pts.push([b.x, b.y]);
-  return { ball: b, pts, wallHits, bounced: afterWall >= 0 };
+  return { ball: b, pts, wallHits, bounced: afterWall >= 0, bounceIdx };
 }
 
 
@@ -359,14 +380,14 @@ export function pathDist(h: Hole, x: number, y: number) {
 }
 
 /** Bester Schlag für einen Bot (Suche über Richtungen und Stärken), mit kleinem Fehler */
-export function botShot(h: Hole, x: number, y: number, turn: number, skill = 0.85) {
+export function botShot(h: Hole, x: number, y: number, t0: number, skill = 0.85) {
   let best = { a: 0, p: 0.5, cost: Infinity };
   const dirs = 40, pows = [0.2, 0.3, 0.4, 0.5, 0.62, 0.75, 0.9];
   const direct = Math.atan2(h.cup[1] - y, h.cup[0] - x);
   for (let i = 0; i < dirs; i++) {
     const a = direct + (i / dirs) * Math.PI * 2;
     for (const p of pows) {
-      const r = simulate(h, x, y, a, p, turn, { maxT: 7 });
+      const r = simulate(h, x, y, a, p, t0, { maxT: 7 });
       const cost = r.ball.inCup ? 0 : r.ball.splash ? 9999 : pathDist(h, r.ball.x, r.ball.y);
       if (cost < best.cost) best = { a, p, cost };
     }

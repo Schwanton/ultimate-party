@@ -2,6 +2,16 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.64.0
+
+- Minigolf-Chaos: Das Spiel füllt jetzt den ganzen Fernseher aus – kein Rand mehr drumherum
+- Minigolf-Chaos: Am Handy lässt sich die Karte mit zwei Fingern zoomen und verschieben, nach dem Zielen auch mit einem Finger neben den Pfeilen. „Zum Ball“ springt zurück
+- Minigolf-Chaos: Hügel wirken jetzt wie echte Hügel – wer seitlich hinauffährt, wird zur Seite abgelenkt
+- Minigolf-Chaos: Das Loch ist schwerer zu treffen. Zu viel Schwung oder nur den Rand gestreift – dann hüpft der Ball drüber oder ändert die Richtung
+- Minigolf-Chaos: Die Ziellinie zeigt nur noch ein Stück des Wegs, man sieht also nicht mehr, ob der Ball reingeht
+- Minigolf-Chaos: Windmühlen und Schiebetore bewegen sich schon beim Zielen. Dein Ball startet genau so, wie die Hindernisse standen, als du „Bereit“ gedrückt hast – auf solchen Bahnen rollen die Bälle deshalb leicht versetzt los
+- Minigolf-Chaos: Wenn alle bereit sind, kommt erst ein kurzes „Achtung – gleich rollen alle!“ am Fernseher, und die Handys sagen „Schau auf den Fernseher!“
+
 ## 0.63.0
 
 - Neues Spiel: **Minigolf-Chaos** (1–16 Spieler) – alle spielen gleichzeitig dasselbe Loch. Am Handy zurückziehen wie eine Steinschleuder, mit zwei Pfeilen Richtung und Kraft fein einstellen, „Bereit“ tippen – dann rollen alle Bälle zusammen los und rollen einfach durcheinander durch

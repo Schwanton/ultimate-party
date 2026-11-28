@@ -4,15 +4,16 @@
  */
 import type { GameContext, GameServerModule } from '@up/sdk';
 import { SETS } from './courses';
-import { BALL_R, CUP_R, DT, ROLL_MAX, botShot, holeWalls, newBall, stepBall, type BallState, type Hole } from './engine';
+import { BALL_R, CUP_R, DT, ROLL_MAX, botShot, holeCycle, holeWalls, newBall, stepBall, type BallState, type Hole } from './engine';
 
 export const COLORS = ['#E8364F', '#3B7BE8', '#FFC93C', '#F28C28', '#9B5DE5', '#19B5A5', '#FF7AB8', '#8BE37A', '#F4F1E8', '#00B4D8', '#B5179E', '#6B3E26', '#FFD6A5', '#7A8B99', '#2B2D9E', '#C9F04A'];
 export const NP = 8, NF = 8, NS = 6, NJ = 6, NC2 = 8;
 export interface Design { c: number; p: number; c2: number; f: number; s: number; j: number }
 
-const T = { intro: 7, designer: 60, preview: 7, card: 9, holeInfo: 2.5 };
+const T = { intro: 7, designer: 60, preview: 7, card: 9, holeInfo: 2.5, go: 2.4 };
 const TICK = 1 / 30;
-const SUB = Math.round(TICK / DT);
+/** höchstens so viele Physik-Schritte pro Ball und Tick (falls der Server einmal hinterherhinkt) */
+const MAX_STEPS = 40;
 
 export default {
   create(ctx: GameContext) {
@@ -30,7 +31,7 @@ export default {
 
     const designs = new Map<string, Design>();
     const designDone = new Set<string>();
-    let phase: 'intro' | 'designer' | 'preview' | 'aim' | 'roll' | 'card' | 'final' = 'intro';
+    let phase: 'intro' | 'designer' | 'preview' | 'aim' | 'go' | 'roll' | 'card' | 'final' = 'intro';
     let k = -1; // aktuelles Loch
     let turn = 0;
     const pos = new Map<string, [number, number]>();
@@ -39,6 +40,10 @@ export default {
     const inCup: string[] = [];
     const shots = new Map<string, { angle: number; power: number }>();
     const ready = new Set<string>();
+    /** Loch-Uhr (Sekunden seit Lochbeginn), zu der jemand „Bereit“ gedrückt hat: so standen Mühlen und Tore beim Zielen */
+    const readyAt = new Map<string, number>();
+    let clock0 = Date.now();
+    const tau = () => (Date.now() - clock0) / 1000;
     let countdownUntil = 0;
     let countdownToken = 0;
     let rollToken = 0;
@@ -77,15 +82,15 @@ export default {
       ctx.setHostView({
         screen: 'hole', set: c.set, holeIdx: c.idx, holeNo: k + 1, total: course.length, par: c.hole.par, phase, turn, maxTurns,
         ids, designs: Object.fromEntries(designs), pos: Object.fromEntries(pos), strokes: Object.fromEntries(strokes),
-        ready: [...ready], inCup: [...inCup], countdownUntil, ...extra,
+        ready: [...ready], inCup: [...inCup], countdownUntil, clock0, ...extra,
       });
     }
     function playerHole(id: string) {
       const c = course[k];
-      const base = { set: c.set, holeIdx: c.idx, holeNo: k + 1, total: course.length, par: c.hole.par, turn, maxTurns, strokes: strokes.get(id) ?? 0, design: designs.get(id), countdownUntil };
+      const base = { set: c.set, holeIdx: c.idx, holeNo: k + 1, total: course.length, par: c.hole.par, turn, maxTurns, strokes: strokes.get(id) ?? 0, design: designs.get(id), countdownUntil, clock0 };
       if (inCup.includes(id)) return { screen: 'inCup', ...base, place: inCup.indexOf(id) + 1 };
       if (phase === 'aim') return { screen: 'aim', ...base, pos: pos.get(id), ready: ready.has(id), shot: shots.get(id) ?? null, others: ids.filter((o) => o !== id && !inCup.includes(o)).map((o) => pos.get(o)) };
-      return { screen: phase === 'roll' ? 'roll' : 'preview', ...base, pos: pos.get(id) };
+      return { screen: phase === 'roll' ? 'roll' : phase === 'go' ? 'go' : 'preview', ...base, pos: pos.get(id) };
     }
     const playersHole = () => ctx.setAllPlayerViews((p) => playerHole(p.id));
 
@@ -98,6 +103,7 @@ export default {
       ready.clear();
       shots.clear();
       countdownUntil = 0;
+      clock0 = Date.now();
       for (const id of ids) { pos.set(id, [...hole().tee] as [number, number]); strokes.set(id, 0); }
       hostHole({ previewUntil: Date.now() + T.preview * 1000 });
       playersHole();
@@ -107,6 +113,7 @@ export default {
     function aim() {
       phase = 'aim';
       ready.clear();
+      readyAt.clear();
       shots.clear();
       countdownUntil = 0;
       countdownToken++;
@@ -118,46 +125,66 @@ export default {
       if (phase !== 'aim') return;
       const act = active().filter(connected);
       const nReady = act.filter((id) => ready.has(id)).length;
-      if (act.length === 0 || nReady >= act.length) return roll();
+      if (act.length === 0 || nReady >= act.length) return go();
       if (!countdownUntil && act.length >= 2 && nReady >= act.length - 1) {
         countdownUntil = Date.now() + countdown * 1000;
         const my = ++countdownToken;
-        ctx.after(countdown, () => my === countdownToken && phase === 'aim' && roll());
+        ctx.after(countdown, () => my === countdownToken && phase === 'aim' && go());
         playersHole();
       }
       hostHole();
+    }
+
+    /** Alle bereit (oder Countdown um): kurz „Achtung!“ am TV, Handys zeigen auf den Fernseher */
+    function go() {
+      phase = 'go';
+      countdownToken++;
+      const now = tau();
+      for (const id of active()) if (shots.has(id) && !readyAt.has(id)) readyAt.set(id, now);
+      hostHole({ goUntil: Date.now() + T.go * 1000 });
+      playersHole();
+      ctx.after(T.go, roll);
     }
 
     function roll() {
       phase = 'roll';
       countdownToken++;
       const turnNo = turn;
-      const balls = new Map<string, BallState>();
+      const C = holeCycle(hole());
+      const tR = tau();
+      const balls = new Map<string, BallState & { t: number; t0: number }>();
       for (const id of active()) {
         const s = shots.get(id);
         const [x, y] = pos.get(id)!;
         if (!s || s.power < 0.02) continue;
         strokes.set(id, (strokes.get(id) ?? 0) + 1);
-        balls.set(id, newBall(x, y, s.angle, s.power));
+        // Mit beweglichen Teilen startet jeder Ball, wenn sie wieder so stehen wie beim Bereit-Drücken
+        const r = readyAt.get(id) ?? tR;
+        const start = C > 0 ? tR + ((((r - tR) % C) + C) % C) : tR;
+        balls.set(id, Object.assign(newBall(x, y, s.angle, s.power), { t: start, t0: start }));
       }
       hostHole();
       playersHole();
       const walls = holeWalls(hole());
-      let t = 0;
       const my = ++rollToken;
+      // Physik-Uhr: rückt je Takt vor und holt die echte Loch-Uhr ein, falls der Server hinterherhinkt
+      // (so bleiben Mühlen am TV und Bälle im Gleichschritt; im Testmodus läuft sie mit den verkürzten Takten schneller)
+      let simT = tR;
       const tick = () => {
         if (my !== rollToken) return;
         const ev: Record<string, string[]> = {};
-        for (let i = 0; i < SUB; i++) {
-          for (const [id, b] of balls) {
+        simT = Math.max(simT + TICK, tau());
+        const target = simT;
+        for (const [id, b] of balls) {
+          for (let i = 0; i < MAX_STEPS && b.t + DT <= target && !b.done && !b.inCup && b.t - b.t0 < ROLL_MAX; i++) {
             const e: string[] = [];
-            stepBall(hole(), walls, b, t, turnNo, e);
+            stepBall(hole(), walls, b, b.t, e);
+            b.t += DT;
             if (e.length) (ev[id] ??= []).push(...e);
             if (e.includes('cup')) { inCup.push(id); if ((strokes.get(id) ?? 0) === 1) stats.get(id)!.ones.push(k); }
           }
-          t += DT;
+          pos.set(id, [b.x, b.y]);
         }
-        for (const [id, b] of balls) pos.set(id, [b.x, b.y]);
         ctx.stream({
           k, turn: turnNo,
           b: ids.map((id) => {
@@ -167,8 +194,8 @@ export default {
           }),
           ev,
         });
-        const moving = [...balls.values()].some((b) => !b.done && !b.inCup);
-        if (moving && t < ROLL_MAX) ctx.after(TICK, tick);
+        const moving = [...balls.values()].some((b) => !b.done && !b.inCup && b.t - b.t0 < ROLL_MAX);
+        if (moving) ctx.after(TICK, tick);
         else finishRoll(balls);
       };
       ctx.after(TICK, tick);
@@ -257,7 +284,16 @@ export default {
         if ((a.type === 'aim' || a.type === 'ready') && phase === 'aim' && !inCup.includes(id)) {
           const angle = Number(a.angle), power = Number(a.power);
           if (Number.isFinite(angle) && Number.isFinite(power)) shots.set(id, { angle, power: Math.max(0, Math.min(1, power)) });
-          if (a.type === 'ready') { if (a.on === false) ready.delete(id); else if (shots.has(id)) ready.add(id); checkReady(); }
+          if (a.type === 'ready') {
+            if (a.on === false) { ready.delete(id); readyAt.delete(id); }
+            else if (shots.has(id)) {
+              ready.add(id);
+              // Zeitpunkt vom Handy (so sah der Spieler Mühlen und Tore), solange er plausibel ist
+              const at = Number(a.at), now = tau();
+              readyAt.set(id, Number.isFinite(at) && Math.abs(at - now) < 2 ? at : now);
+            }
+            checkReady();
+          }
         }
       },
       onPlayerRejoin(id) {
@@ -273,8 +309,9 @@ export default {
         }
         if (view?.screen === 'aim' && !view.ready && phase === 'aim') {
           const [x, y] = pos.get(id)!;
-          const s = botShot(hole(), x, y, turn, 0.8);
-          return { type: 'ready', angle: s.angle, power: s.power, on: true };
+          const at = tau();
+          const s = botShot(hole(), x, y, at, 0.8);
+          return { type: 'ready', angle: s.angle, power: s.power, on: true, at };
         }
         return null;
       },
