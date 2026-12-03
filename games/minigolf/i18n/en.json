@@ -90,5 +90,13 @@
   "go.phone": "Look at the TV!",
   "go.phoneSub": "All balls are about to roll.",
   "aim.waiting": "Ready – waiting for the others",
-  "aim.toBall": "To my ball"
+  "aim.toBall": "To my ball",
+  "intro.free": "Everyone plays the same hole at once – no waiting! Pull back on your phone like a slingshot, fine-tune and tap “Shoot!”. As soon as your ball stops, it's your turn again.",
+  "free.banner": "Everyone at once – fire away!",
+  "lastOne": "Only {name} left on this hole",
+  "aim.shoot": "Shoot!",
+  "status.rolling": "rolling",
+  "out.title": "No strokes left",
+  "out.text": "This hole counts as 10 strokes. Look at the TV.",
+  "aim.bar": "Tap or drag the bar"
 }

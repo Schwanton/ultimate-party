@@ -2,6 +2,14 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.65.0
+
+- Minigolf-Chaos: Neue Spielweise „Frei“ als Standard – alle schießen wild drauflos, ohne aufeinander zu warten. Sobald dein Ball liegt, bist du wieder dran. Die rundenbasierte Spielweise gibt es weiter in den Einstellungen
+- Minigolf-Chaos: Die Stärke lässt sich jetzt auch an der Leiste unten antippen oder ziehen
+- Minigolf-Chaos: Die Stärke-Skala beginnt dort, wo der Ball wirklich rollt – schon 1 % ist ein kurzer Putt, 100 % bleibt gleich stark
+- Minigolf-Chaos: Im Ball-Designer siehst du Spur und Jubel jetzt in Bewegung
+- Minigolf-Chaos: Rundenbasiert ist die Pause vor dem Losrollen kürzer
+
 ## 0.64.0
 
 - Minigolf-Chaos: Das Spiel füllt jetzt den ganzen Fernseher aus – kein Rand mehr drumherum

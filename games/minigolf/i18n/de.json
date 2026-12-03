@@ -90,5 +90,13 @@
   "go.phone": "Schau auf den Fernseher!",
   "go.phoneSub": "Gleich rollen alle Bälle los.",
   "aim.waiting": "Bereit – warte auf die anderen",
-  "aim.toBall": "Zum Ball"
+  "aim.toBall": "Zum Ball",
+  "intro.free": "Alle spielen gleichzeitig dasselbe Loch – ohne Warten! Zieh am Handy zurück wie eine Steinschleuder, justier nach und tippe „Schlagen!“. Sobald dein Ball liegt, bist du wieder dran.",
+  "free.banner": "Alle gleichzeitig – schießt drauflos!",
+  "lastOne": "Nur noch {name} am Loch",
+  "aim.shoot": "Schlagen!",
+  "status.rolling": "rollt",
+  "out.title": "Keine Schläge mehr",
+  "out.text": "Dieses Loch zählt 10 Schläge. Schau auf den Fernseher.",
+  "aim.bar": "Leiste antippen oder ziehen"
 }

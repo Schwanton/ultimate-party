@@ -1,52 +1,178 @@
 {
   "id": "minigolf",
-  "name": { "de": "Minigolf-Chaos", "en": "Minigolf Chaos" },
+  "name": {
+    "de": "Minigolf-Chaos",
+    "en": "Minigolf Chaos"
+  },
   "description": {
-    "de": "Alle zielen gleichzeitig am Handy, dann rollen alle Bälle zusammen los – durch Windmühlen, über Schanzen, ins Loch!",
-    "en": "Everyone aims at once on their phone, then all balls roll together – past windmills, over jumps, into the cup!"
+    "de": "Alle schießen gleichzeitig wild drauflos – durch Windmühlen, über Schanzen, ins Loch! Auf Wunsch auch rundenbasiert.",
+    "en": "Everyone fires away at the same time – past windmills, over jumps, into the cup! Turn-based mode available too."
   },
   "minPlayers": 1,
   "maxPlayers": 16,
   "audience": false,
   "minutes": 15,
   "color": "#43A24F",
-  "tags": ["action"],
+  "tags": [
+    "action"
+  ],
   "sdkVersion": 1,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "UP!",
   "noDeck": true,
-  "olympia": { "options": { "loecher": 3 } },
+  "olympia": {
+    "options": {
+      "loecher": 3
+    }
+  },
   "options": [
     {
-      "id": "loecher", "label": { "de": "Löcher", "en": "Holes" }, "default": 9,
+      "id": "modus",
+      "label": {
+        "de": "Spielweise",
+        "en": "Mode"
+      },
+      "default": "frei",
       "choices": [
-        { "value": 3, "label": { "de": "3 (kurz)", "en": "3 (short)" } },
-        { "value": 9, "label": { "de": "9 – ein Set", "en": "9 – one set" } },
-        { "value": 18, "label": { "de": "18 – beide Sets", "en": "18 – both sets" } }
+        {
+          "value": "frei",
+          "label": {
+            "de": "Frei – alle schießen drauflos",
+            "en": "Free – everyone shoots anytime"
+          }
+        },
+        {
+          "value": "runden",
+          "label": {
+            "de": "Rundenbasiert – alle zielen, dann rollen alle",
+            "en": "Turn-based – all aim, then all roll"
+          }
+        }
       ]
     },
     {
-      "id": "set", "label": { "de": "Bahnen", "en": "Course" }, "default": "freizeitpark", "showIf": { "id": "loecher", "value": 9 },
+      "id": "loecher",
+      "label": {
+        "de": "Löcher",
+        "en": "Holes"
+      },
+      "default": 9,
       "choices": [
-        { "value": "freizeitpark", "label": { "de": "Freizeitpark", "en": "Fun Park" } },
-        { "value": "bonbon", "label": { "de": "Bonbonland", "en": "Candyland" } }
+        {
+          "value": 3,
+          "label": {
+            "de": "3 (kurz)",
+            "en": "3 (short)"
+          }
+        },
+        {
+          "value": 9,
+          "label": {
+            "de": "9 – ein Set",
+            "en": "9 – one set"
+          }
+        },
+        {
+          "value": 18,
+          "label": {
+            "de": "18 – beide Sets",
+            "en": "18 – both sets"
+          }
+        }
       ]
     },
     {
-      "id": "countdown", "label": { "de": "Countdown", "en": "Countdown" }, "default": 15,
-      "help": { "de": "Startet, wenn alle bis auf einen bereit sind", "en": "Starts when all but one are ready" },
+      "id": "set",
+      "label": {
+        "de": "Bahnen",
+        "en": "Course"
+      },
+      "default": "freizeitpark",
+      "showIf": {
+        "id": "loecher",
+        "value": 9
+      },
       "choices": [
-        { "value": 10, "label": { "de": "10 s", "en": "10 s" } },
-        { "value": 15, "label": { "de": "15 s", "en": "15 s" } },
-        { "value": 20, "label": { "de": "20 s", "en": "20 s" } }
+        {
+          "value": "freizeitpark",
+          "label": {
+            "de": "Freizeitpark",
+            "en": "Fun Park"
+          }
+        },
+        {
+          "value": "bonbon",
+          "label": {
+            "de": "Bonbonland",
+            "en": "Candyland"
+          }
+        }
       ]
     },
     {
-      "id": "zuege", "label": { "de": "Höchstens Züge pro Loch", "en": "Max turns per hole" }, "default": 8,
+      "id": "countdown",
+      "label": {
+        "de": "Countdown",
+        "en": "Countdown"
+      },
+      "default": 15,
+      "help": {
+        "de": "Für den letzten Spieler am Loch (rundenbasiert: wenn alle bis auf einen bereit sind)",
+        "en": "For the last player on a hole (turn-based: when all but one are ready)"
+      },
       "choices": [
-        { "value": 6, "label": { "de": "6", "en": "6" } },
-        { "value": 8, "label": { "de": "8", "en": "8" } },
-        { "value": 10, "label": { "de": "10", "en": "10" } }
+        {
+          "value": 10,
+          "label": {
+            "de": "10 s",
+            "en": "10 s"
+          }
+        },
+        {
+          "value": 15,
+          "label": {
+            "de": "15 s",
+            "en": "15 s"
+          }
+        },
+        {
+          "value": 20,
+          "label": {
+            "de": "20 s",
+            "en": "20 s"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zuege",
+      "label": {
+        "de": "Höchstens Schläge pro Loch",
+        "en": "Max strokes per hole"
+      },
+      "default": 8,
+      "choices": [
+        {
+          "value": 6,
+          "label": {
+            "de": "6",
+            "en": "6"
+          }
+        },
+        {
+          "value": 8,
+          "label": {
+            "de": "8",
+            "en": "8"
+          }
+        },
+        {
+          "value": 10,
+          "label": {
+            "de": "10",
+            "en": "10"
+          }
+        }
       ]
     }
   ]

@@ -9,7 +9,8 @@ const COLORS = ['#E8364F', '#3B7BE8', '#FFC93C', '#F28C28', '#9B5DE5', '#19B5A5'
 const FONT = "'Baloo 2', var(--display), sans-serif";
 const getHole = (set: string, idx: number): Hole => (SETS.find((s) => s.id === set) ?? SETS[0]).holes[idx];
 const theme = (set: string): Theme => THEMES[set] ?? THEMES.freizeitpark;
-interface Frame { k: number; turn: number; b: [number, number, number, number, number][]; ev: Record<string, string[]> }
+/** Ball je Spieler: x, y, in der Luft, Drehung×10, eingelocht, rollt gerade (fehlt bei alten Bildern) */
+interface Frame { k: number; turn: number; b: [number, number, number, number, number, number?][]; ev: Record<string, string[]> }
 
 function useStatic(hole: Hole, th: Theme) {
   return useMemo(() => (typeof document === 'undefined' ? null : renderStatic(hole, th, 2)), [hole, th]);
@@ -59,7 +60,7 @@ function Host(props: HostViewProps) {
     case 'intro': return (
       <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 26, textAlign: 'center', background: 'radial-gradient(ellipse at center, #2E7D3A, #1F4D2B 75%)', color: '#FFF8E7', padding: 60 }}>
         <span className="anim-pop" style={{ background: '#43A24F', color: '#FFF8E7', fontFamily: FONT, fontWeight: 800, fontSize: 92, padding: '10px 44px', borderRadius: 26, boxShadow: '0 8px 0 #2E7D3A', transform: 'rotate(-3deg)' }}>{t('title')}</span>
-        <p className="anim-up" style={{ fontSize: 28, maxWidth: 940, lineHeight: 1.35 }}>{t('intro.text')}</p>
+        <p className="anim-up" style={{ fontSize: 28, maxWidth: 940, lineHeight: 1.35 }}>{t(view.free ? 'intro.free' : 'intro.text')}</p>
         <p className="anim-up" style={{ fontSize: 22, color: '#CFE3C9' }}>{t('intro.points')}</p>
       </div>
     );
@@ -168,11 +169,14 @@ function HostHole({ view, t, player, room }: HostViewProps) {
       if (stat) g.drawImage(stat, 0, 0, hole.w, hole.h);
       const tau = holeClock(view.clock0);
       drawMills(g, hole, th, tau, 0, undefined, tau);
-      const rolling = view.phase === 'roll' && s.cur && s.cur.turn === view.turn;
+      // Rundenmodus: Bilder des laufenden Zugs. Freier Modus: jedes frische Bild (Bälle rollen einzeln los)
+      const rolling = !!s.cur && s.cur.k === view.holeNo - 1 && (view.free ? n - s.at < 500 : view.phase === 'roll' && s.cur.turn === view.turn);
       const lerp = s.prev && s.cur ? Math.min(1, (n - s.at) / 34) : 1;
       ids.forEach((id, i) => {
         if ((view.inCup as string[]).includes(id) && !(rolling && s.cur!.b[i][4] === 0)) return;
         let x: number, y: number, air = 0, rot = 0;
+        const moving = rolling && (s.cur!.b[i][5] ?? 1) === 1;
+        if (!moving) s.trails.delete(id);
         if (rolling && s.cur) {
           const c = s.cur.b[i], p = s.prev?.b[i] ?? c;
           if (c[4]) return;
@@ -183,7 +187,7 @@ function HostHole({ view, t, player, room }: HostViewProps) {
         }
         const [sx, sy] = scr(hole, x, y);
         const d = view.designs[id] as DesignLike;
-        if (rolling) {
+        if (moving) {
           const tr = s.trails.get(id) ?? [];
           const last = tr[tr.length - 1];
           if (last && Math.hypot(last[0] - sx, last[1] - sy) > 80) tr.length = 0;
@@ -191,7 +195,7 @@ function HostHole({ view, t, player, room }: HostViewProps) {
           drawTrail(g, tr, d, COLORS);
         }
         drawBall(g, sx, sy, BALL_R * 1.15, d, COLORS, rot, !!air);
-        if ((view.phase === 'aim' || view.phase === 'go') && (view.ready as string[]).includes(id)) {
+        if (!view.free && (view.phase === 'aim' || view.phase === 'go') && (view.ready as string[]).includes(id)) {
           g.fillStyle = '#3FC1A8'; g.strokeStyle = '#FFFFFF'; g.lineWidth = 2;
           g.beginPath(); g.arc(sx + 12, sy - 14, 8, 0, Math.PI * 2); g.fill(); g.stroke();
           g.beginPath(); g.moveTo(sx + 8, sy - 14); g.lineTo(sx + 11, sy - 11); g.lineTo(sx + 16, sy - 17); g.stroke();
@@ -211,6 +215,7 @@ function HostHole({ view, t, player, room }: HostViewProps) {
   const goLeft = view.phase === 'go' && view.goUntil ? Math.max(0, view.goUntil - now) : 0;
   const notReady = ids.filter((id) => !(view.ready as string[]).includes(id) && !(view.inCup as string[]).includes(id));
   const name = hole.name[room.lang as 'de' | 'en'] ?? hole.name.de;
+  const lastOne = ids.find((id) => !(view.inCup as string[]).includes(id) && !((view.finished as string[]) ?? []).includes(id));
   return (
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: th.bg }}>
       <canvas ref={ref} style={{ position: 'absolute', left: 0, top: 0, width: W, height: H }} aria-hidden="true" />
@@ -222,7 +227,9 @@ function HostHole({ view, t, player, room }: HostViewProps) {
       {!preview && view.phase !== 'go' && (
         <div style={{ position: 'absolute', left: (AREA.x0 + AREA.x1) / 2 + 120, top: 10, transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 12, background: cd ? '#FFFFFF' : 'rgba(0,0,0,0.55)', color: cd ? '#5A2342' : '#FFF8E7', border: cd ? '4px solid #E8364F' : 'none', borderRadius: 999, padding: cd ? '4px 20px 4px 6px' : '6px 22px', fontWeight: 800, fontSize: 20, whiteSpace: 'nowrap' }}>
           {cd > 0 && <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#E8364F', color: '#FFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONT, fontSize: 28 }}>{cd}</span>}
-          <span>{t('turn', { n: view.turn + 1 })} · {view.phase === 'roll' ? t('rolling') : cd && notReady.length === 1 ? t('allButOne', { name: player(notReady[0])?.name ?? '' }) : t('aiming')}</span>
+          {view.free
+            ? <span>{cd && lastOne ? t('lastOne', { name: player(lastOne)?.name ?? '' }) : t('free.banner')}</span>
+            : <span>{t('turn', { n: view.turn + 1 })} · {view.phase === 'roll' ? t('rolling') : cd && notReady.length === 1 ? t('allButOne', { name: player(notReady[0])?.name ?? '' }) : t('aiming')}</span>}
         </div>
       )}
       {showPanel && (
@@ -237,12 +244,14 @@ function HostHole({ view, t, player, room }: HostViewProps) {
         <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 17, color: th.accent, display: 'flex', justifyContent: 'space-between' }}><span>{t('players')}</span><span>{t('strokes')}</span></div>
         {ids.map((id) => {
           const ok = (view.inCup as string[]).includes(id);
-          const rd = (view.ready as string[]).includes(id);
+          const rd = !view.free && (view.ready as string[]).includes(id);
+          const rl = view.free && ((view.rolling as string[]) ?? []).includes(id);
+          const out = view.free && ((view.finished as string[]) ?? []).includes(id);
           return (
             <div key={id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: ids.length > 10 ? 14 : 17, fontWeight: 800 }}>
               <BallIcon design={view.designs[id]} size={ids.length > 10 ? 18 : 22} />
               <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{player(id)?.name}</span>
-              <span style={{ color: ok ? '#8BE37A' : view.phase === 'aim' && rd ? '#3FC1A8' : undefined }}>{ok ? '✓ ' : view.phase === 'aim' && rd ? t('isReady') + ' · ' : ''}{view.strokes[id] ?? 0}</span>
+              <span style={{ color: ok ? '#8BE37A' : out ? '#E8364F' : rl || (view.phase === 'aim' && rd) ? '#3FC1A8' : undefined }}>{ok ? '✓ ' : out ? '✗ ' : rl ? t('status.rolling') + ' · ' : view.phase === 'aim' && rd ? t('isReady') + ' · ' : ''}{view.strokes[id] ?? 0}</span>
             </div>
           );
         })}
@@ -353,6 +362,7 @@ function Controller(props: ControllerViewProps) {
     case 'go': return <PhoneGo {...props} />;
     case 'roll': return <PhoneWait title={t('roll.phone')} text={t('lookAtTv')} emoji={<BallIcon design={view.design} size={96} />} />;
     case 'inCup': return <PhoneWait title={view.strokes === 1 ? t('ace') : t('cup.phone')} text={`${t('cup.with', { n: view.strokes })} · ${t('cup.wait')}`} emoji={<BallIcon design={view.design} size={110} />} />;
+    case 'out': return <PhoneWait title={t('out.title')} text={t('out.text')} emoji={<BallIcon design={view.design} size={96} />} />;
     case 'card': return <PhoneWait title={t('me.place', { place: view.place, of: view.of })} text={t('me.total', { n: view.total, par: view.toPar === 0 ? '±0' : view.toPar > 0 ? `+${view.toPar}` : `−${-view.toPar}` })} emoji={<BallIcon design={view.design} size={110} />} />;
     default: return <PhoneWait title={t('title')} text={t('lookAtTv')} emoji={<span style={{ fontSize: 64 }}>⛳</span>} />;
   }
@@ -360,6 +370,55 @@ function Controller(props: ControllerViewProps) {
 }
 
 const PART_N: Record<string, number> = { p: 8, f: 8, s: 6, j: 6 };
+
+/** Designer-Vorschau für Spur und Jubel: der Ball rollt eine Kurve entlang ins Loch, dann jubelt er */
+function DesignPreview({ design }: { design: DesignLike }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const W2 = 330, H2 = 150, ROLL = 2.2, PAUSE = 1.7;
+  const st = useRef({ t0: performance.now(), trail: [] as Pt[], burst: null as Burst | null, d: design });
+  st.current.d = design;
+  // neue Auswahl → Vorschau läuft sofort von vorn
+  useEffect(() => { const s = st.current; s.t0 = performance.now(); s.trail = []; s.burst = null; }, [design.s, design.j]);
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv) return;
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = W2 * dpr; cv.height = H2 * dpr;
+    const g = cv.getContext('2d')!;
+    const cup: Pt = [W2 - 46, H2 / 2 + 8];
+    let raf = 0;
+    const draw = () => {
+      const s = st.current, n = performance.now();
+      let t = (n - s.t0) / 1000;
+      if (t > ROLL + PAUSE) { s.t0 = n; s.trail = []; s.burst = null; t = 0; }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // kleines Stück Bahn
+      g.fillStyle = '#7A4A22'; g.fillRect(0, 0, W2, H2);
+      g.save(); g.beginPath(); g.rect(10, 10, W2 - 20, H2 - 20); g.clip();
+      for (let x = 10; x < W2; x += 20) for (let y = 10; y < H2; y += 20) { g.fillStyle = ((x + y) / 20) % 2 ? '#3C9748' : '#4CAF57'; g.fillRect(x, y, 20, 20); }
+      g.fillStyle = '#10180F'; g.beginPath(); g.arc(cup[0], cup[1], 11, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#FFFFFF'; g.lineWidth = 3; g.beginPath(); g.moveTo(cup[0], cup[1]); g.lineTo(cup[0], cup[1] - 46); g.stroke();
+      g.fillStyle = '#E8364F'; g.beginPath(); g.moveTo(cup[0], cup[1] - 46); g.lineTo(cup[0] + 22, cup[1] - 39); g.lineTo(cup[0], cup[1] - 32); g.fill();
+      if (t < ROLL) {
+        const u = t / ROLL, e = 1 - (1 - u) * (1 - u); // bremst zum Loch hin ab
+        const x = 34 + (cup[0] - 34) * e, y = cup[1] - Math.sin(e * Math.PI * 1.5) * 34 * (1 - e);
+        const last = s.trail[s.trail.length - 1];
+        if (!last || Math.hypot(last[0] - x, last[1] - y) > 4) { s.trail.push([x, y]); if (s.trail.length > 28) s.trail.shift(); }
+        drawTrail(g, s.trail, s.d, COLORS);
+        drawBall(g, x, y, 13, s.d, COLORS, e * 14);
+      } else {
+        if (!s.burst) { s.burst = { x: cup[0], y: cup[1], t0: n, j: s.d.j ?? 0, col: COLORS[s.d.c] }; vibrate(15); }
+        if (s.trail.length > 1) { s.trail.shift(); drawTrail(g, s.trail, s.d, COLORS); }
+        drawBurst(g, s.burst, n);
+      }
+      g.restore();
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return <canvas ref={ref} style={{ width: W2, maxWidth: '100%', height: H2, borderRadius: 14 }} aria-hidden="true" />;
+}
 function PhoneDesigner({ view, t, send }: ControllerViewProps) {
   const [tab, setTab] = useState<'c' | 'p' | 'f' | 's' | 'j'>('c');
   const d = view.design as DesignLike;
@@ -369,7 +428,7 @@ function PhoneDesigner({ view, t, send }: ControllerViewProps) {
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 20, display: 'flex', flexDirection: 'column', gap: 10, background: '#FFF8E7', color: '#23301F', padding: 'max(54px, calc(env(safe-area-inset-top) + 44px)) 16px max(16px, env(safe-area-inset-bottom))' }}>
       <b style={{ fontFamily: FONT, fontSize: 24 }}>{t('designer.title')}</b>
-      <div style={{ display: 'flex', justifyContent: 'center' }}><BallIcon design={d} size={150} /></div>
+      <div style={{ display: 'flex', justifyContent: 'center' }}>{tab === 's' || tab === 'j' ? <DesignPreview design={d} /> : <BallIcon design={d} size={150} />}</div>
       <div style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap' }}>
         {(['c', 'p', 'f', 's', 'j'] as const).map((k) => <button key={k} type="button" onClick={() => setTab(k)} style={{ ...btn(tab === k), background: tab === k ? '#2E7D3A' : '#FFFFFF', color: tab === k ? '#FFF8E7' : '#23301F' }}>{t('tab.' + k)}</button>)}
       </div>
@@ -425,8 +484,9 @@ function PhoneAim({ view, t, send, room }: ControllerViewProps) {
   const size = { w: 370, h: 470 };
   const moving = holeCycle(hole) > 0;
 
-  useEffect(() => { setShot(view.shot ?? null); setLocked(!!view.shot); setCenter(null); }, [view.holeNo, view.turn]);
+  useEffect(() => { setShot(view.shot ?? null); setLocked(!!view.shot); setCenter(null); }, [view.holeNo, view.turn, view.strokes]);
   const sendAim = (s: { angle: number; power: number }, force = false) => {
+    if (view.free) return; // frei: erst beim Schlagen
     const n = Date.now();
     if (force || n - ui.current.lastSend > 300) { ui.current.lastSend = n; send({ type: 'aim', ...s }); }
   };
@@ -558,7 +618,7 @@ function PhoneAim({ view, t, send, room }: ControllerViewProps) {
     } else if (u.mode === 'pow' && shot) {
       const dx = Math.cos(u.a0), dy = Math.sin(u.a0);
       const back = -(mx * dx + my * dy);
-      const s = { angle: shot.angle, power: Math.max(0.03, Math.min(1, u.p0 + back / 400)) };
+      const s = { angle: shot.angle, power: Math.max(0.01, Math.min(1, u.p0 + back / 400)) };
       setShot(s); sendAim(s);
     }
   };
@@ -594,14 +654,44 @@ function PhoneAim({ view, t, send, room }: ControllerViewProps) {
         )}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: 14 }}><span>{t('aim.power')}</span><span>{pw} %</span></div>
-        <div style={{ height: 14, borderRadius: 7, background: '#10180F', overflow: 'hidden' }}><div style={{ width: `${pw}%`, height: 14, background: 'linear-gradient(90deg, #8BE37A, #FFD66B 70%, #F28C28)' }} /></div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: 14 }}><span>{t('aim.power')} <span style={{ fontWeight: 600, color: '#CFE3C9', fontSize: 12 }}>· {t('aim.bar')}</span></span><span>{pw} %</span></div>
+        <PowerBar value={shot?.power ?? 0} disabled={ready}
+          onChange={(v, end) => {
+            // ohne Richtung zielt die Leiste erst einmal aufs Loch
+            const angle = shot?.angle ?? Math.atan2(hole.cup[1] - by, hole.cup[0] - bx);
+            const s = { angle, power: v };
+            setShot(s); setLocked(true); sendAim(s, end);
+          }} />
       </div>
       <div style={{ display: 'flex', gap: 10, marginTop: 'auto' }}>
         <button type="button" disabled={ready || !locked} onClick={() => { setLocked(false); setShot(null); }} style={{ height: 60, padding: '0 16px', borderRadius: 18, border: '3px solid #CFE3C9', background: 'transparent', color: '#FFF8E7', fontWeight: 800, fontSize: 15 }}>{t('aim.again')}</button>
-        <button type="button" disabled={!shot} onClick={() => { vibrate(30); if (shot) send({ type: 'ready', ...shot, on: !ready, at: holeClock(view.clock0) }); }}
-          style={{ flex: 1, height: 60, borderRadius: 18, border: 0, background: ready ? '#D8CFB8' : '#FFD66B', color: '#1F4D2B', fontFamily: FONT, fontWeight: 800, fontSize: 24 }}>{ready ? t('aim.unready') : t('aim.ready')}</button>
+        {view.free
+          ? <button type="button" disabled={!shot} onClick={() => { vibrate(40); if (shot) send({ type: 'shoot', ...shot, at: holeClock(view.clock0) }); }}
+              style={{ flex: 1, height: 60, borderRadius: 18, border: 0, background: '#FFD66B', color: '#1F4D2B', fontFamily: FONT, fontWeight: 800, fontSize: 24, opacity: shot ? 1 : 0.5 }}>{t('aim.shoot')}</button>
+          : <button type="button" disabled={!shot} onClick={() => { vibrate(30); if (shot) send({ type: 'ready', ...shot, on: !ready, at: holeClock(view.clock0) }); }}
+              style={{ flex: 1, height: 60, borderRadius: 18, border: 0, background: ready ? '#D8CFB8' : '#FFD66B', color: '#1F4D2B', fontFamily: FONT, fontWeight: 800, fontSize: 24 }}>{ready ? t('aim.unready') : t('aim.ready')}</button>}
       </div>
+    </div>
+  );
+}
+
+/** Stärke-Leiste: antippen oder ziehen stellt die Stärke ein (1–100 %) */
+function PowerBar({ value, disabled, onChange }: { value: number; disabled: boolean; onChange: (v: number, end: boolean) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef(false);
+  const at = (e: React.PointerEvent) => { const r = ref.current!.getBoundingClientRect(); return Math.max(0.01, Math.min(1, (e.clientX - r.left) / r.width)); };
+  const pct = Math.round(value * 100);
+  return (
+    <div ref={ref} role="slider" aria-valuemin={1} aria-valuemax={100} aria-valuenow={pct}
+      onPointerDown={(e) => { if (disabled) return; (e.target as Element).setPointerCapture?.(e.pointerId); drag.current = true; onChange(at(e), false); }}
+      onPointerMove={(e) => { if (drag.current) onChange(at(e), false); }}
+      onPointerUp={(e) => { if (!drag.current) return; drag.current = false; onChange(at(e), true); vibrate(10); }}
+      onPointerCancel={() => { drag.current = false; }}
+      style={{ position: 'relative', height: 34, display: 'flex', alignItems: 'center', touchAction: 'none', opacity: disabled ? 0.5 : 1 }}>
+      <div style={{ width: '100%', height: 16, borderRadius: 8, background: '#10180F', overflow: 'hidden' }}>
+        <div style={{ width: `${pct}%`, height: 16, background: 'linear-gradient(90deg, #8BE37A, #FFD66B 70%, #F28C28)' }} />
+      </div>
+      <div style={{ position: 'absolute', left: `calc(${pct}% - 14px)`, width: 28, height: 28, borderRadius: '50%', background: '#FFF8E7', border: '4px solid #F28C28', boxSizing: 'border-box' }} />
     </div>
   );
 }

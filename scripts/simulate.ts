@@ -56,6 +56,7 @@ const scenarios: { game: string; players: number; options?: Record<string, numbe
   { game: 'minigolf', players: 4 },
   { game: 'minigolf', players: 16, options: { loecher: 3, set: 'bonbon' } },
   { game: 'minigolf', players: 3, options: { loecher: 18 } },
+  { game: 'minigolf', players: 4, options: { modus: 'runden', loecher: 3 } },
   { game: 'sumo', players: 2 },
   { game: 'sumo', players: 12 },
   { game: 'sumo', players: 60 },

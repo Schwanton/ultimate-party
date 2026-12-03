@@ -55,6 +55,7 @@ const JUMP_SPEED = 330;
 const STOP_SPEED = 5;
 /** schneller als das (px/s) über der Lochmitte → der Ball springt drüber */
 export const CUP_IN = 215;
+export const POWER_MIN = 0.18;
 const CUP_PULL = 2200;
 export const ROLL_MAX = 10;
 export const PORTAL_R = 22;
@@ -133,7 +134,9 @@ export interface BallState {
 }
 
 export function newBall(x: number, y: number, angle: number, power: number): BallState {
-  const p = Math.max(0, Math.min(1, power));
+  // Stärke 1 % … 100 % am Handy. Unterhalb von 18 % der alten Skala rollte der Ball kaum seine eigene Breite –
+  // deshalb beginnt die Skala dort (1 % ≈ 30 px, 100 % unverändert).
+  const p = power <= 0 ? 0 : POWER_MIN + (1 - POWER_MIN) * Math.min(1, power);
   const sp = MAX_SPEED * p * p * 0.85 + MAX_SPEED * p * 0.15;
   return { x, y, vx: Math.cos(angle) * sp, vy: Math.sin(angle) * sp, air: 0, rot: 0, done: sp < 1, inCup: false, sx: x, sy: y, splash: 0, walls: 0, tp: -1, lip: false };
 }
