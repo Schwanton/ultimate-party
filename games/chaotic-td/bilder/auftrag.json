@@ -5,13 +5,7 @@
     "gpt-image-2"
   ],
   "qualitaet": "medium",
-  "nur": [
-    "sockel",
-    "kopf-L",
-    "monster-laeufer",
-    "kern",
-    "boden"
-  ],
+  "nur": [],
   "varianten": 1,
   "bilder": [
     {
@@ -26,77 +20,77 @@
       "art": "turm",
       "groesse": "1024x1024",
       "transparent": true,
-      "prompt": "Turret head only (no base), a small simple single-barrel cannon, compact and plain, the basic starter turret. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color white. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+      "prompt": "Turret head only (no base), a small simple single-barrel cannon, compact and plain, the basic starter turret. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color white. The round rotating hub of the turret sits exactly in the center of the image and the barrel reaches from the hub toward the right edge; the hub is about one third of the image width so it fits on a round turret base. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
     },
     {
       "id": "kopf-L",
       "art": "turm",
       "groesse": "1024x1024",
       "transparent": true,
-      "prompt": "Turret head only (no base), a slim laser emitter with a long thin barrel ending in a glowing cyan crystal lens. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color cyan. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+      "prompt": "Turret head only (no base), a slim laser emitter with a long thin barrel ending in a glowing cyan crystal lens. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color cyan. The round rotating hub of the turret sits exactly in the center of the image and the barrel reaches from the hub toward the right edge; the hub is about one third of the image width so it fits on a round turret base. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
     },
     {
       "id": "kopf-P",
       "art": "turm",
       "groesse": "1024x1024",
       "transparent": true,
-      "prompt": "Turret head only (no base), a short fat mortar barrel holding a glowing orange plasma orb, heat vents. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color orange. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+      "prompt": "Turret head only (no base), a short fat mortar barrel holding a glowing orange plasma orb, heat vents. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color orange. The round rotating hub of the turret sits exactly in the center of the image and the barrel reaches from the hub toward the right edge; the hub is about one third of the image width so it fits on a round turret base. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
     },
     {
       "id": "kopf-K",
       "art": "turm",
       "groesse": "1024x1024",
       "transparent": true,
-      "prompt": "Turret head only (no base), a tesla coil head with three metal prongs pointing forward, small violet sparks between them. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color violet. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+      "prompt": "Turret head only (no base), a tesla coil head with three metal prongs pointing forward, small violet sparks between them. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color violet. The round rotating hub of the turret sits exactly in the center of the image and the barrel reaches from the hub toward the right edge; the hub is about one third of the image width so it fits on a round turret base. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
     },
     {
       "id": "kopf-R",
       "art": "turm",
       "groesse": "1024x1024",
       "transparent": true,
-      "prompt": "Turret head only (no base), a very long narrow railgun with two parallel rails glowing magenta pink. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color magenta pink. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+      "prompt": "Turret head only (no base), a very long narrow railgun with two parallel rails glowing magenta pink. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color magenta pink. The round rotating hub of the turret sits exactly in the center of the image and the barrel reaches from the hub toward the right edge; the hub is about one third of the image width so it fits on a round turret base. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
     },
     {
       "id": "kopf-A",
       "art": "turm",
       "groesse": "1024x1024",
       "transparent": true,
-      "prompt": "Turret head only (no base), an anti-air head with four short barrels arranged in a square and a small radar dish. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color light green. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+      "prompt": "Turret head only (no base), an anti-air head with four short barrels arranged in a square and a small radar dish. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color light green. The round rotating hub of the turret sits exactly in the center of the image and the barrel reaches from the hub toward the right edge; the hub is about one third of the image width so it fits on a round turret base. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
     },
     {
       "id": "kopf-Q",
       "art": "turm",
       "groesse": "1024x1024",
       "transparent": true,
-      "prompt": "Turret head only (no base), a round tank filled with bubbling toxic yellow-green acid and a spray nozzle pointing forward. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color yellow-green. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+      "prompt": "Turret head only (no base), a round tank filled with bubbling toxic yellow-green acid and a spray nozzle pointing forward. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color yellow-green. The round rotating hub of the turret sits exactly in the center of the image and the barrel reaches from the hub toward the right edge; the hub is about one third of the image width so it fits on a round turret base. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
     },
     {
       "id": "kopf-D",
       "art": "turm",
       "groesse": "1024x1024",
       "transparent": true,
-      "prompt": "Turret head only (no base), a twin cannon with two equally long barrels side by side, blue glowing muzzles. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color blue. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+      "prompt": "Turret head only (no base), a twin cannon with two equally long barrels side by side, blue glowing muzzles. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color blue. The round rotating hub of the turret sits exactly in the center of the image and the barrel reaches from the hub toward the right edge; the hub is about one third of the image width so it fits on a round turret base. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
     },
     {
       "id": "kopf-M",
       "art": "turm",
       "groesse": "1024x1024",
       "transparent": true,
-      "prompt": "Turret head only (no base), a round drum with six short tubes pointing outward in all directions like a star, yellow glow. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color yellow. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+      "prompt": "Turret head only (no base), a round drum with six short tubes pointing outward in all directions like a star, yellow glow. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color yellow. The round rotating hub of the turret sits exactly in the center of the image and the barrel reaches from the hub toward the right edge; the hub is about one third of the image width so it fits on a round turret base. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
     },
     {
       "id": "kopf-N",
       "art": "turm",
       "groesse": "1024x1024",
       "transparent": true,
-      "prompt": "Turret head only (no base), a short brutal melee head with spikes and two heavy blades in front, red glowing edges. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color red. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+      "prompt": "Turret head only (no base), a short brutal melee head with spikes and two heavy blades in front, red glowing edges. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color red. The round rotating hub of the turret sits exactly in the center of the image and the barrel reaches from the hub toward the right edge; the hub is about one third of the image width so it fits on a round turret base. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
     },
     {
       "id": "kopf-F",
       "art": "turm",
       "groesse": "1024x1024",
       "transparent": true,
-      "prompt": "Turret head only (no base), a flamethrower with a wide flat nozzle and two pressurized gas tanks on the back, orange-red pilot flame. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color orange-red. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+      "prompt": "Turret head only (no base), a flamethrower with a wide flat nozzle and two pressurized gas tanks on the back, orange-red pilot flame. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color orange-red. The round rotating hub of the turret sits exactly in the center of the image and the barrel reaches from the hub toward the right edge; the hub is about one third of the image width so it fits on a round turret base. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
     },
     {
       "id": "mauer",

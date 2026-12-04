@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.68.4
+
+- Chaotic Tower Defense: Probebilder passen – „Bilder erzeugen“ erzeugt jetzt die restlichen Grafiken
+
 ## 0.68.3
 
 - „Bilder erzeugen“ nutzt die aktuellen OpenAI-Bildmodelle (die alten wurden von OpenAI abgeschaltet)
