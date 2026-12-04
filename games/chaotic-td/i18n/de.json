@@ -171,5 +171,17 @@
  "tg.strong": "Stärkster",
  "tg.weak": "Schwächster",
  "tg.near": "Nächster",
- "p.ranges": "Alle Reichweiten anzeigen"
+ "p.ranges": "Alle Reichweiten anzeigen",
+ "obs.title": "BEOBACHTER",
+ "obs.wave": "Welle",
+ "obs.lives": "Leben",
+ "obs.monsters": "Monster",
+ "obs.running": "Monster laufen",
+ "obs.done": "Welle fertig",
+ "p.tvMode": "Fernseher (nur VIP)",
+ "p.tv.auto": "Automatisch",
+ "p.tv.board": "Rangliste",
+ "p.tv.obs": "Beobachter",
+ "p.shareAll": "Allen freigeben",
+ "p.shareAllHint": "Alle Mitspieler sehen dein Feld – und der Fernseher kann es zeigen"
 }

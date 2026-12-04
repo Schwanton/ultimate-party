@@ -171,5 +171,17 @@
  "tg.strong": "Strongest",
  "tg.weak": "Weakest",
  "tg.near": "Closest",
- "p.ranges": "Show all ranges"
+ "p.ranges": "Show all ranges",
+ "obs.title": "SPECTATOR",
+ "obs.wave": "Wave",
+ "obs.lives": "Lives",
+ "obs.monsters": "Monsters",
+ "obs.running": "Monsters running",
+ "obs.done": "Wave done",
+ "p.tvMode": "TV (VIP only)",
+ "p.tv.auto": "Automatic",
+ "p.tv.board": "Standings",
+ "p.tv.obs": "Spectator",
+ "p.shareAll": "Share with everyone",
+ "p.shareAllHint": "Everyone can watch your field – and the TV may show it"
 }

@@ -459,34 +459,121 @@ function HostGame({ view, t, player }: HostViewProps) {
           })}
           <div style={{ marginTop: 'auto', paddingTop: 8, fontSize: 13, color: DIM, textAlign: 'right' }}>{t('game.rule')}</div>
         </div>
-        <div style={{ width: 400, display: 'flex', flexDirection: 'column', gap: 8, minHeight: 0 }}>
-          <div style={{ ...panel, border: `1px solid ${view.stage === 'wave' ? CYAN : YELLOW}`, padding: '8px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div>
-              <div style={{ ...label, color: view.stage === 'wave' ? CYAN : YELLOW }}>{view.stage === 'wave' ? t('game.current') : t('game.build')}</div>
-              <div style={{ fontSize: 15, fontWeight: 600, color: MUTED }}>{view.stage === 'wave' ? t('game.running', { n: view.doneCount, m: view.active }) : t('game.ready', { n: view.ready, m: view.active })}</div>
+        <WaveColumn view={view} t={t} now={now} />
+      </div>
+    </Stage>
+  );
+}
+
+function WaveColumn({ view, t, now }: { view: any; t: Translate; now: number }) {
+  return (
+  <div style={{ width: 400, display: 'flex', flexDirection: 'column', gap: 8, minHeight: 0 }}>
+    <div style={{ ...panel, border: `1px solid ${view.stage === 'wave' ? CYAN : YELLOW}`, padding: '8px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div>
+        <div style={{ ...label, color: view.stage === 'wave' ? CYAN : YELLOW }}>{view.stage === 'wave' ? t('game.current') : t('game.build')}</div>
+        <div style={{ fontSize: 15, fontWeight: 600, color: MUTED }}>{view.stage === 'wave' ? t('game.running', { n: view.doneCount, m: view.active }) : t('game.ready', { n: view.ready, m: view.active })}</div>
+      </div>
+      {view.stage === 'build' && view.deadline > 0 && <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 28, color: YELLOW }}>{fmtTime(Math.max(0, Math.ceil((view.deadline - now) / 1000)))}</div>}
+    </div>
+    {view.rot.map((w: any, k: number) => {
+      const isCur = view.stage === 'wave' && k === 0;
+      const isNext = view.stage === 'wave' ? k === 1 : k === 0;
+      const c = isCur ? CYAN : isNext ? YELLOW : LINE;
+      return (
+        <div key={w.n} style={{ ...panel, flex: 1, minHeight: 0, maxHeight: 120, border: `${isCur || isNext ? 2 : 1}px solid ${c}`, boxShadow: isCur ? '0 0 16px rgba(62,240,255,.3)' : 'none', padding: '6px 12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 2, opacity: isCur || isNext ? 1 : 0.85 }}>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 15, color: isCur ? CYAN : isNext ? YELLOW : MUTED }}>{t('game.wave', { n: w.n })}{isCur ? ` · ${t('game.now')}` : isNext ? ` · ${t('game.nextShort')}` : ''}</div>
+          {w.types.map((x: any) => (
+            <div key={x.t} style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, whiteSpace: 'nowrap' }}>
+                <span style={{ fontSize: 16, fontWeight: 700, color: mColor(x.t) }}>{x.n}× {t('m.' + x.t)}</span>
+                <span style={{ fontSize: 14, fontWeight: 700, color: '#FF6B8A' }}>♥ {x.hp}</span>
+              </div>
+              <span style={{ fontSize: 12, color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t('m.' + x.t + '.d')}</span>
             </div>
-            {view.stage === 'build' && view.deadline > 0 && <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 28, color: YELLOW }}>{fmtTime(Math.max(0, Math.ceil((view.deadline - now) / 1000)))}</div>}
+          ))}
+        </div>
+      );
+    })}
+  </div>
+  );
+}
+
+/** Beobachtersicht: links Rangliste mit Kills dieser Welle und Monster-Status, Mitte Karte mit Zoom auf die spannende Stelle, rechts die Wellen */
+function ObsMap({ o, frame, width, height }: { o: any; frame?: number[]; width: number; height: number }) {
+  const map: MapInfo = o.map;
+  const ch = Math.min(map.h, Math.max(15, map.h * 0.6));
+  const s = height / ch;
+  const cw = Math.min(map.w, width / s);
+  const sc = cw < width / s ? Math.min(width / map.w, height / map.h) : s;
+  const vw = width / sc, vh = height / sc;
+  const x0 = Math.max(0, Math.min(map.w - vw, o.hot[0] - vw / 2));
+  const y0 = Math.max(0, Math.min(map.h - vh, o.hot[1] - vh / 2));
+  const ox = vw > map.w ? (vw - map.w) / 2 : -x0, oy = vh > map.h ? (vh - map.h) / 2 : -y0;
+  const ms = Math.min(170 / map.w, 110 / map.h);
+  return (
+    <div style={{ position: 'relative', width, height, overflow: 'hidden', borderRadius: 12, border: `1px solid ${LINE}`, background: '#0A0F28' }}>
+      <svg width={width} height={height} style={{ display: 'block' }} aria-hidden="true">
+        <CoreGradient />
+        <g style={{ transform: `scale(${sc}) translate(${ox}px, ${oy}px)`, transition: 'transform 1.2s ease' }}>
+          <MapLayer map={map} rocks={o.rocks} legs={o.legs} bs={o.bs} monsters={frame} coinsUsed={o.cu} nobuild="" />
+          <circle cx={o.hot[0]} cy={o.hot[1]} r={4} fill="url(#ctdHot)" pointerEvents="none" style={{ transition: 'cx 1s, cy 1s' }} />
+        </g>
+        <defs>
+          <radialGradient id="ctdHot"><stop offset="0%" stopColor="rgba(255,122,61,.45)" /><stop offset="55%" stopColor="rgba(255,77,77,.15)" /><stop offset="100%" stopColor="rgba(255,77,77,0)" /></radialGradient>
+        </defs>
+      </svg>
+      <svg width={map.w * ms} height={map.h * ms} viewBox={`0 0 ${map.w} ${map.h}`} style={{ position: 'absolute', right: 10, bottom: 10, background: 'rgba(6,9,24,.85)', border: `1px solid ${LINE}`, borderRadius: 6 }} aria-hidden="true">
+        <MapLayer map={map} rocks={o.rocks} legs={o.legs} bs={o.bs} labels={false} />
+        <rect x={Math.max(0, -ox)} y={Math.max(0, -oy)} width={Math.min(map.w, vw)} height={Math.min(map.h, vh)} fill="none" stroke={CYAN} strokeWidth={Math.max(0.3, 2 / ms)} />
+      </svg>
+    </div>
+  );
+}
+
+function HostObserver({ view, t, player }: HostViewProps) {
+  const now = useServerNow(500);
+  const frame = useStream<{ k: number; b: number[][] }>();
+  const o = view.obs;
+  const rows: any[] = view.rows;
+  const p = player(o.id);
+  const cols = '20px minmax(0,1fr) 36px 36px 58px';
+  return (
+    <Stage>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, height: 36 }}>
+        <Title text={t('obs.title')} />
+        <span style={{ fontSize: 14, color: MUTED }}>{t('game.wave', { n: view.wave })} · {view.stage === 'wave' ? t('game.running', { n: view.doneCount, m: view.active }) : t('game.build')}</span>
+      </div>
+      <div style={{ display: 'flex', gap: 14, flex: 1, minHeight: 0 }}>
+        <div style={{ ...panel, width: 262, padding: '8px 6px 4px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: cols, gap: 5, ...label, fontSize: 10, padding: '0 4px 4px', borderBottom: `1px solid ${LINE}` }}>
+            <div>#</div><div>{t('game.player')}</div><div style={{ textAlign: 'right' }}>{t('obs.wave')}</div><div style={{ textAlign: 'right' }}>{t('obs.lives')}</div><div style={{ textAlign: 'right' }}>{t('obs.monsters')}</div>
           </div>
-          {view.rot.map((w: any, k: number) => {
-            const isCur = view.stage === 'wave' && k === 0;
-            const isNext = view.stage === 'wave' ? k === 1 : k === 0;
-            const c = isCur ? CYAN : isNext ? YELLOW : LINE;
+          {rows.map((r, i) => {
+            const pl = player(r.id);
+            const lifeC = r.out ? '#59608A' : r.lives > 50 ? CYAN : r.lives >= 20 ? YELLOW : RED;
+            const stC = r.out ? 'transparent' : r.done ? GREEN : '#FF7A3D';
             return (
-              <div key={w.n} style={{ ...panel, flex: 1, minHeight: 0, maxHeight: 120, border: `${isCur || isNext ? 2 : 1}px solid ${c}`, boxShadow: isCur ? '0 0 16px rgba(62,240,255,.3)' : 'none', padding: '6px 12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 2, opacity: isCur || isNext ? 1 : 0.85 }}>
-                <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 15, color: isCur ? CYAN : isNext ? YELLOW : MUTED }}>{t('game.wave', { n: w.n })}{isCur ? ` · ${t('game.now')}` : isNext ? ` · ${t('game.nextShort')}` : ''}</div>
-                {w.types.map((x: any) => (
-                  <div key={x.t} style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, whiteSpace: 'nowrap' }}>
-                      <span style={{ fontSize: 16, fontWeight: 700, color: mColor(x.t) }}>{x.n}× {t('m.' + x.t)}</span>
-                      <span style={{ fontSize: 14, fontWeight: 700, color: '#FF6B8A' }}>♥ {x.hp}</span>
-                    </div>
-                    <span style={{ fontSize: 12, color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t('m.' + x.t + '.d')}</span>
-                  </div>
-                ))}
+              <div key={r.id} style={{ display: 'grid', gridTemplateColumns: cols, gap: 5, alignItems: 'center', height: rows.length > 12 ? 30 : 36, padding: '0 4px', fontSize: 13, borderRadius: 6, background: r.id === o.id ? 'rgba(62,240,255,.12)' : 'transparent', opacity: r.out ? 0.45 : 1 }}>
+                <div style={{ fontFamily: DISPLAY, fontWeight: 800, color: i === 0 ? YELLOW : DIM }}>{i + 1}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}><span style={{ width: 9, height: 9, borderRadius: 2, flex: 'none', background: pl?.color ?? CYAN }} /><span style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pl?.name ?? '?'}</span></div>
+                <div style={{ textAlign: 'right', fontWeight: 700, color: r.top ? YELLOW : '#C5CBEA', fontVariantNumeric: 'tabular-nums' }}>{r.out ? '–' : r.wk}</div>
+                <div style={{ textAlign: 'right', fontWeight: 700, color: lifeC, fontVariantNumeric: 'tabular-nums' }}>{r.out ? '–' : r.lives}</div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 4, fontSize: 11, fontWeight: 700, color: stC }}>
+                  {!r.out && <><span style={{ width: 8, height: 8, borderRadius: '50%', background: stC, boxShadow: r.done ? 'none' : `0 0 8px ${stC}` }} />{fmtTime(r.done ? r.run : r.wt)}</>}
+                </div>
               </div>
             );
           })}
+          <div style={{ marginTop: 'auto', display: 'flex', gap: 10, fontSize: 10, color: DIM, padding: 4 }}><span><span style={{ color: '#FF7A3D' }}>●</span> {t('obs.running')}</span><span><span style={{ color: GREEN }}>●</span> {t('obs.done')}</span></div>
         </div>
+        <div style={{ position: 'relative', width: 548 }}>
+          <ObsMap o={o} frame={frame?.b?.[o.idx]} width={548} height={620} />
+          <div style={{ position: 'absolute', left: 12, top: 12, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 10, background: 'rgba(6,9,24,.85)', border: `1px solid ${CYAN}` }}>
+            <span style={{ width: 12, height: 12, borderRadius: 3, background: p?.color ?? CYAN }} />
+            <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 20 }}>{p?.name ?? '?'}</span>
+          </div>
+        </div>
+        <WaveColumn view={view} t={t} now={now} />
       </div>
     </Stage>
   );
@@ -508,7 +595,7 @@ function HostFinal({ view, t, player }: HostViewProps) {
 function Host(props: HostViewProps) {
   switch (props.view.screen) {
     case 'vote': return <HostVote {...props} />;
-    case 'game': return <HostGame {...props} />;
+    case 'game': return props.view.obs ? <HostObserver {...props} /> : <HostGame {...props} />;
     case 'final': return <HostFinal {...props} />;
     default: return null;
   }
@@ -685,6 +772,18 @@ function SettingsMenu({ view, t, send, player, onClose, zones, setZones }: { vie
       <button onClick={() => setZones(!zones)} style={{ ...btn, minHeight: 50, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px' }}>
         <span style={{ flex: 1, textAlign: 'left', fontSize: 15, fontWeight: 600 }}>{t('p.showZones')}</span>
         <span style={{ width: 46, height: 26, borderRadius: 13, background: zones ? CYAN : '#2A3470', position: 'relative' }}><span style={{ position: 'absolute', top: 3, left: zones ? 23 : 3, width: 20, height: 20, borderRadius: 10, background: zones ? BG : TEXT }} /></span>
+      </button>
+      {view.isVip && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 17 }}>{t('p.tvMode')}</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 6 }}>
+            {(['auto', 'board', 'obs'] as const).map((m) => <button key={m} aria-pressed={view.tvMode === m} onClick={() => send({ type: 'tvMode', mode: m })} style={{ ...btn, minHeight: 44, fontSize: 12, fontWeight: 700, background: view.tvMode === m ? CYAN : '#141A3A', color: view.tvMode === m ? BG : TEXT }}>{t('p.tv.' + m)}</button>)}
+          </div>
+        </div>
+      )}
+      <button onClick={() => send({ type: 'shareAll', on: !view.sharesAll })} style={{ ...btn, minHeight: 50, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', border: `1px solid ${view.sharesAll ? CYAN : LINE}` }}>
+        <span style={{ flex: 1, textAlign: 'left' }}><span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{t('p.shareAll')}</span><span style={{ fontSize: 11, color: DIM }}>{t('p.shareAllHint')}</span></span>
+        <span style={{ width: 46, height: 26, borderRadius: 13, background: view.sharesAll ? CYAN : '#2A3470', position: 'relative', flex: 'none' }}><span style={{ position: 'absolute', top: 3, left: view.sharesAll ? 23 : 3, width: 20, height: 20, borderRadius: 10, background: view.sharesAll ? BG : TEXT }} /></span>
       </button>
       <div style={{ marginTop: 6 }}>
         <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 17 }}>{t('p.shareTitle')}</div>

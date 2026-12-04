@@ -2,6 +2,14 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.67.0
+
+Chaotic Tower Defense – neue **Beobachtersicht** auf dem Fernseher:
+- Wer im Zahnrad-Menü **„Allen freigeben“** einschaltet, kann auf dem Fernseher gezeigt werden
+- Während der Wellen zeigt der Fernseher die Karte des Spielers, bei dem gerade am meisten passiert – gezoomt auf die Stelle mit dem meisten Schaden, mit kleiner Übersichtskarte. Gewechselt wird frühestens nach 10 Sekunden
+- Links steht eine kompakte Rangliste mit den Kills dieser Welle, den Leben und ob bei jemandem noch Monster laufen (orange) oder die Welle schon vorbei ist (grün). Rechts bleibt die Wellenliste
+- Der VIP kann im Zahnrad-Menü umschalten: Automatisch, nur Rangliste oder nur Beobachter
+
 ## 0.66.0
 
 Chaotic Tower Defense – Balancing:

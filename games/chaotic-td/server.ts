@@ -30,6 +30,9 @@ interface PState {
   errAt: number;
   skill: number;
   bonus: number;
+  /** geglätteter Schaden pro Sekunde und Ort des Geschehens */
+  dps: number;
+  hot: [number, number] | null;
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -70,6 +73,11 @@ export default {
     const sent = new Map<string, string>();
     let hostSent = '';
     let outCount = 0;
+    /** Fernseher: automatisch, nur Rangliste oder nur Beobachtersicht (VIP schaltet um) */
+    let tvMode: 'auto' | 'board' | 'obs' = 'auto';
+    let obsId: string | null = null;
+    let obsSince = -999;
+    const OBS_MIN = 10;
 
     const active = () => ids.filter((id) => !ps.get(id)!.out);
 
@@ -87,11 +95,36 @@ export default {
       const lv = lives();
       const list = ids.map((id) => {
         const p = ps.get(id)!;
-        return { id, kills: p.board.kills, wk: p.board.waveKills, lives: p.out ? 0 : lv.get(id) ?? 0, out: p.out, place: p.place, run: p.board.lastRun, done: p.board.waveDone, ready: p.ready };
+        return { id, kills: p.board.kills, wk: p.board.waveKills, wt: Math.floor(p.board.waveTime), lives: p.out ? 0 : lv.get(id) ?? 0, out: p.out, place: p.place, run: p.board.lastRun, done: p.board.waveDone, ready: p.ready };
       });
       list.sort((a, b) => (a.out !== b.out ? (a.out ? 1 : -1) : a.out ? a.place - b.place : b.kills - a.kills));
       const topWk = Math.max(0, ...list.filter((r) => !r.out).map((r) => r.wk));
       return list.map((r) => ({ ...r, top: topWk > 0 && !r.out && r.wk === topWk }));
+    }
+
+    /* ---------- Beobachtersicht ---------- */
+
+    /** wer allen anderen die Sicht freigibt, darf auf den Fernseher */
+    const sharesAll = (id: string) => { const p = ps.get(id)!; return !p.out && ids.length > 1 && ids.every((o) => o === id || p.shareTo.has(o)); };
+
+    function pickObs() {
+      const cands = active().filter(sharesAll);
+      if (!cands.length) { obsId = null; return; }
+      const cur = obsId && cands.includes(obsId) ? obsId : null;
+      const best = cands.reduce((a, b) => (ps.get(b)!.dps > ps.get(a)!.dps ? b : a));
+      if (!cur) { obsId = best; obsSince = elapsed; return; }
+      if (best !== cur && elapsed - obsSince >= OBS_MIN && ps.get(best)!.dps > ps.get(cur)!.dps * 1.1) { obsId = best; obsSince = elapsed; }
+    }
+
+    function obsOut() {
+      const showObs = obsId && (tvMode === 'obs' || (tvMode === 'auto' && stage === 'wave'));
+      if (!showObs) return null;
+      const p = ps.get(obsId!)!;
+      const b = p.board;
+      let hot = p.hot;
+      if (!hot && b.monsters.length) hot = [b.monsters[0].x, b.monsters[0].y];
+      if (!hot) hot = [map.start[0] + 1, map.start[1] + 1];
+      return { id: obsId, ...boardOut(p), hot: [r2(hot[0]), r2(hot[1])], map: mapOut(map) };
     }
 
     /* ---------- Ansichten ---------- */
@@ -113,6 +146,7 @@ export default {
           map: { w: map.w, h: map.h, cps: map.cps.length, maxLimit: map.maxLimit }, longest: longest ? { id: longest.id, run: longest.run } : null,
           ready: active().filter((id) => ps.get(id)!.ready).length, active: active().length,
           doneCount: active().filter((id) => ps.get(id)!.board.waveDone).length,
+          obs: obsOut(), tvMode,
         };
       } else {
         v = { screen: 'final', rows: rows() };
@@ -181,7 +215,7 @@ export default {
         plan: b.pending.length ? legsOut(b.planned().route) : null,
         prices, refunds, ups, boost: b.waveDone ? 1 : boostAt(b.waveTime), map: mapOut(map), me: boardOut(p),
         watch: watchId ? { id: watchId, ...boardOut(ps.get(watchId)!) } : null, watchable,
-        shareTo: [...p.shareTo], others: ids.filter((o) => o !== id).map((o) => ({ id: o, out: ps.get(o)!.out })),
+        shareTo: [...p.shareTo], sharesAll: sharesAll(id), isVip: ctx.vip() === id, tvMode, others: ids.filter((o) => o !== id).map((o) => ({ id: o, out: ps.get(o)!.out })),
         err: now - p.errAt < 4000 ? p.err : '',
         top: rs.slice(0, 5).map((r) => ({ id: r.id, kills: r.kills, lives: r.lives, out: r.out })),
       };
@@ -236,7 +270,7 @@ export default {
       // "Zufall" gewinnt: eine der Karten auslosen
       if (chosen === NMAPS) chosen = Math.floor(Math.random() * NMAPS);
       map = maps[chosen];
-      for (const id of ids) ps.set(id, { id, board: new Board(map), ready: false, out: false, place: 0, shareTo: new Set(), watch: null, err: '', errAt: 0, skill: 0.3 + Math.random() * 0.7, bonus: 0 });
+      for (const id of ids) ps.set(id, { id, board: new Board(map), ready: false, out: false, place: 0, shareTo: new Set(), watch: null, err: '', errAt: 0, skill: 0.3 + Math.random() * 0.7, bonus: 0, dps: 0, hot: null });
       phase = 'play';
       beginBuild(T.firstBuild);
     }
@@ -303,6 +337,17 @@ export default {
           if (isBot(id)) scheduleBot(id);
         }
       }
+      // Schaden pro Sekunde und Ort für die Beobachtersicht
+      for (const id of active()) {
+        const p = ps.get(id)!, b = p.board;
+        p.dps = p.dps * 0.9 + (b.dmgAcc / TICK) * 0.1;
+        if (b.dmgAcc > 0) {
+          const hx = b.hotSX / b.dmgAcc, hy = b.hotSY / b.dmgAcc;
+          p.hot = p.hot ? [p.hot[0] * 0.85 + hx * 0.15, p.hot[1] * 0.85 + hy * 0.15] : [hx, hy];
+        }
+        b.dmgAcc = 0; b.hotSX = 0; b.hotSY = 0;
+      }
+      pickObs();
       // ausscheiden
       const lv = lives();
       const nowOut = active().filter((id) => (lv.get(id) ?? 1) <= 0).sort((a, b) => ps.get(a)!.board.kills - ps.get(b)!.board.kills);
@@ -411,7 +456,16 @@ export default {
         if (!p) return;
         if (a.type === 'share' && typeof a.id === 'string' && ids.includes(a.id) && a.id !== id) {
           if (a.on) p.shareTo.add(a.id); else p.shareTo.delete(a.id);
-          sendPhones();
+          pickObs(); hostView(); sendPhones();
+          return;
+        }
+        if (a.type === 'shareAll') {
+          if (a.on) for (const o of ids) { if (o !== id) p.shareTo.add(o); } else p.shareTo.clear();
+          pickObs(); hostView(); sendPhones();
+          return;
+        }
+        if (a.type === 'tvMode' && ctx.vip() === id && (a.mode === 'auto' || a.mode === 'board' || a.mode === 'obs')) {
+          tvMode = a.mode; pickObs(); hostView(); sendPhones();
           return;
         }
         if (a.type === 'watch') {

@@ -692,6 +692,10 @@ export class Board {
   hpMul = 1;
   private mid = 1;
   private dealt = 0;
+  /** Schaden seit dem letzten Auslesen und wo er passiert ist (für die Beobachtersicht) */
+  dmgAcc = 0;
+  hotSX = 0;
+  hotSY = 0;
 
   private spawn(type: string, s = 0) {
     const t = MONSTERS[type];
@@ -809,6 +813,9 @@ export class Board {
     if (!poison) d = Math.max(1, d - Math.max(0, (mt.armor ?? 0) - m.armorDown));
     if (m.shield > 0 && !poison) { const a = Math.min(m.shield, d); m.shield -= a; d -= a; }
     this.dealt = Math.max(0, Math.min(d, m.hp));
+    this.dmgAcc += this.dealt;
+    this.hotSX += m.x * this.dealt;
+    this.hotSY += m.y * this.dealt;
     m.hp -= d;
     if (m.hp > 0) return 0;
     // Wiedergeburt am selben Ort
