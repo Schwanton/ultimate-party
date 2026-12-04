@@ -232,22 +232,27 @@ export default {
     }
 
     function stream() {
-      const b: number[][] = ids.map((id) => {
+      // je Spielfeld: Monster [x, y, Typ, Leben 0–9, Nummer], Flammen [x, y, Winkel, Länge, Breite],
+      // Schüsse [vonX, vonY, nachX, nachY, Turmtyp], Tode [x, y], Blickrichtung der Türme [id, Grad]
+      const b: number[][] = [], f: number[][] = [], s: number[][] = [], d: number[][] = [], a: number[][] = [];
+      for (const id of ids) {
         const p = ps.get(id);
-        if (!p || p.out) return [];
-        const out: number[] = [];
-        for (const m of p.board.monsters) out.push(Math.round(m.x * 10), Math.round(m.y * 10), MONSTER_KEYS.indexOf(m.type), Math.max(0, Math.min(9, Math.floor((m.hp / m.max) * 10))));
-        return out;
-      });
-      // Flammen je Spielfeld: x, y (×10), Winkel (Grad), Länge, Breite (×10)
-      const f: number[][] = ids.map((id) => {
-        const p = ps.get(id);
-        if (!p || p.out) return [];
-        const out: number[] = [];
-        for (const q of p.board.flames) out.push(Math.round(q.x * 10), Math.round(q.y * 10), Math.round((Math.atan2(q.uy, q.ux) * 180) / Math.PI), Math.round(q.len * 10), Math.round(q.wid * 10));
-        return out;
-      });
-      ctx.stream({ k: wave, b, f }, { phones: true });
+        const bd = p?.board;
+        if (!p || p.out || !bd) { b.push([]); f.push([]); s.push([]); d.push([]); a.push([]); continue; }
+        const mo: number[] = [];
+        for (const m of bd.monsters) mo.push(Math.round(m.x * 10), Math.round(m.y * 10), MONSTER_KEYS.indexOf(m.type), Math.max(0, Math.min(9, Math.floor((m.hp / m.max) * 10))), m.id % 100000);
+        b.push(mo);
+        const fl: number[] = [];
+        for (const q of bd.flames) fl.push(Math.round(q.x * 10), Math.round(q.y * 10), Math.round((Math.atan2(q.uy, q.ux) * 180) / Math.PI), Math.round(q.len * 10), Math.round(q.wid * 10));
+        f.push(fl);
+        // höchstens 30 Schüsse und 20 Tode je Spielfeld, damit die Handys nicht zu viele Daten bekommen
+        s.push(bd.shotLog.slice(-150)); bd.shotLog = [];
+        d.push(bd.deathLog.slice(-40)); bd.deathLog = [];
+        const am: number[] = [];
+        for (const t of bd.buildings.values()) if (t.kind === 'tower' && t.aim !== undefined) am.push(t.id, t.aim);
+        a.push(am);
+      }
+      ctx.stream({ k: wave, b, f, s, d, a }, { phones: true });
     }
 
     /* ---------- Abstimmung ---------- */

@@ -2,6 +2,15 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.69.0
+
+Chaotic Tower Defense sieht jetzt richtig aus:
+- **Neue Grafik:** Raumstation mit Metallboden vor Sternenhimmel, echte Asteroiden, leuchtende Portale, Kern, Checkpoints und Credit-Münzen
+- **Türme** stehen auf einem Sockel, ihr Geschützkopf dreht sich zum Ziel. Jeder Turmtyp hat sein eigenes Aussehen – auch in der Auswahl beim Umwandeln
+- **Monster** sind lila Alien-Insekten mit Laufanimation und drehen sich in Laufrichtung
+- **Effekte:** Laserstrahlen, Blitze, Plasma- und Flak-Explosionen, Säurespritzer, Stoßwellen, Flammen und zerplatzende Monster
+- Symbole für Credits, Leben, Baulimit, Einkommen, Sprengen und die Bodenfelder; neuer Hintergrund auf dem Fernseher
+
 ## 0.68.4
 
 - Chaotic Tower Defense: Probebilder passen – „Bilder erzeugen“ erzeugt jetzt die restlichen Grafiken

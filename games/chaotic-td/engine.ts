@@ -17,6 +17,8 @@ export const COIN_REACH = 0.3;
 export interface Price { p: number; f: number }
 
 export const TYPES = ['L', 'P', 'K', 'R', 'A', 'Q', 'D', 'M', 'N', 'F'] as const;
+/** Reihenfolge der Turmtypen in den Schuss-Daten für die Darstellung */
+export const SHOT_TYPES = ['T', ...TYPES];
 /** Zielverhalten eines Turms */
 export const TARGETS = ['first', 'last', 'strong', 'weak', 'near'] as const;
 export type Target = (typeof TARGETS)[number];
@@ -375,7 +377,7 @@ export function flyRoute(map: MapDef): Leg[] {
 
 export type Kind = 'wall' | 'tower' | 'depot';
 export type Pending = ({ k: 'build'; kind: Kind; x: number; y: number } | { k: 'sell'; id: number } | { k: 'blast'; x: number; y: number }) & { cost: number };
-export interface Building { id: number; kind: Kind; x: number; y: number; type: TowerType; spent: number; builtAt: number; cd: number; dmgN: number; spdN: number; hits: number; dmgDone: number; target: Target }
+export interface Building { id: number; kind: Kind; x: number; y: number; type: TowerType; spent: number; builtAt: number; cd: number; dmgN: number; spdN: number; hits: number; dmgDone: number; target: Target; /** Blickrichtung des Geschützkopfs in Grad */ aim?: number }
 
 /** eigene Verbesserungen je Turm: Schaden unbegrenzt (+25 % je Stufe), Tempo höchstens 5× (−12 % Abklingzeit je Stufe) */
 export const DMG_STEP = 0.25;
@@ -424,6 +426,9 @@ export class Board {
   dmgLv = 0;
   shots: [number, number, number, number, number][] = [];
   /** aktive Flammen-Rechtecke: Ursprung, Richtung, Länge, Breite, Ende, Schaden/s */
+  /** für die Darstellung: Schüsse [vonX, vonY, nachX, nachY (×10), Turmtyp-Index] und Tode [x, y (×10)] seit dem letzten Abholen */
+  shotLog: number[] = [];
+  deathLog: number[] = [];
   flames: { bid: number; x: number; y: number; ux: number; uy: number; len: number; wid: number; until: number; dps: number; hit: Set<number> }[] = [];
 
   constructor(map: MapDef) {
@@ -696,6 +701,8 @@ export class Board {
     this.waveTime = 0;
     this.waveDone = false;
     this.flames = [];
+    this.shotLog = [];
+    this.deathLog = [];
     this.monsters = [];
     this.hpMul = w.hpMul;
   }
@@ -775,6 +782,9 @@ export class Board {
       if (n > 1) cand.sort((a, c) => c[1] - a[1]);
       else { let bi = 0; for (let i = 1; i < cand.length; i++) if (cand[i][1] > cand[bi][1]) bi = i; cand[0] = cand[bi]; }
       const target = cand[0][0];
+      b.aim = Math.round((Math.atan2(target.y - cy, target.x - cx) * 180) / Math.PI);
+      const ti = SHOT_TYPES.indexOf(b.type);
+      const shot = (fx: number, fy: number, m: Monster) => { if (this.shotLog.length < 400) this.shotLog.push(Math.round(fx * 10), Math.round(fy * 10), Math.round(m.x * 10), Math.round(m.y * 10), ti); };
       b.cd = spec.cd * Math.pow(SPD_STEP, b.spdN);
       const dmg = (spec.dmg * (1 + DMG_STEP * b.dmgN) + dmgBonus) * this.zoneAt('dmg', cx, cy);
       const hit = (m: Monster, d: number) => { kills += this.hurt(m, d, 0); b.hits++; b.dmgDone += this.dealt; };
@@ -782,20 +792,21 @@ export class Board {
         const dx = target.x - cx, dy = target.y - cy, dl = Math.hypot(dx, dy) || 1;
         this.flames.push({ bid: b.id, x: cx, y: cy, ux: dx / dl, uy: dy / dl, len: range, wid: spec.flame.wid, until: t + spec.flame.dur, dps: dmg, hit: new Set() });
       } else if (spec.splash) {
+        shot(cx, cy, target);
         for (const m of this.monsters) if (Math.hypot(m.x - target.x, m.y - target.y) <= spec.splash) {
           hit(m, dmg);
         }
       } else if (spec.chain) {
-        let cur: Monster | null = target, d = dmg;
+        let cur: Monster | null = target, d = dmg, prev: Monster | null = null;
         const done = new Set<Monster>();
         for (let k = 0; k < spec.chain && cur; k++) {
-          done.add(cur); hit(cur, d); d *= 0.8;
+          done.add(cur); shot(k === 0 ? cx : prev!.x, k === 0 ? cy : prev!.y, cur); hit(cur, d); d *= 0.8; prev = cur;
           let next: Monster | null = null, near = 3;
           for (const m of this.monsters) { if (done.has(m)) continue; const dd = Math.hypot(m.x - cur.x, m.y - cur.y); if (dd < near) { near = dd; next = m; } }
           cur = next;
         }
       } else {
-        for (let i = 0; i < Math.min(n, cand.length); i++) hit(cand[i][0], dmg);
+        for (let i = 0; i < Math.min(n, cand.length); i++) { shot(cx, cy, cand[i][0]); hit(cand[i][0], dmg); }
         if (spec.poison) { target.poisonBy = b.id; target.poison = spec.poison * (1 + DMG_STEP * b.dmgN); target.poisonUntil = t + 3; target.armorDown = 2; }
       }
     }
@@ -851,6 +862,7 @@ export class Board {
     this.hotSY += m.y * this.dealt;
     m.hp -= d;
     if (m.hp > 0) return 0;
+    if (this.deathLog.length < 120) this.deathLog.push(Math.round(m.x * 10), Math.round(m.y * 10));
     // Wiedergeburt am selben Ort
     m.hp = m.max; m.shield = mt.shield ?? 0; m.poisonUntil = 0; m.slowUntil = 0; m.armorDown = 0;
     if (mt.split && !m.split) { m.split = true; this.spawnAt('splitter', m.s); }

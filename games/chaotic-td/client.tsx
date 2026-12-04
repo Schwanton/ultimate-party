@@ -22,6 +22,18 @@ const CR = '₡';
 
 const TOWER_COLOR: Record<string, string> = { T: '#E8ECFF', L: '#3EF0FF', P: '#FF7A3D', K: '#C9A6FF', R: '#FF4FD8', A: '#9CFF6B', Q: '#B8FF3D', D: '#5CA8FF', M: '#FFD43B', N: '#FF5C5C', F: '#FF9A2E' };
 const TYPES = ['L', 'P', 'K', 'R', 'A', 'Q', 'D', 'M', 'N', 'F'];
+const IMG = (n: string) => `/game/chaotic-td/bilder/${n}.webp`;
+/** Größe der Geschützköpfe in Feldern (die Nabe sitzt in der Bildmitte) */
+const HEAD_SIZE: Record<string, number> = { T: 2.0, L: 2.5, P: 1.85, K: 1.95, R: 2.7, A: 2.3, Q: 1.8, D: 2.5, M: 1.8, N: 1.9, F: 2.6 };
+/** Reihenfolge der Turmtypen in den Schuss-Daten (wie SHOT_TYPES in der Engine) */
+const SHOT_TYPES = ['T', 'L', 'P', 'K', 'R', 'A', 'Q', 'D', 'M', 'N', 'F'];
+/** Monstergröße in Feldern, Reihenfolge wie MONSTER_KEYS */
+const MONSTER_SIZE = [0.95, 0.9, 1.15, 0.6, 0.95, 0.9, 0.95, 0.9, 0.95, 1.7, 0.6];
+const ZONE_ICON: Record<string, string> = { slow: 'zone-langsam', fast: 'zone-schnell', dmg: 'zone-schaden', range: 'zone-reichweite', nobuild: 'zone-bauverbot' };
+const FX_CSS = '@keyframes ctdWalk{from{transform:translateX(0)}to{transform:translateX(-4px)}}@keyframes ctdFade{from{opacity:1}to{opacity:0}}@keyframes ctdPop{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.3)}}.ctdWalk{animation:ctdWalk .5s steps(4) infinite}.ctdFade{animation:ctdFade .3s ease-out forwards}.ctdPop{transform-box:fill-box;transform-origin:center;animation:ctdPop .45s ease-out forwards}';
+/** Winkel so weiterdrehen, dass der kürzere Weg genommen wird */
+const unwrap = (prev: number, a: number) => prev + ((((a - prev) % 360) + 540) % 360) - 180;
+const outline = { stroke: '#060918', strokeWidth: 0.12, paintOrder: 'stroke' } as const;
 const TARGETS = ['first', 'last', 'strong', 'weak', 'near'];
 const MONSTER_KEYS = ['laeufer', 'flitzer', 'panzer', 'schwarm', 'flieger', 'heiler', 'spalter', 'springer', 'schild', 'boss', 'splitter'];
 const MONSTER_COLOR = ['#FF7AE6', '#FFD43B', '#B9C2D4', '#FF9F1C', '#9CFF6B', '#2ED47A', '#C9A6FF', '#6BE4FF', '#7FB2FF', '#FF4D4D', '#FFB3E6'];
@@ -87,9 +99,44 @@ function Route({ legs, color, width, dash }: { legs: LegOut[]; color: (l: number
   );
 }
 
-function Building({ b, sel, labels, ghost, stats }: { b: Bld; sel?: boolean; labels: boolean; ghost?: string; stats?: boolean }) {
+function Building({ b, sel, labels, ghost, stats, aim }: { b: Bld; sel?: boolean; labels: boolean; ghost?: string; stats?: boolean; aim?: number }) {
   const [id, kind, x, y, type] = b;
   const op = ghost ? 0.55 : 1;
+  if (!ghost) {
+    if (kind === 0) return (
+      <g>
+        <image href={IMG('mauer')} x={x} y={y} width={1} height={1} />
+        {sel && <rect x={x} y={y} width={1} height={1} rx={0.12} fill="none" stroke={CYAN} strokeWidth={0.14} />}
+      </g>
+    );
+    if (kind === 2) return (
+      <g>
+        <image href={IMG('baulager')} x={x + 0.05} y={y + 0.05} width={1.9} height={1.9} />
+        {sel && <rect x={x - 0.05} y={y - 0.05} width={2.1} height={2.1} rx={0.35} fill="none" stroke={CYAN} strokeWidth={0.18} />}
+        {labels && <text x={x + 1} y={y + 1.25} fontSize={0.6} textAnchor="middle" fill={CYAN} fontWeight={800} {...outline}>+10</text>}
+      </g>
+    );
+    const hs = HEAD_SIZE[type] ?? 2;
+    return (
+      <g>
+        {sel && <rect x={x - 0.05} y={y - 0.05} width={2.1} height={2.1} rx={0.35} fill="none" stroke={CYAN} strokeWidth={0.18} />}
+        <image href={IMG('sockel')} x={x + 0.08} y={y + 0.08} width={1.84} height={1.84} />
+        <circle cx={x + 1} cy={y + 1} r={0.62} fill="none" stroke={TOWER_COLOR[type] ?? TEXT} strokeWidth={0.09} strokeOpacity={0.85} />
+        <g transform={`translate(${x + 1} ${y + 1})`}>
+          <g style={{ transform: `rotate(${aim ?? 0}deg)`, transition: 'transform .25s ease-out' }}>
+            <image href={IMG('kopf-' + type)} x={-hs / 2} y={-hs / 2} width={hs} height={hs} />
+          </g>
+        </g>
+        {stats && (
+          <g pointerEvents="none">
+            <rect x={x + 0.05} y={y + 0.2} width={1.9} height={1.6} rx={0.2} fill="rgba(6,9,24,.85)" />
+            <text x={x + 1} y={y + 0.9} fontSize={0.55} textAnchor="middle" fill={TEXT} fontWeight={700}>{fmtK(b[8] ?? 0)}</text>
+            <text x={x + 1} y={y + 1.55} fontSize={0.55} textAnchor="middle" fill={YELLOW} fontWeight={700}>{fmtK(b[9] ?? 0)}</text>
+          </g>
+        )}
+      </g>
+    );
+  }
   if (kind === 0) return <rect key={id} x={x + 0.03} y={y + 0.03} width={0.94} height={0.94} rx={0.12} fill="#3B4470" opacity={op} stroke={ghost ?? (sel ? CYAN : '#6A76B0')} strokeWidth={sel || ghost ? 0.16 : 0.07} strokeDasharray={ghost ? '0.25 0.15' : undefined} />;
   if (kind === 2) return (
     <g opacity={op}>
@@ -119,64 +166,89 @@ const Cross = ({ x, y, w, h }: { x: number; y: number; w: number; h: number }) =
 );
 
 interface LayerProps {
-  map: MapInfo; rocks: Rock[]; legs: LegOut[]; plan?: LegOut[] | null; bs?: Bld[]; selected?: number | string | null; monsters?: number[]; flames?: number[];
+  map: MapInfo; rocks: Rock[]; legs: LegOut[]; plan?: LegOut[] | null; bs?: Bld[]; selected?: number | string | null; monsters?: number[]; flames?: number[]; shots?: number[]; deaths?: number[]; aims?: number[];
   labels?: boolean; zones?: boolean; pending?: PendingOut[]; draft?: (Draft & { bad: boolean }) | null; stats?: boolean; coinsUsed?: number[]; nobuild?: string; ranges?: 'all' | number | null;
 }
 
-function MapLayer({ map, rocks, legs, plan, bs, selected, monsters, flames, labels = true, zones = true, pending, draft, stats, coinsUsed, nobuild = '', ranges }: LayerProps) {
+function MapLayer({ map, rocks, legs, plan, bs, selected, monsters, flames, shots, deaths, aims, labels = true, zones = true, pending, draft, stats, coinsUsed, nobuild = '', ranges }: LayerProps) {
   const n = map.cps.length + 1;
   const red = useMemo(() => (l: number) => legColor(l, n), [n]);
   const yel = useMemo(() => (l: number) => planColor(l, n), [n]);
   const sells = new Set(pending?.filter((p) => p.k === 'sell').map((p) => (p as { id: number }).id));
+  // Blickrichtung der Türme und Laufrichtung der Monster merken (zwischen den Datenpaketen)
+  const aimRef = useRef(new Map<number, number>());
+  const monRef = useRef(new Map<number, { x: number; y: number; a: number }>());
+  if (aims) for (let i = 0; i + 1 < aims.length; i += 2) { const prev = aimRef.current.get(aims[i]); aimRef.current.set(aims[i], prev === undefined ? aims[i + 1] : unwrap(prev, aims[i + 1])); }
+  if (monRef.current.size > 3000) monRef.current.clear();
   return (
     <g>
-      <rect x={0} y={0} width={map.w} height={map.h} fill="#121839" />
+      <defs>
+        <pattern id="ctdFloor" patternUnits="userSpaceOnUse" width={1} height={1}><image href={IMG('boden')} width={1} height={1} /></pattern>
+        <clipPath id="ctdClip"><rect x={-0.5} y={-0.5} width={1} height={1} /></clipPath>
+      </defs>
+      <style>{FX_CSS}</style>
+      <image href={IMG('sterne')} x={-map.w} y={-map.h} width={map.w * 3} height={map.h * 3} preserveAspectRatio="xMidYMid slice" />
+      <rect x={0} y={0} width={map.w} height={map.h} fill="url(#ctdFloor)" />
       {zones && map.zones.filter((z) => z.k !== 'nobuild').map((z, i) => (
         <g key={'z' + i}>
           <rect x={z.x} y={z.y} width={z.w} height={z.h} rx={0.6} fill={`rgba(${ZONE_COLOR[z.k]},${zoneAlpha(z).toFixed(2)})`} stroke={`rgba(${ZONE_COLOR[z.k]},.6)`} strokeWidth={0.06} />
-          {labels && <text x={z.x + 0.3} y={z.y + 0.8} fontSize={0.6} fill={`rgb(${ZONE_COLOR[z.k]})`} fontWeight={800}>{zoneText(z, nobuild)}</text>}
+          {labels && <>
+            <image href={IMG(ZONE_ICON[z.k])} x={z.x + 0.12} y={z.y + 0.12} width={0.8} height={0.8} />
+            <text x={z.x + 1.02} y={z.y + 0.72} fontSize={0.55} fill={`rgb(${ZONE_COLOR[z.k]})`} fontWeight={800} {...outline}>{zoneText(z, nobuild)}</text>
+          </>}
         </g>
       ))}
       {map.zones.filter((z) => z.k === 'nobuild').map((z, i) => (
         <g key={'nb' + i}>
-          <rect x={z.x} y={z.y} width={z.w} height={z.h} rx={0.6} fill="#2B2E42" stroke="rgba(160,165,190,.7)" strokeWidth={0.08} />
-          {labels && <text x={z.x + 0.3} y={z.y + 0.8} fontSize={0.6} fill="#B9BED6" fontWeight={800}>{nobuild}</text>}
-        </g>
-      ))}
-      {rocks.map(([x, y, w, h], i) => <rect key={'r' + i} x={x + 0.05} y={y + 0.05} width={w - 0.1} height={h - 0.1} rx={0.7} fill="#4A4658" stroke={selected === `rock:${x},${y}` ? CYAN : '#5E5A70'} strokeWidth={selected === `rock:${x},${y}` ? 0.18 : 0.06} />)}
-      {map.coins.map((c, i) => (
-        <g key={'c' + i}>
-          <circle cx={c.x + 0.5} cy={c.y + 0.5} r={0.46} fill={coinsUsed?.includes(i) ? 'rgba(140,145,170,.15)' : 'rgba(255,212,59,.18)'} stroke={coinsUsed?.includes(i) ? '#7C8199' : YELLOW} strokeWidth={0.12} />
+          <rect x={z.x} y={z.y} width={z.w} height={z.h} rx={0.6} fill="rgba(36,38,56,.88)" stroke="rgba(160,165,190,.7)" strokeWidth={0.08} />
           {labels && <>
-            <text x={c.x + 0.5} y={c.y + 0.72} fontSize={0.6} textAnchor="middle" fill={coinsUsed?.includes(i) ? '#7C8199' : YELLOW} fontWeight={800}>{CR}</text>
-            <text x={c.x + 0.5} y={c.y - 0.12} fontSize={0.45} textAnchor="middle" fill={coinsUsed?.includes(i) ? '#7C8199' : YELLOW} fontWeight={800}>×{String(c.m).replace('.', ',')}</text>
+            <image href={IMG('zone-bauverbot')} x={z.x + 0.12} y={z.y + 0.12} width={0.8} height={0.8} />
+            <text x={z.x + 1.02} y={z.y + 0.72} fontSize={0.55} fill="#B9BED6" fontWeight={800} {...outline}>{nobuild}</text>
           </>}
         </g>
       ))}
+      {rocks.map(([x, y, w, h], i) => {
+        const img = IMG('asteroid-' + (((x * 7 + y * 13) % 3) + 1));
+        return (
+          <g key={'r' + i}>
+            {h >= w ? <image href={img} x={x} y={y} width={w} height={h} preserveAspectRatio="none" />
+              : <image href={img} x={-h / 2} y={-w / 2} width={h} height={w} preserveAspectRatio="none" transform={`translate(${x + w / 2} ${y + h / 2}) rotate(90)`} />}
+            {selected === `rock:${x},${y}` && <rect x={x + 0.05} y={y + 0.05} width={w - 0.1} height={h - 0.1} rx={0.7} fill="none" stroke={CYAN} strokeWidth={0.18} />}
+          </g>
+        );
+      })}
+      {map.coins.map((c, i) => {
+        const used = coinsUsed?.includes(i);
+        return (
+          <g key={'c' + i}>
+            <image href={IMG('credit')} x={c.x} y={c.y} width={1} height={1} opacity={used ? 0.35 : 1} style={used ? { filter: 'grayscale(1)' } : undefined} />
+            {labels && <text x={c.x + 0.5} y={c.y - 0.12} fontSize={0.45} textAnchor="middle" fill={used ? '#7C8199' : YELLOW} fontWeight={800} {...outline}>×{String(c.m).replace('.', ',')}</text>}
+          </g>
+        );
+      })}
       {map.tps.map((t, i) => (
         <g key={'tp' + i}>
-          <circle cx={t.i[0] + 1} cy={t.i[1] + 1} r={0.9} fill="rgba(10,15,40,.7)" stroke={GREEN} strokeWidth={0.14} />
-          <circle cx={t.o[0] + 1} cy={t.o[1] + 1} r={0.9} fill="rgba(10,15,40,.7)" stroke={RED} strokeWidth={0.14} strokeDasharray="0.3 0.2" />
+          <image href={IMG('tp-ein')} x={t.i[0]} y={t.i[1]} width={2} height={2} />
+          <image href={IMG('tp-aus')} x={t.o[0]} y={t.o[1]} width={2} height={2} />
           {labels && <>
-            <text x={t.i[0] + 1} y={t.i[1] + 0.95} fontSize={0.42} textAnchor="middle" fill={GREEN} fontWeight={800}>TP{i + 1}</text>
-            <text x={t.i[0] + 1} y={t.i[1] + 1.45} fontSize={0.42} textAnchor="middle" fill={GREEN} fontWeight={800}>IN</text>
-            <text x={t.o[0] + 1} y={t.o[1] + 0.95} fontSize={0.42} textAnchor="middle" fill={RED} fontWeight={800}>TP{i + 1}</text>
-            <text x={t.o[0] + 1} y={t.o[1] + 1.45} fontSize={0.42} textAnchor="middle" fill={RED} fontWeight={800}>OUT</text>
+            <text x={t.i[0] + 1} y={t.i[1] + 0.95} fontSize={0.42} textAnchor="middle" fill={GREEN} fontWeight={800} {...outline}>TP{i + 1}</text>
+            <text x={t.i[0] + 1} y={t.i[1] + 1.45} fontSize={0.42} textAnchor="middle" fill={GREEN} fontWeight={800} {...outline}>IN</text>
+            <text x={t.o[0] + 1} y={t.o[1] + 0.95} fontSize={0.42} textAnchor="middle" fill={RED} fontWeight={800} {...outline}>TP{i + 1}</text>
+            <text x={t.o[0] + 1} y={t.o[1] + 1.45} fontSize={0.42} textAnchor="middle" fill={RED} fontWeight={800} {...outline}>OUT</text>
           </>}
         </g>
       ))}
-      <rect x={map.start[0]} y={map.start[1]} width={2} height={2} rx={0.4} fill="rgba(46,212,122,.35)" stroke={GREEN} strokeWidth={0.12} />
-      {labels && <text x={map.start[0] + 1} y={map.start[1] + 1.35} fontSize={1} textAnchor="middle" fill={GREEN} fontWeight={800}>S</text>}
-      <circle cx={map.core[0] + 1} cy={map.core[1] + 1} r={1} fill="url(#ctdCore)" />
+      <image href={IMG('start')} x={map.start[0]} y={map.start[1]} width={2} height={2} />
+      <image href={IMG('kern')} x={map.core[0] - 0.1} y={map.core[1] - 0.1} width={2.2} height={2.2} />
       {map.cps.map((p, i) => (
         <g key={'cp' + i}>
-          <circle cx={p[0] + 1} cy={p[1] + 1} r={0.8} fill="#FFFFFF" />
-          {labels && <text x={p[0] + 1} y={p[1] + 1.35} fontSize={1} textAnchor="middle" fill={BG} fontWeight={800}>{i + 1}</text>}
+          <image href={IMG('checkpoint')} x={p[0] + 0.1} y={p[1] + 0.1} width={1.8} height={1.8} />
+          {labels && <text x={p[0] + 1} y={p[1] + 1.33} fontSize={0.95} textAnchor="middle" fill="#FFFFFF" fontWeight={800}>{i + 1}</text>}
         </g>
       ))}
       {bs?.map((b) => (
         <g key={b[0]}>
-          <Building b={b} sel={selected === b[0]} labels={labels} stats={stats} />
+          <Building b={b} sel={selected === b[0]} labels={labels} stats={stats} aim={aimRef.current.get(b[0])} />
           {sells.has(b[0]) && <Cross x={b[2]} y={b[3]} w={sizeOf(b[1] === 0 ? 'wall' : 'tower')} h={sizeOf(b[1] === 0 ? 'wall' : 'tower')} />}
         </g>
       ))}
@@ -193,18 +265,43 @@ function MapLayer({ map, rocks, legs, plan, bs, selected, monsters, flames, labe
       {draft && <Building b={[-999, draft.kind === 'wall' ? 0 : draft.kind === 'tower' ? 1 : 2, draft.x, draft.y, 'T', 1, 0, 0]} labels={labels} ghost={draft.bad ? RED : CYAN} />}
       {flames && Array.from({ length: Math.floor(flames.length / 5) }, (_, k) => {
         const x = flames[k * 5] / 10, y = flames[k * 5 + 1] / 10, a = flames[k * 5 + 2], len = flames[k * 5 + 3] / 10, wid = flames[k * 5 + 4] / 10;
-        return <rect key={'f' + k} x={0} y={-wid / 2} width={len} height={wid} rx={wid / 2} transform={`translate(${x} ${y}) rotate(${a})`} fill="rgba(255,140,40,.45)" stroke="rgba(255,200,80,.7)" strokeWidth={0.06} pointerEvents="none" />;
+        return <image key={'f' + k} href={IMG('effekt-flamme')} x={0} y={-wid / 2} width={len} height={wid} preserveAspectRatio="none" transform={`translate(${x} ${y}) rotate(${a})`} opacity={0.9} pointerEvents="none" />;
       })}
-      {monsters && Array.from({ length: Math.floor(monsters.length / 4) }, (_, k) => {
-        const x = monsters[k * 4] / 10, y = monsters[k * 4 + 1] / 10, ti = monsters[k * 4 + 2], hp = monsters[k * 4 + 3];
-        const c = MONSTER_COLOR[ti] ?? PINK;
-        const r = ti === 9 ? 0.6 : ti === 3 || ti === 10 ? 0.28 : 0.38;
+      {shots && Array.from({ length: Math.floor(shots.length / 5) }, (_, k) => {
+        const x1 = shots[k * 5] / 10, y1 = shots[k * 5 + 1] / 10, x2 = shots[k * 5 + 2] / 10, y2 = shots[k * 5 + 3] / 10, ty = SHOT_TYPES[shots[k * 5 + 4]] ?? 'T';
+        const key = `s${k}_${x1}_${y1}_${x2}_${y2}`, c = TOWER_COLOR[ty] ?? TEXT;
+        const beam = (w: number) => <line className="ctdFade" x1={x1} y1={y1} x2={x2} y2={y2} stroke={c} strokeWidth={w} strokeLinecap="round" />;
+        if (ty === 'N') return <circle key={key} className="ctdPop" cx={x1} cy={y1} r={1.3} fill="none" stroke={c} strokeWidth={0.16} pointerEvents="none" />;
+        if (ty === 'A') return <image key={key} className="ctdPop" href={IMG('effekt-flak')} x={x2 - 0.75} y={y2 - 0.75} width={1.5} height={1.5} pointerEvents="none" />;
+        if (ty === 'P') return <g key={key} pointerEvents="none">{beam(0.07)}<image className="ctdPop" href={IMG('effekt-plasma')} x={x2 - 1.6} y={y2 - 1.6} width={3.2} height={3.2} /></g>;
+        if (ty === 'Q') return <g key={key} pointerEvents="none">{beam(0.07)}<image className="ctdPop" href={IMG('effekt-saeure')} x={x2 - 0.5} y={y2 - 0.5} width={1} height={1} /></g>;
+        if (ty === 'K') {
+          const mx = (x1 + x2) / 2 + (y2 - y1) * 0.18, my = (y1 + y2) / 2 - (x2 - x1) * 0.18;
+          return <polyline key={key} className="ctdFade" points={`${x1},${y1} ${mx},${my} ${x2},${y2}`} fill="none" stroke={c} strokeWidth={0.1} strokeLinejoin="round" pointerEvents="none" />;
+        }
+        return <g key={key} pointerEvents="none">{beam(ty === 'R' ? 0.2 : ty === 'T' ? 0.05 : 0.08)}</g>;
+      })}
+      {monsters && Array.from({ length: Math.floor(monsters.length / 5) }, (_, k) => {
+        const x = monsters[k * 5] / 10, y = monsters[k * 5 + 1] / 10, ti = monsters[k * 5 + 2], hp = monsters[k * 5 + 3], id = monsters[k * 5 + 4];
+        const prev = monRef.current.get(id);
+        let a = prev?.a ?? 0;
+        if (prev) { const dx = x - prev.x, dy = y - prev.y; if (dx * dx + dy * dy > 0.0004) a = unwrap(prev.a, (Math.atan2(dy, dx) * 180) / Math.PI); }
+        monRef.current.set(id, { x, y, a });
+        const sz = MONSTER_SIZE[ti] ?? 0.9;
         return (
-          <g key={'m' + k} style={{ transform: `translate(${x}px,${y}px)`, transition: 'transform 0.2s linear' }} pointerEvents="none">
-            <circle r={r} fill={c} />
-            {hp < 9 && <rect x={-0.45} y={-r - 0.25} width={0.09 * (hp + 1)} height={0.12} fill={GREEN} />}
+          <g key={'m' + id} style={{ transform: `translate(${x}px,${y}px)`, transition: 'transform 0.2s linear' }} pointerEvents="none">
+            <g style={{ transform: `rotate(${a}deg)`, transition: 'transform 0.2s linear' }}>
+              <g transform={`scale(${sz})`} clipPath="url(#ctdClip)">
+                <image className="ctdWalk" href={IMG('monster-' + (MONSTER_KEYS[ti] ?? 'laeufer'))} x={-0.5} y={-0.5} width={4} height={1} style={{ animationDelay: `${-(id % 4) * 0.125}s` }} />
+              </g>
+            </g>
+            {hp < 9 && <rect x={-0.45} y={-sz / 2 - 0.2} width={0.09 * (hp + 1)} height={0.12} fill={GREEN} />}
           </g>
         );
+      })}
+      {deaths && Array.from({ length: Math.floor(deaths.length / 2) }, (_, k) => {
+        const x = deaths[k * 2] / 10, y = deaths[k * 2 + 1] / 10;
+        return <image key={`d${k}_${x}_${y}`} className="ctdPop" href={IMG('effekt-tod')} x={x - 0.6} y={y - 0.6} width={1.2} height={1.2} pointerEvents="none" />;
       })}
     </g>
   );
@@ -334,7 +431,7 @@ const label: CSSProperties = { fontSize: 12, fontWeight: 700, letterSpacing: 1, 
 
 function Stage({ children }: { children: ReactNode }) {
   return (
-    <div style={{ position: 'absolute', inset: 0, boxSizing: 'border-box', padding: '22px 32px', background: `radial-gradient(circle at 80% 10%, #1a1446 0%, ${BG} 55%)`, color: TEXT, fontFamily: 'Inter, var(--font), sans-serif', display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div style={{ position: 'absolute', inset: 0, boxSizing: 'border-box', padding: '22px 32px', background: `linear-gradient(rgba(6,9,24,.78), rgba(6,9,24,.9)), url(${IMG('tv-hintergrund')}) center / cover, ${BG}`, color: TEXT, fontFamily: 'Inter, var(--font), sans-serif', display: 'flex', flexDirection: 'column', gap: 14 }}>
       {children}
     </div>
   );
@@ -503,7 +600,7 @@ function WaveColumn({ view, t, now }: { view: any; t: Translate; now: number }) 
 }
 
 /** Beobachtersicht: links Rangliste mit Kills dieser Welle und Monster-Status, Mitte Karte mit Zoom auf die spannende Stelle, rechts die Wellen */
-function ObsMap({ o, frame, flames, width, height }: { o: any; frame?: number[]; flames?: number[]; width: number; height: number }) {
+function ObsMap({ o, frame, flames, shots, deaths, aims, width, height }: { o: any; frame?: number[]; flames?: number[]; shots?: number[]; deaths?: number[]; aims?: number[]; width: number; height: number }) {
   const map: MapInfo = o.map;
   const ch = Math.min(map.h, Math.max(15, map.h * 0.6));
   const s = height / ch;
@@ -519,7 +616,7 @@ function ObsMap({ o, frame, flames, width, height }: { o: any; frame?: number[];
       <svg width={width} height={height} style={{ display: 'block' }} aria-hidden="true">
         <CoreGradient />
         <g style={{ transform: `scale(${sc}) translate(${ox}px, ${oy}px)`, transition: 'transform 1.2s ease' }}>
-          <MapLayer map={map} rocks={o.rocks} legs={o.legs} bs={o.bs} monsters={frame} flames={flames} coinsUsed={o.cu} nobuild="" />
+          <MapLayer map={map} rocks={o.rocks} legs={o.legs} bs={o.bs} monsters={frame} flames={flames} shots={shots} deaths={deaths} aims={aims} coinsUsed={o.cu} nobuild="" />
           <circle cx={o.hot[0]} cy={o.hot[1]} r={4} fill="url(#ctdHot)" pointerEvents="none" style={{ transition: 'cx 1s, cy 1s' }} />
         </g>
         <defs>
@@ -536,7 +633,7 @@ function ObsMap({ o, frame, flames, width, height }: { o: any; frame?: number[];
 
 function HostObserver({ view, t, player }: HostViewProps) {
   const now = useServerNow(500);
-  const frame = useStream<{ k: number; b: number[][]; f?: number[][] }>();
+  const frame = useStream<{ k: number; b: number[][]; f?: number[][]; s?: number[][]; d?: number[][]; a?: number[][] }>();
   const o = view.obs;
   const rows: any[] = view.rows;
   const p = player(o.id);
@@ -571,7 +668,7 @@ function HostObserver({ view, t, player }: HostViewProps) {
           <div style={{ marginTop: 'auto', display: 'flex', gap: 10, fontSize: 10, color: DIM, padding: 4 }}><span><span style={{ color: '#FF7A3D' }}>●</span> {t('obs.running')}</span><span><span style={{ color: GREEN }}>●</span> {t('obs.done')}</span></div>
         </div>
         <div style={{ position: 'relative', width: 548 }}>
-          <ObsMap o={o} frame={frame?.b?.[o.idx]} flames={frame?.f?.[o.idx]} width={548} height={620} />
+          <ObsMap o={o} frame={frame?.b?.[o.idx]} flames={frame?.f?.[o.idx]} shots={frame?.s?.[o.idx]} deaths={frame?.d?.[o.idx]} aims={frame?.a?.[o.idx]} width={548} height={620} />
           <div style={{ position: 'absolute', left: 12, top: 12, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 10, background: 'rgba(6,9,24,.85)', border: `1px solid ${CYAN}` }}>
             <span style={{ width: 12, height: 12, borderRadius: 3, background: p?.color ?? CYAN }} />
             <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 20 }}>{p?.name ?? '?'}</span>
@@ -680,7 +777,7 @@ function BuildingSheet({ view, t, send, sel, onClose }: { view: any; t: Translat
           <button onClick={() => { send({ type: 'cancel', i: pi }); onClose(); }} style={{ ...btn, height: 52, fontSize: 15, fontWeight: 700, border: `1px solid ${YELLOW}`, color: YELLOW }}>{t('p.cancelPending')}</button>
         ) : (
           <button disabled={!can(pr.blast[0])} onClick={() => { send({ type: 'blast', x, y }); onClose(); }} style={{ ...btn, height: 52, fontSize: 16, fontWeight: 700, ...dis(can(pr.blast[0])) }}>
-            {live ? t('p.blastLater') : t('p.blast')} · <b style={{ color: priceColor(pr.blast[1]) }}>{CR}{pr.blast[0]}</b>
+            <img src={IMG('ui-sprengen')} alt="" width={22} height={22} style={{ verticalAlign: 'middle', marginRight: 6 }} />{live ? t('p.blastLater') : t('p.blast')} · <b style={{ color: priceColor(pr.blast[1]) }}>{CR}{pr.blast[0]}</b>
           </button>
         )}
       </Sheet>
@@ -721,7 +818,7 @@ function BuildingSheet({ view, t, send, sel, onClose }: { view: any; t: Translat
               const [p, f] = pr['up_' + ty];
               return (
                 <button key={ty} disabled={!can(p)} onClick={() => send({ type: 'upgrade', id, to: ty })} style={{ ...btn, height: 52, display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px', background: '#0E1430', textAlign: 'left', ...dis(can(p)) }}>
-                  <span style={{ flex: 'none', width: 24, height: 24, borderRadius: '50%', border: `2px solid ${TOWER_COLOR[ty]}`, color: TOWER_COLOR[ty], fontSize: 10, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>{ty}</span>
+                  <img src={IMG('kopf-' + ty)} alt="" width={32} height={32} style={{ flex: 'none' }} />
                   <span style={{ flex: 1, display: 'flex', flexDirection: 'column', lineHeight: 1.15, minWidth: 0 }}><span style={{ fontSize: 13, fontWeight: 700 }}>{t('t.' + ty)}</span><span style={{ fontSize: 10, color: DIM }}>{t('t.' + ty + '.d')}</span></span>
                   <span style={{ fontSize: 14, fontWeight: 800, color: priceColor(f) }}>{p}</span>
                 </button>
@@ -815,7 +912,7 @@ function useZonesSetting(): [boolean, (v: boolean) => void] {
 }
 
 function PlayScreen({ view, t, send, player }: ControllerViewProps) {
-  const frame = useStream<{ k: number; b: number[][]; f?: number[][] }>();
+  const frame = useStream<{ k: number; b: number[][]; f?: number[][]; s?: number[][]; d?: number[][]; a?: number[][] }>();
   const [tool, setTool] = useState<Kind | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [sel, setSel] = useState<number | string | null>(null);
@@ -834,6 +931,9 @@ function PlayScreen({ view, t, send, player }: ControllerViewProps) {
   const pending: PendingOut[] = view.pending ?? [];
   const monsters = frame?.k === view.wave || frame?.k === view.wave - 1 ? frame?.b?.[watching.idx] : undefined;
   const flames = monsters ? frame?.f?.[watching.idx] : undefined;
+  const shots = monsters ? frame?.s?.[watching.idx] : undefined;
+  const deaths = monsters ? frame?.d?.[watching.idx] : undefined;
+  const aims = monsters ? frame?.a?.[watching.idx] : undefined;
   useEffect(() => { if (view.out) { setTool(null); setDraft(null); } }, [view.out]);
 
   // Zustand inklusive Vormerkungen: belegte Rechtecke
@@ -913,15 +1013,15 @@ function PlayScreen({ view, t, send, player }: ControllerViewProps) {
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 44px', gap: 6, paddingLeft: 40 }}>
           <div style={{ background: '#141A3A', borderRadius: 10, padding: '5px 8px', display: 'flex', alignItems: 'baseline', gap: 6, minWidth: 0 }}>
-            <span style={{ fontWeight: 800, fontSize: 20, color: YELLOW }}>{CR}</span>
+            <img src={IMG('ui-credits')} alt={CR} width={20} height={20} style={{ alignSelf: 'center' }} />
             <span style={{ fontWeight: 700, fontSize: 18, color: YELLOW }}>{money}</span>
             <span style={{ fontSize: 11, color: GREEN, fontWeight: 700 }}>+{view.income}</span>
           </div>
           <div style={{ background: '#141A3A', borderRadius: 10, padding: '5px 8px', display: 'flex', alignItems: 'baseline', gap: 5 }}>
-            <span style={{ color: '#FF6B8A', fontSize: 15 }}>♥</span><span style={{ fontWeight: 700, fontSize: 18, color: lifeC }}>{view.lives}</span>
+            <img src={IMG('ui-leben')} alt="♥" width={18} height={18} style={{ alignSelf: 'center' }} /><span style={{ fontWeight: 700, fontSize: 18, color: lifeC }}>{view.lives}</span>
           </div>
           <div style={{ background: '#141A3A', borderRadius: 10, padding: '5px 8px', display: 'flex', alignItems: 'baseline', gap: 5 }}>
-            <span style={{ fontSize: 10, color: DIM }}>{t('p.limitShort')}</span><span style={{ fontWeight: 700, fontSize: 16 }}>{view.used}/{view.limit}</span>
+            <img src={IMG('ui-limit')} alt={t('p.limitShort')} width={18} height={18} style={{ alignSelf: 'center' }} /><span style={{ fontWeight: 700, fontSize: 16 }}>{view.used}/{view.limit}</span>
           </div>
           <button aria-label={t('p.settings')} onClick={() => setMenu(true)} style={{ ...btn, width: 44, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
@@ -945,7 +1045,7 @@ function PlayScreen({ view, t, send, player }: ControllerViewProps) {
           {view.coinGain > 0 && t('p.coinGain', { n: view.coinGain })}{view.coinGain > 0 && view.bonus > 0 && ' · '}{view.bonus > 0 && t('p.bonus', { n: view.bonus })}
         </div>
       )}
-      <MapView map={map} rocks={watching.rocks} legs={redLegs} plan={yellow} bs={watching.bs} monsters={monsters} flames={flames} selected={ownView ? sel : null} zones={zones}
+      <MapView map={map} rocks={watching.rocks} legs={redLegs} plan={yellow} bs={watching.bs} monsters={monsters} flames={flames} shots={shots} deaths={deaths} aims={aims} selected={ownView ? sel : null} zones={zones}
         pending={ownView ? pending : undefined} draft={ownView && draft ? { ...draft, bad: !!draftInfo?.problem } : null}
         stats={stats} coinsUsed={watching.cu} nobuild={t('z.nobuild')}
         ranges={allRanges ? 'all' : ownView && typeof sel === 'number' && sel > 0 ? sel : null}
@@ -973,7 +1073,7 @@ function PlayScreen({ view, t, send, player }: ControllerViewProps) {
                 {toolBtn('depot', <span style={{ width: 16, height: 16, borderRadius: 4, border: `2px solid ${CYAN}`, boxSizing: 'border-box' }} />, `+10 · max ${view.maxLimit}`)}
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 6 }}>
-                <button disabled={money < pr.income[0]} onClick={() => send({ type: 'buy', key: 'income' })} style={{ ...btn, minHeight: 44, border: `1px dashed ${YELLOW}`, fontSize: 12, ...dis(money >= pr.income[0]) }}>{t('p.income')} · <b style={{ color: priceColor(pr.income[1]) }}>{CR}{pr.income[0]}</b></button>
+                <button disabled={money < pr.income[0]} onClick={() => send({ type: 'buy', key: 'income' })} style={{ ...btn, minHeight: 44, border: `1px dashed ${YELLOW}`, fontSize: 12, ...dis(money >= pr.income[0]) }}><img src={IMG('ui-einkommen')} alt="" width={16} height={16} style={{ verticalAlign: 'middle', marginRight: 4 }} />{t('p.income')} · <b style={{ color: priceColor(pr.income[1]) }}>{CR}{pr.income[0]}</b></button>
                 <button disabled={money < pr.dmgUp[0]} onClick={() => send({ type: 'buy', key: 'dmgUp' })} style={{ ...btn, minHeight: 44, border: '1px dashed #FF7A3D', fontSize: 12, ...dis(money >= pr.dmgUp[0]) }}>{t('p.dmgUp')} · <b style={{ color: priceColor(pr.dmgUp[1]) }}>{CR}{pr.dmgUp[0]}</b>{view.dmgLv > 0 && <span style={{ fontSize: 10, color: DIM }}> (+{view.dmgLv})</span>}</button>
               </div>
               {live ? (
