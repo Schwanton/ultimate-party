@@ -1,8 +1,8 @@
 {
   "_hinweis": "Liste der Bilder für Chaotic Tower Defense. 'Bilder erzeugen' erzeugt alle Bilder, die noch fehlen (bei 'nur' nur diese). Claude pflegt diese Datei.",
   "modell": [
-    "gpt-image-1.5",
-    "gpt-image-1"
+    "gpt-image-2.5-flare",
+    "gpt-image-2"
   ],
   "qualitaet": "medium",
   "nur": [

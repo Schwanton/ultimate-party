@@ -81,7 +81,7 @@ async function generate(key, models, item, quality) {
 async function main() {
   const auftrag = JSON.parse(fs.readFileSync(path.join(DIR, 'auftrag.json'), 'utf8'));
   fs.mkdirSync(OUT, { recursive: true });
-  const models = [].concat(auftrag.modell || 'gpt-image-1');
+  const models = [].concat(auftrag.modell || 'gpt-image-2.5-flare');
   const quality = auftrag.qualitaet || 'medium';
   const variants = Math.max(1, Math.min(4, Number(auftrag.varianten) || 1));
   const only = Array.isArray(auftrag.nur) && auftrag.nur.length ? new Set(auftrag.nur) : null;
