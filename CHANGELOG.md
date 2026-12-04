@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.65.1
+
+- Minigolf-Chaos hat jetzt ein eigenes Titelbild in der Spielauswahl
+
 ## 0.65.0
 
 - Minigolf-Chaos: Neue Spielweise „Frei“ als Standard – alle schießen wild drauflos, ohne aufeinander zu warten. Sobald dein Ball liegt, bist du wieder dran. Die rundenbasierte Spielweise gibt es weiter in den Einstellungen
