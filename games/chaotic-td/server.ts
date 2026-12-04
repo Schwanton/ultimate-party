@@ -6,7 +6,7 @@
  */
 
 import { type GameContext, type GameServerModule } from '@up/sdk';
-import { Board, MONSTERS, MONSTER_KEYS, TYPES, boostAt, generateMap, waveInfo, type Kind, type Leg, type MapDef, type TowerType } from './engine';
+import { Board, INCOME_STEP, MONSTERS, MONSTER_KEYS, TYPES, boostAt, generateMap, waveInfo, type Kind, type Leg, type MapDef, type TowerType } from './engine';
 
 const TICK = 0.1;
 const T = { vote: 75, firstBuild: 120, build: 60, final: 0 };
@@ -210,7 +210,7 @@ export default {
         nextTypes: waveInfo(map, stage === 'wave' ? wave + 1 : wave + 2).types.map((x) => x.t),
         deadline: stage === 'build' ? deadline : 0, duration, ready: p.ready,
         money: b.money, lives: p.out ? 0 : lv.get(id) ?? 0, kills: b.kills, rank: rs.findIndex((r) => r.id === id) + 1, of: ids.length, place: p.place,
-        used: b.used, limit: b.limitMax, maxLimit: map.maxLimit, incomeLv: b.incomeLv, dmgLv: b.dmgLv, income: 15 + 3 * Math.max(0, (stage === 'wave' ? wave : wave + 1) - 1) + 5 * b.incomeLv, run: b.lastRun, coinGain: b.coinGain, bonus: p.bonus,
+        used: b.used, limit: b.limitMax, maxLimit: map.maxLimit, incomeLv: b.incomeLv, dmgLv: b.dmgLv, income: 15 + 3 * Math.max(0, (stage === 'wave' ? wave : wave + 1) - 1) + INCOME_STEP * b.incomeLv, run: b.lastRun, coinGain: b.coinGain, bonus: p.bonus,
         pending: b.pending.map((o) => (o.k === 'build' ? { k: o.k, kind: o.kind, x: o.x, y: o.y } : o.k === 'sell' ? { k: o.k, id: o.id } : { k: o.k, x: o.x, y: o.y })),
         plan: b.pending.length ? legsOut(b.planned().route) : null,
         prices, refunds, ups, boost: b.waveDone ? 1 : boostAt(b.waveTime), map: mapOut(map), me: boardOut(p),
@@ -239,7 +239,15 @@ export default {
         for (const m of p.board.monsters) out.push(Math.round(m.x * 10), Math.round(m.y * 10), MONSTER_KEYS.indexOf(m.type), Math.max(0, Math.min(9, Math.floor((m.hp / m.max) * 10))));
         return out;
       });
-      ctx.stream({ k: wave, b }, { phones: true });
+      // Flammen je Spielfeld: x, y (×10), Winkel (Grad), Länge, Breite (×10)
+      const f: number[][] = ids.map((id) => {
+        const p = ps.get(id);
+        if (!p || p.out) return [];
+        const out: number[] = [];
+        for (const q of p.board.flames) out.push(Math.round(q.x * 10), Math.round(q.y * 10), Math.round((Math.atan2(q.uy, q.ux) * 180) / Math.PI), Math.round(q.len * 10), Math.round(q.wid * 10));
+        return out;
+      });
+      ctx.stream({ k: wave, b, f }, { phones: true });
     }
 
     /* ---------- Abstimmung ---------- */
@@ -405,7 +413,8 @@ export default {
           }
           break;
         }
-        const kind: Kind = b.money >= b.priceOf('tower') && Math.random() < 0.6 ? 'tower' : 'wall';
+        // Bots bauen nur Türme (Mauern lohnen sich nur für einzelne Lücken im Labyrinth)
+        const kind: Kind = 'tower';
         if (b.money < b.priceOf(kind)) break;
         const tr = b.ground;
         if (!tr) break;
@@ -423,7 +432,7 @@ export default {
       const towers = [...b.buildings.values()].filter((x) => x.kind === 'tower');
       for (const t of towers) {
         if (t.type === 'T') {
-          const order: TowerType[] = ['L', 'P', 'K', 'R', 'Q', 'L'];
+          const order: TowerType[] = ['L', 'P', 'K', 'R', 'Q', 'D', 'M', 'N', 'F', 'L'];
           const to = order[Math.floor(Math.random() * order.length)];
           if (b.money >= map.price['up_' + to].p * 1.2) b.upgrade(t.id, to);
         }

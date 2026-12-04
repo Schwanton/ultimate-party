@@ -2,6 +2,18 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.68.0
+
+Chaotic Tower Defense – vier neue Türme und Balancing:
+- **Doppelturm:** trifft immer bis zu 2 Gegner gleichzeitig
+- **Multiturm:** trifft bis zu 6 Gegner gleichzeitig, dafür schwächer pro Treffer
+- **Nahkampf:** sehr kurze Reichweite, aber sehr hoher Schaden – direkt an den Weg bauen
+- **Flammenwerfer:** schießt ein Flammenfeld in Richtung der Gegner. Alle, die drinstehen, nehmen Schaden, solange sie drin sind (Rüstung hilft nicht)
+- **Einkommen-Upgrade** bringt jetzt +10 statt +5 pro Welle
+- **Credit-Felder** zahlen höchstens noch das 1,5-Fache des Grundeinkommens (vorher 2-Fache)
+- **Stärker:** Blitz 10 statt 8 Schaden, Flak 30 statt 18 Schaden, Säure 8 statt 4 Gift pro Sekunde
+- Bots bauen keine Mauern mehr
+
 ## 0.67.0
 
 Chaotic Tower Defense – neue **Beobachtersicht** auf dem Fernseher:

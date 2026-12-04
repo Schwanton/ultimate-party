@@ -20,8 +20,8 @@ const DISPLAY = '"Exo 2", "Chakra Petch", var(--display), sans-serif';
 const TP = '#2EF2C8';
 const CR = '₡';
 
-const TOWER_COLOR: Record<string, string> = { T: '#E8ECFF', L: '#3EF0FF', P: '#FF7A3D', F: '#7FB2FF', K: '#C9A6FF', R: '#FF4FD8', A: '#9CFF6B', Q: '#B8FF3D', V: '#FFD43B' };
-const TYPES = ['L', 'P', 'K', 'R', 'A', 'Q'];
+const TOWER_COLOR: Record<string, string> = { T: '#E8ECFF', L: '#3EF0FF', P: '#FF7A3D', K: '#C9A6FF', R: '#FF4FD8', A: '#9CFF6B', Q: '#B8FF3D', D: '#5CA8FF', M: '#FFD43B', N: '#FF5C5C', F: '#FF9A2E' };
+const TYPES = ['L', 'P', 'K', 'R', 'A', 'Q', 'D', 'M', 'N', 'F'];
 const TARGETS = ['first', 'last', 'strong', 'weak', 'near'];
 const MONSTER_KEYS = ['laeufer', 'flitzer', 'panzer', 'schwarm', 'flieger', 'heiler', 'spalter', 'springer', 'schild', 'boss', 'splitter'];
 const MONSTER_COLOR = ['#FF7AE6', '#FFD43B', '#B9C2D4', '#FF9F1C', '#9CFF6B', '#2ED47A', '#C9A6FF', '#6BE4FF', '#7FB2FF', '#FF4D4D', '#FFB3E6'];
@@ -119,11 +119,11 @@ const Cross = ({ x, y, w, h }: { x: number; y: number; w: number; h: number }) =
 );
 
 interface LayerProps {
-  map: MapInfo; rocks: Rock[]; legs: LegOut[]; plan?: LegOut[] | null; bs?: Bld[]; selected?: number | string | null; monsters?: number[];
+  map: MapInfo; rocks: Rock[]; legs: LegOut[]; plan?: LegOut[] | null; bs?: Bld[]; selected?: number | string | null; monsters?: number[]; flames?: number[];
   labels?: boolean; zones?: boolean; pending?: PendingOut[]; draft?: (Draft & { bad: boolean }) | null; stats?: boolean; coinsUsed?: number[]; nobuild?: string; ranges?: 'all' | number | null;
 }
 
-function MapLayer({ map, rocks, legs, plan, bs, selected, monsters, labels = true, zones = true, pending, draft, stats, coinsUsed, nobuild = '', ranges }: LayerProps) {
+function MapLayer({ map, rocks, legs, plan, bs, selected, monsters, flames, labels = true, zones = true, pending, draft, stats, coinsUsed, nobuild = '', ranges }: LayerProps) {
   const n = map.cps.length + 1;
   const red = useMemo(() => (l: number) => legColor(l, n), [n]);
   const yel = useMemo(() => (l: number) => planColor(l, n), [n]);
@@ -191,6 +191,10 @@ function MapLayer({ map, rocks, legs, plan, bs, selected, monsters, labels = tru
       <Route legs={legs} color={red} width={0.2} dash="0.55 0.3" />
       {plan && <Route legs={plan} color={yel} width={0.13} dash="0.4 0.35" />}
       {draft && <Building b={[-999, draft.kind === 'wall' ? 0 : draft.kind === 'tower' ? 1 : 2, draft.x, draft.y, 'T', 1, 0, 0]} labels={labels} ghost={draft.bad ? RED : CYAN} />}
+      {flames && Array.from({ length: Math.floor(flames.length / 5) }, (_, k) => {
+        const x = flames[k * 5] / 10, y = flames[k * 5 + 1] / 10, a = flames[k * 5 + 2], len = flames[k * 5 + 3] / 10, wid = flames[k * 5 + 4] / 10;
+        return <rect key={'f' + k} x={0} y={-wid / 2} width={len} height={wid} rx={wid / 2} transform={`translate(${x} ${y}) rotate(${a})`} fill="rgba(255,140,40,.45)" stroke="rgba(255,200,80,.7)" strokeWidth={0.06} pointerEvents="none" />;
+      })}
       {monsters && Array.from({ length: Math.floor(monsters.length / 4) }, (_, k) => {
         const x = monsters[k * 4] / 10, y = monsters[k * 4 + 1] / 10, ti = monsters[k * 4 + 2], hp = monsters[k * 4 + 3];
         const c = MONSTER_COLOR[ti] ?? PINK;
@@ -499,7 +503,7 @@ function WaveColumn({ view, t, now }: { view: any; t: Translate; now: number }) 
 }
 
 /** Beobachtersicht: links Rangliste mit Kills dieser Welle und Monster-Status, Mitte Karte mit Zoom auf die spannende Stelle, rechts die Wellen */
-function ObsMap({ o, frame, width, height }: { o: any; frame?: number[]; width: number; height: number }) {
+function ObsMap({ o, frame, flames, width, height }: { o: any; frame?: number[]; flames?: number[]; width: number; height: number }) {
   const map: MapInfo = o.map;
   const ch = Math.min(map.h, Math.max(15, map.h * 0.6));
   const s = height / ch;
@@ -515,7 +519,7 @@ function ObsMap({ o, frame, width, height }: { o: any; frame?: number[]; width: 
       <svg width={width} height={height} style={{ display: 'block' }} aria-hidden="true">
         <CoreGradient />
         <g style={{ transform: `scale(${sc}) translate(${ox}px, ${oy}px)`, transition: 'transform 1.2s ease' }}>
-          <MapLayer map={map} rocks={o.rocks} legs={o.legs} bs={o.bs} monsters={frame} coinsUsed={o.cu} nobuild="" />
+          <MapLayer map={map} rocks={o.rocks} legs={o.legs} bs={o.bs} monsters={frame} flames={flames} coinsUsed={o.cu} nobuild="" />
           <circle cx={o.hot[0]} cy={o.hot[1]} r={4} fill="url(#ctdHot)" pointerEvents="none" style={{ transition: 'cx 1s, cy 1s' }} />
         </g>
         <defs>
@@ -532,7 +536,7 @@ function ObsMap({ o, frame, width, height }: { o: any; frame?: number[]; width: 
 
 function HostObserver({ view, t, player }: HostViewProps) {
   const now = useServerNow(500);
-  const frame = useStream<{ k: number; b: number[][] }>();
+  const frame = useStream<{ k: number; b: number[][]; f?: number[][] }>();
   const o = view.obs;
   const rows: any[] = view.rows;
   const p = player(o.id);
@@ -567,7 +571,7 @@ function HostObserver({ view, t, player }: HostViewProps) {
           <div style={{ marginTop: 'auto', display: 'flex', gap: 10, fontSize: 10, color: DIM, padding: 4 }}><span><span style={{ color: '#FF7A3D' }}>●</span> {t('obs.running')}</span><span><span style={{ color: GREEN }}>●</span> {t('obs.done')}</span></div>
         </div>
         <div style={{ position: 'relative', width: 548 }}>
-          <ObsMap o={o} frame={frame?.b?.[o.idx]} width={548} height={620} />
+          <ObsMap o={o} frame={frame?.b?.[o.idx]} flames={frame?.f?.[o.idx]} width={548} height={620} />
           <div style={{ position: 'absolute', left: 12, top: 12, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 10, background: 'rgba(6,9,24,.85)', border: `1px solid ${CYAN}` }}>
             <span style={{ width: 12, height: 12, borderRadius: 3, background: p?.color ?? CYAN }} />
             <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 20 }}>{p?.name ?? '?'}</span>
@@ -811,7 +815,7 @@ function useZonesSetting(): [boolean, (v: boolean) => void] {
 }
 
 function PlayScreen({ view, t, send, player }: ControllerViewProps) {
-  const frame = useStream<{ k: number; b: number[][] }>();
+  const frame = useStream<{ k: number; b: number[][]; f?: number[][] }>();
   const [tool, setTool] = useState<Kind | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [sel, setSel] = useState<number | string | null>(null);
@@ -829,6 +833,7 @@ function PlayScreen({ view, t, send, player }: ControllerViewProps) {
   const money: number = view.money;
   const pending: PendingOut[] = view.pending ?? [];
   const monsters = frame?.k === view.wave || frame?.k === view.wave - 1 ? frame?.b?.[watching.idx] : undefined;
+  const flames = monsters ? frame?.f?.[watching.idx] : undefined;
   useEffect(() => { if (view.out) { setTool(null); setDraft(null); } }, [view.out]);
 
   // Zustand inklusive Vormerkungen: belegte Rechtecke
@@ -940,7 +945,7 @@ function PlayScreen({ view, t, send, player }: ControllerViewProps) {
           {view.coinGain > 0 && t('p.coinGain', { n: view.coinGain })}{view.coinGain > 0 && view.bonus > 0 && ' · '}{view.bonus > 0 && t('p.bonus', { n: view.bonus })}
         </div>
       )}
-      <MapView map={map} rocks={watching.rocks} legs={redLegs} plan={yellow} bs={watching.bs} monsters={monsters} selected={ownView ? sel : null} zones={zones}
+      <MapView map={map} rocks={watching.rocks} legs={redLegs} plan={yellow} bs={watching.bs} monsters={monsters} flames={flames} selected={ownView ? sel : null} zones={zones}
         pending={ownView ? pending : undefined} draft={ownView && draft ? { ...draft, bad: !!draftInfo?.problem } : null}
         stats={stats} coinsUsed={watching.cu} nobuild={t('z.nobuild')}
         ranges={allRanges ? 'all' : ownView && typeof sel === 'number' && sel > 0 ? sel : null}

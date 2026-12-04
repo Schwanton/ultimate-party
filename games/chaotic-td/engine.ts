@@ -16,7 +16,7 @@ export interface Coin { x: number; y: number; m: number }
 export const COIN_REACH = 0.3;
 export interface Price { p: number; f: number }
 
-export const TYPES = ['L', 'P', 'K', 'R', 'A', 'Q'] as const;
+export const TYPES = ['L', 'P', 'K', 'R', 'A', 'Q', 'D', 'M', 'N', 'F'] as const;
 /** Zielverhalten eines Turms */
 export const TARGETS = ['first', 'last', 'strong', 'weak', 'near'] as const;
 export type Target = (typeof TARGETS)[number];
@@ -41,14 +41,19 @@ export interface MapDef {
   price: Record<string, Price>;
 }
 
-export const TOWER: Record<TowerType, { dmg: number; range: number; cd: number; splash?: number; chain?: number; poison?: number; air?: 'only' }> = {
+/** multi: trifft bis zu so viele Ziele gleichzeitig · flame: Flammen-Rechteck (Breite, Dauer in s), dmg = Schaden pro Sekunde darin */
+export const TOWER: Record<TowerType, { dmg: number; range: number; cd: number; splash?: number; chain?: number; poison?: number; air?: 'only'; multi?: number; flame?: { wid: number; dur: number } }> = {
   T: { dmg: 3, range: 5, cd: 1.0 },
   L: { dmg: 4, range: 6, cd: 0.3 },
   P: { dmg: 10, range: 5.5, cd: 1.3, splash: 1.6 },
-  K: { dmg: 8, range: 5.5, cd: 1.1, chain: 4 },
+  K: { dmg: 10, range: 5.5, cd: 1.1, chain: 4 },
   R: { dmg: 45, range: 11, cd: 2.6 },
-  A: { dmg: 18, range: 8, cd: 0.7, air: 'only' },
-  Q: { dmg: 2, range: 5.5, cd: 0.9, poison: 4 },
+  A: { dmg: 30, range: 8, cd: 0.7, air: 'only' },
+  Q: { dmg: 2, range: 5.5, cd: 0.9, poison: 8 },
+  D: { dmg: 6, range: 6, cd: 0.8, multi: 2 },
+  M: { dmg: 4, range: 5, cd: 1.0, multi: 6 },
+  N: { dmg: 28, range: 2.5, cd: 0.8 },
+  F: { dmg: 10, range: 4.5, cd: 1.6, flame: { wid: 1.6, dur: 1.2 } },
 };
 
 /** Preise mit fester Spanne statt Faktor (Grundpreis-Tabelle gilt für die übrigen) */
@@ -60,7 +65,7 @@ export const PRICE_SPAN: Record<string, [number, number]> = {
 
 const BASE_PRICE: Record<string, number> = {
   wall: 2, tower: 15, depot: 120, blast: 30, income: 50, dmgUp: 150,
-  L: 20, P: 40, K: 50, R: 70, A: 40, Q: 45,
+  L: 20, P: 40, K: 50, R: 70, A: 40, Q: 45, D: 35, M: 55, N: 40, F: 60,
 };
 
 export interface MonsterType { hp: number; speed: number; count: number; armor?: number; air?: boolean; heal?: boolean; split?: boolean; jump?: boolean; shield?: number; boss?: boolean }
@@ -126,7 +131,7 @@ export function generateMap(seed: number): MapDef {
   for (let k = 0; k < nTp; k++) { const i = spot(), o = spot(); if (i && o) tps.push({ i, o }); }
   const coins: Coin[] = [];
   const nCoin = ri(0, 2);
-  for (let k = 0; k < nCoin; k++) { const p = spot(); if (p) coins.push({ x: p[0], y: p[1], m: Math.round((0.1 + r() * 1.9) * 10) / 10 }); }
+  for (let k = 0; k < nCoin; k++) { const p = spot(); if (p) coins.push({ x: p[0], y: p[1], m: Math.round((0.1 + r() * 1.4) * 10) / 10 }); }
   const rocks: Rock[] = [];
   const area = w * h;
   const nRock = ri(Math.round(area / 90), Math.round(area / 45));
@@ -378,6 +383,8 @@ export const SPD_STEP = 0.88;
 export const SPD_MAX = 10;
 /** Tempo + wird pro Kauf um diesen Faktor teurer */
 export const SPD_COST_STEP = 1.3;
+/** Einkommen-Upgrade: so viel mehr pro Welle je Kauf */
+export const INCOME_STEP = 10;
 /** ab der 2. Minute einer Welle verdoppelt sich das Tempo der Monster jede Minute */
 export const BOOST_FROM = 120;
 export const WAVE_MAX = 600;
@@ -416,6 +423,8 @@ export class Board {
   incomeLv = 0;
   dmgLv = 0;
   shots: [number, number, number, number, number][] = [];
+  /** aktive Flammen-Rechtecke: Ursprung, Richtung, Länge, Breite, Ende, Schaden/s */
+  flames: { bid: number; x: number; y: number; ux: number; uy: number; len: number; wid: number; until: number; dps: number; hit: Set<number> }[] = [];
 
   constructor(map: MapDef) {
     this.map = map;
@@ -592,7 +601,7 @@ export class Board {
 
   /** Grundeinkommen steigt von selbst mit jeder Welle; Einkommen-Upgrades kommen oben drauf */
   baseIncome() { return 15 + 3 * Math.max(0, this.wave - 1); }
-  income() { return this.baseIncome() + 5 * this.incomeLv; }
+  income() { return this.baseIncome() + INCOME_STEP * this.incomeLv; }
 
   /* ---------- Vormerken ---------- */
 
@@ -686,6 +695,7 @@ export class Board {
     this.spawnIn = 0;
     this.waveTime = 0;
     this.waveDone = false;
+    this.flames = [];
     this.monsters = [];
     this.hpMul = w.hpMul;
   }
@@ -737,7 +747,7 @@ export class Board {
       // Checkpoint betreten: Credit-Felder werden wieder frei
       const stops = (mt.air ? this.air! : this.ground).stops;
       if (this.coinsUsed.size && stops.some((cs) => before < cs && m.s >= cs)) this.coinsUsed.clear();
-      if (t < m.poisonUntil) { kills += this.hurt(m, m.poison * dt, true); const pb = this.buildings.get(m.poisonBy); if (pb) pb.dmgDone += this.dealt; }
+      if (t < m.poisonUntil) { kills += this.hurt(m, m.poison * dt, 1); const pb = this.buildings.get(m.poisonBy); if (pb) pb.dmgDone += this.dealt; }
       this.place(m);
     }
     for (const m of this.monsters) if (MONSTERS[m.type].heal) for (const o of this.monsters) if (o !== m && Math.hypot(o.x - m.x, o.y - m.y) < 2) o.hp = Math.min(o.max, o.hp + 3 * dt);
@@ -750,7 +760,7 @@ export class Board {
       const spec = TOWER[b.type];
       const cx = b.x + 1, cy = b.y + 1;
       const range = spec.range * this.zoneAt('range', cx, cy);
-      let target: Monster | null = null, best = 0;
+      const cand: [Monster, number, number][] = [];
       for (const m of this.monsters) {
         const air = !!MONSTERS[m.type].air;
         if (spec.air === 'only' && !air) continue;
@@ -758,14 +768,20 @@ export class Board {
         if (d2 > range * range) continue;
         // Zielverhalten: größter Wert gewinnt
         const v = b.target === 'last' ? -m.s : b.target === 'strong' ? m.hp + m.shield : b.target === 'weak' ? -(m.hp + m.shield) : b.target === 'near' ? -d2 : m.s;
-        if (!target || v > best) { target = m; best = v; }
+        cand.push([m, v, d2]);
       }
-      if (!target) continue;
+      if (!cand.length) continue;
+      const n = spec.multi ?? 1;
+      if (n > 1) cand.sort((a, c) => c[1] - a[1]);
+      else { let bi = 0; for (let i = 1; i < cand.length; i++) if (cand[i][1] > cand[bi][1]) bi = i; cand[0] = cand[bi]; }
+      const target = cand[0][0];
       b.cd = spec.cd * Math.pow(SPD_STEP, b.spdN);
       const dmg = (spec.dmg * (1 + DMG_STEP * b.dmgN) + dmgBonus) * this.zoneAt('dmg', cx, cy);
-      this.shots.push([b.id, Math.round(target.x * 10), Math.round(target.y * 10), 0, 0]);
-      const hit = (m: Monster, d: number) => { kills += this.hurt(m, d, false); b.hits++; b.dmgDone += this.dealt; };
-      if (spec.splash) {
+      const hit = (m: Monster, d: number) => { kills += this.hurt(m, d, 0); b.hits++; b.dmgDone += this.dealt; };
+      if (spec.flame) {
+        const dx = target.x - cx, dy = target.y - cy, dl = Math.hypot(dx, dy) || 1;
+        this.flames.push({ bid: b.id, x: cx, y: cy, ux: dx / dl, uy: dy / dl, len: range, wid: spec.flame.wid, until: t + spec.flame.dur, dps: dmg, hit: new Set() });
+      } else if (spec.splash) {
         for (const m of this.monsters) if (Math.hypot(m.x - target.x, m.y - target.y) <= spec.splash) {
           hit(m, dmg);
         }
@@ -779,8 +795,23 @@ export class Board {
           cur = next;
         }
       } else {
-        hit(target, dmg);
+        for (let i = 0; i < Math.min(n, cand.length); i++) hit(cand[i][0], dmg);
         if (spec.poison) { target.poisonBy = b.id; target.poison = spec.poison * (1 + DMG_STEP * b.dmgN); target.poisonUntil = t + 3; target.armorDown = 2; }
+      }
+    }
+    // Flammen: alle Gegner im Rechteck nehmen Schaden, solange sie drin sind
+    if (this.flames.length) {
+      this.flames = this.flames.filter((f) => f.until > t && this.buildings.has(f.bid));
+      for (const f of this.flames) {
+        const fb = this.buildings.get(f.bid)!;
+        for (const m of this.monsters) {
+          const px = m.x - f.x, py = m.y - f.y;
+          const a = px * f.ux + py * f.uy;
+          if (a < 0 || a > f.len || Math.abs(-px * f.uy + py * f.ux) > f.wid / 2) continue;
+          if (!f.hit.has(m.id)) { f.hit.add(m.id); fb.hits++; }
+          kills += this.hurt(m, f.dps * dt, 2);
+          fb.dmgDone += this.dealt;
+        }
       }
     }
     // angekommen
@@ -801,6 +832,7 @@ export class Board {
       this.waveDone = true;
       this.lastRun = Math.round(this.waveTime * 10) / 10;
       this.monsters = [];
+      this.flames = [];
     }
     this.kills += kills;
     this.waveKills += kills;
@@ -808,10 +840,11 @@ export class Board {
   }
 
   /** Schaden; liefert Kill-Wert (0, 1 oder 10 beim Boss). Getötete Monster stehen sofort wieder auf. */
-  private hurt(m: Monster, d: number, poison: boolean): number {
+  /** how: 0 Schuss (Rüstung zählt), 1 Gift (ignoriert Rüstung und Schild), 2 Flammen (ignoriert Rüstung, Schild fängt ab) */
+  private hurt(m: Monster, d: number, how: 0 | 1 | 2): number {
     const mt = MONSTERS[m.type];
-    if (!poison) d = Math.max(1, d - Math.max(0, (mt.armor ?? 0) - m.armorDown));
-    if (m.shield > 0 && !poison) { const a = Math.min(m.shield, d); m.shield -= a; d -= a; }
+    if (how === 0) d = Math.max(1, d - Math.max(0, (mt.armor ?? 0) - m.armorDown));
+    if (m.shield > 0 && how !== 1) { const a = Math.min(m.shield, d); m.shield -= a; d -= a; }
     this.dealt = Math.max(0, Math.min(d, m.hp));
     this.dmgAcc += this.dealt;
     this.hotSX += m.x * this.dealt;
