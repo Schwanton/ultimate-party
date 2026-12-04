@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.71.0
+
+- **Testmodus in den Einstellungen am Fernseher:** „Testmodus: Bots erlauben“ zeigt in der Lobby den Knopf „+ Bots“ – so lassen sich Spiele auch ohne Mitspieler ausprobieren
+
 ## 0.70.0
 
 Chaotic Tower Defense – Feinschliff nach der Testrunde:

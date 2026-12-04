@@ -348,12 +348,8 @@ function HostLobby({ onSettings }: { onSettings: () => void }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <h2 style={{ fontSize: 22, fontWeight: 700, flex: 1 }}>{t('lobby.players')}</h2>
               <SoundButton label={t('sound.enable')} />
-              {room.dev && (
-                <>
-                  <button className="up-btn ghost small" style={{ whiteSpace: 'nowrap', padding: '6px 10px' }} onClick={() => net.send('bots:add', { count: 1 })}>{t('lobby.addBots')}</button>
-                  {players.some((p) => p.isBot) && <button className="up-btn ghost small" style={{ whiteSpace: 'nowrap', padding: '6px 10px' }} onClick={() => net.send('bots:remove')}>{t('lobby.removeBots')}</button>}
-                </>
-              )}
+              {(room.dev || room.settings.bots) && <button className="up-btn ghost small" style={{ whiteSpace: 'nowrap', padding: '6px 10px' }} onClick={() => net.send('bots:add', { count: 1 })}>{t('lobby.addBots')}</button>}
+              {players.some((p) => p.isBot) && <button className="up-btn ghost small" style={{ whiteSpace: 'nowrap', padding: '6px 10px' }} onClick={() => net.send('bots:remove')}>{t('lobby.removeBots')}</button>}
               <span style={{ background: 'var(--surface-2)', borderRadius: 999, padding: '5px 13px', fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap' }}>
                 {active.length}{selected && !rolling ? ` / ${selected.maxPlayers}` : ''}
               </span>

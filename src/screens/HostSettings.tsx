@@ -35,6 +35,10 @@ export function HostSettings({ onClose }: { onClose: () => void }) {
               <input type="checkbox" checked={room.settings.allowPhotos} onChange={(e) => set({ allowPhotos: e.target.checked })} style={{ width: 26, height: 26, accentColor: '#FFD447' }} />
               {t('settings.photos')}
             </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 18, fontWeight: 700 }}>
+              <input type="checkbox" checked={!!room.settings.bots || room.dev} disabled={room.dev} onChange={(e) => set({ bots: e.target.checked })} style={{ width: 26, height: 26, accentColor: '#FFD447' }} />
+              <span style={{ display: 'flex', flexDirection: 'column' }}>{t('settings.bots')}<span className="muted" style={{ fontSize: 14, fontWeight: 400 }}>{t('settings.botsHelp')}</span></span>
+            </label>
             <SoundSettings t={t} />
             <div>
               <div className="up-label" style={{ marginBottom: 8 }}>{t('settings.time')}</div>

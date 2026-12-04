@@ -402,6 +402,8 @@ export interface GameVote {
 
 export interface RoomSettings {
   allowPhotos: boolean;
+  /** Testmodus: Bots können in der Lobby hinzugefügt werden (auch ohne Entwicklermodus) */
+  bots?: boolean;
   /** deaktivierte Content-Packs: "<game>/<lang>/<pack>" */
   disabledPacks: string[];
   /** Zeitfaktor für Timer (1 = normal, 1.5 = mehr Zeit) */

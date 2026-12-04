@@ -366,10 +366,10 @@ function handle(ws: WebSocket, msg: any) {
       if (room && isHost) room.shuffleDeck(String(msg.gameId));
       return;
     case 'bots:add':
-      if (room && isHost && DEV) room.addBots(Math.max(1, Math.min(20, Number(msg.count) || 1)));
+      if (room && isHost && (DEV || room.settings.bots)) room.addBots(Math.max(1, Math.min(20, Number(msg.count) || 1)));
       return;
     case 'bots:remove':
-      if (room && isHost && DEV) room.removeBots();
+      if (room && isHost) room.removeBots();
       return;
   }
 }

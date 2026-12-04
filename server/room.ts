@@ -364,6 +364,7 @@ export class Room {
         }
       }
     }
+    if (typeof patch.bots === 'boolean') this.settings.bots = patch.bots;
     if (Array.isArray(patch.disabledPacks)) this.settings.disabledPacks = patch.disabledPacks.filter((k) => typeof k === 'string');
     if (typeof patch.timeFactor === 'number' && patch.timeFactor >= 0.5 && patch.timeFactor <= 3) this.settings.timeFactor = patch.timeFactor;
     this.remember();
