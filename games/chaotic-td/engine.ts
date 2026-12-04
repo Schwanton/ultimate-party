@@ -54,7 +54,7 @@ export const TOWER: Record<TowerType, { dmg: number; range: number; cd: number; 
   Q: { dmg: 2, range: 5.5, cd: 0.9, poison: 8 },
   D: { dmg: 8, range: 6, cd: 0.8, multi: 2 },
   M: { dmg: 6, range: 5, cd: 1.0, multi: 6 },
-  N: { dmg: 40, range: 2.5, cd: 0.8 },
+  N: { dmg: 70, range: 2, cd: 0.8 },
   F: { dmg: 16, range: 4.5, cd: 1.6, flame: { wid: 1.6, dur: 1.2 } },
 };
 
@@ -62,7 +62,7 @@ export const TOWER: Record<TowerType, { dmg: number; range: number; cd: number; 
 export const PRICE_SPAN: Record<string, [number, number]> = {
   wall: [5, 50], tower: [4, 12], depot: [10, 160],
   /** Schaden + und Angriffstempo: ein Preis für alle Türme eines Spiels (erster Kauf) */
-  tDmg: [10, 40], tSpd: [15, 60],
+  tDmg: [3, 10], tSpd: [3, 10],
 };
 
 const BASE_PRICE: Record<string, number> = {
@@ -385,6 +385,8 @@ export const SPD_STEP = 0.88;
 export const SPD_MAX = 10;
 /** Tempo + wird pro Kauf um diesen Faktor teurer */
 export const SPD_COST_STEP = 1.3;
+/** alle Monster haben so viel mehr Leben (damit in den ersten Wellen kaum Kills fallen und es ums Labyrinth geht) */
+export const HP_FACTOR = 3;
 /** Einkommen-Upgrade: so viel mehr pro Welle je Kauf */
 export const INCOME_STEP = 10;
 /** ab der 2. Minute einer Welle verdoppelt sich das Tempo der Monster jede Minute */
@@ -880,7 +882,7 @@ export function waveInfo(map: MapDef, wave: number) {
   const len = map.rotation.length;
   const slot = (n - 1) % len;
   const s = map.rotation[slot];
-  const hpMul = 1.3 + 0.16 * (n - 1);
+  const hpMul = HP_FACTOR * (1.3 + 0.16 * (n - 1));
   return { slot, round: Math.floor((n - 1) / len) + 1, types: s.types, order: s.order, count: s.order.length, hpMul: Math.round(hpMul * 100) / 100 };
 }
 

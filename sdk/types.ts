@@ -48,8 +48,8 @@ export interface GameManifest {
   maxPlayers: number;
   /** Darf überzähliges Publikum mitmachen? */
   audience: boolean;
-  /** ungefähre Dauer in Minuten */
-  minutes: number;
+  /** Spieldauer in Minuten, auch als Spanne wie "30-60" */
+  minutes: number | string;
   /** Akzentfarbe des Spiels */
   color: string;
   /** SDK-Version, für die das Spiel gebaut ist */

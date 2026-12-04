@@ -56,7 +56,7 @@ export interface CatalogEntry extends CatalogRelease {
   color?: string;
   minPlayers?: number;
   maxPlayers?: number;
-  minutes?: number;
+  minutes?: number | string;
   tags?: string[];
   /** Adresse eines Titelbilds (https) */
   cover?: string;

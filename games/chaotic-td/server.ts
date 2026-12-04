@@ -361,25 +361,22 @@ export default {
         b.dmgAcc = 0; b.hotSX = 0; b.hotSY = 0;
       }
       pickObs();
-      // ausscheiden
-      const lv = lives();
-      const nowOut = active().filter((id) => (lv.get(id) ?? 1) <= 0).sort((a, b) => ps.get(a)!.board.kills - ps.get(b)!.board.kills);
-      if (nowOut.length) {
+      if (tickN % 2 === 0) stream();
+      if (changed || tickN % 10 === 0) { hostView(); sendPhones(); }
+      if (active().every((id) => ps.get(id)!.board.waveDone)) {
+        stream();
+        // ausscheiden erst am Ende der Runde: wer dann 0 oder weniger Leben hat, ist raus (während der Welle sind negative Leben möglich)
+        const lv = lives();
+        const nowOut = active().filter((id) => (lv.get(id) ?? 1) <= 0).sort((a, b) => ps.get(a)!.board.kills - ps.get(b)!.board.kills);
         for (const id of nowOut) {
           const p = ps.get(id)!;
           p.place = ids.length - outCount;
           outCount++;
           p.out = true;
           p.board.monsters = [];
-          p.board.waveDone = true;
         }
-        changed = true;
+        if (nowOut.length) { hostView(); sendPhones(); }
         if (active().length <= 1 && ids.length > 1) return final();
-      }
-      if (tickN % 2 === 0) stream();
-      if (changed || tickN % 10 === 0) { hostView(); sendPhones(); }
-      if (active().every((id) => ps.get(id)!.board.waveDone)) {
-        stream();
         // Rundenbonus: wer in dieser Welle die meisten Kills hatte
         const top = Math.max(0, ...active().map((id) => ps.get(id)!.board.waveKills));
         for (const id of active()) {

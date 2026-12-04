@@ -120,6 +120,7 @@ function Building({ b, sel, labels, ghost, stats, aim }: { b: Bld; sel?: boolean
     return (
       <g>
         {sel && <rect x={x - 0.05} y={y - 0.05} width={2.1} height={2.1} rx={0.35} fill="none" stroke={CYAN} strokeWidth={0.18} />}
+        <rect x={x + 0.02} y={y + 0.02} width={1.96} height={1.96} rx={0.1} fill="#1A2036" stroke="#3B4670" strokeWidth={0.05} />
         <image href={IMG('sockel')} x={x + 0.08} y={y + 0.08} width={1.84} height={1.84} />
         <circle cx={x + 1} cy={y + 1} r={0.62} fill="none" stroke={TOWER_COLOR[type] ?? TEXT} strokeWidth={0.09} strokeOpacity={0.85} />
         <g transform={`translate(${x + 1} ${y + 1})`}>
@@ -211,6 +212,7 @@ function MapLayer({ map, rocks, legs, plan, bs, selected, monsters, flames, shot
         const img = IMG('asteroid-' + (((x * 7 + y * 13) % 3) + 1));
         return (
           <g key={'r' + i}>
+            <rect x={x + 0.02} y={y + 0.02} width={w - 0.04} height={h - 0.04} rx={0.2} fill="#2A2431" stroke="#4A3F57" strokeWidth={0.05} />
             {h >= w ? <image href={img} x={x} y={y} width={w} height={h} preserveAspectRatio="none" />
               : <image href={img} x={-h / 2} y={-w / 2} width={h} height={w} preserveAspectRatio="none" transform={`translate(${x + w / 2} ${y + h / 2}) rotate(90)`} />}
             {selected === `rock:${x},${y}` && <rect x={x + 0.05} y={y + 0.05} width={w - 0.1} height={h - 0.1} rx={0.7} fill="none" stroke={CYAN} strokeWidth={0.18} />}
@@ -611,11 +613,27 @@ function ObsMap({ o, frame, flames, shots, deaths, aims, width, height }: { o: a
   const y0 = Math.max(0, Math.min(map.h - vh, o.hot[1] - vh / 2));
   const ox = vw > map.w ? (vw - map.w) / 2 : -x0, oy = vh > map.h ? (vh - map.h) / 2 : -y0;
   const ms = Math.min(170 / map.w, 110 / map.h);
+  // Zoom weich per SVG-Attribut animieren: ein CSS-Übergang lässt den Browser das Bild oft in falscher Größe zwischenspeichern (unscharf)
+  const gRef = useRef<SVGGElement>(null);
+  const cur = useRef({ sc, ox, oy });
+  useEffect(() => {
+    const from = { ...cur.current }, t0 = performance.now();
+    let raf = 0;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / 1200), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const v = { sc: from.sc + (sc - from.sc) * e, ox: from.ox + (ox - from.ox) * e, oy: from.oy + (oy - from.oy) * e };
+      cur.current = v;
+      gRef.current?.setAttribute('transform', `scale(${v.sc}) translate(${v.ox} ${v.oy})`);
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [sc, ox, oy]);
   return (
     <div style={{ position: 'relative', width, height, overflow: 'hidden', borderRadius: 12, border: `1px solid ${LINE}`, background: '#0A0F28' }}>
       <svg width={width} height={height} style={{ display: 'block' }} aria-hidden="true">
         <CoreGradient />
-        <g style={{ transform: `scale(${sc}) translate(${ox}px, ${oy}px)`, transition: 'transform 1.2s ease' }}>
+        <g ref={gRef} transform={`scale(${cur.current.sc}) translate(${cur.current.ox} ${cur.current.oy})`}>
           <MapLayer map={map} rocks={o.rocks} legs={o.legs} bs={o.bs} monsters={frame} flames={flames} shots={shots} deaths={deaths} aims={aims} coinsUsed={o.cu} nobuild="" />
           <circle cx={o.hot[0]} cy={o.hot[1]} r={4} fill="url(#ctdHot)" pointerEvents="none" style={{ transition: 'cx 1s, cy 1s' }} />
         </g>
@@ -1068,9 +1086,9 @@ function PlayScreen({ view, t, send, player }: ControllerViewProps) {
           ) : (
             <>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 6 }}>
-                {toolBtn('wall', <span style={{ width: 12, height: 12, background: '#3B4470', border: '1px solid #6A76B0', borderRadius: 2 }} />, '1 × 1')}
-                {toolBtn('tower', <span style={{ width: 18, height: 18, borderRadius: '50%', border: `2px solid ${TEXT}`, boxSizing: 'border-box', background: `radial-gradient(circle, ${TEXT} 0 2px, #0A0F28 3px)` }} />, '2 × 2')}
-                {toolBtn('depot', <span style={{ width: 16, height: 16, borderRadius: 4, border: `2px solid ${CYAN}`, boxSizing: 'border-box' }} />, `+10 · max ${view.maxLimit}`)}
+                {toolBtn('wall', <img src={IMG('mauer')} alt="" width={18} height={18} />, '1 × 1')}
+                {toolBtn('tower', <span style={{ position: 'relative', width: 24, height: 24 }}><img src={IMG('sockel')} alt="" width={24} height={24} style={{ position: 'absolute', inset: 0 }} /><img src={IMG('kopf-T')} alt="" width={24} height={24} style={{ position: 'absolute', inset: 0 }} /></span>, '2 × 2')}
+                {toolBtn('depot', <img src={IMG('baulager')} alt="" width={24} height={24} />, `+10 · max ${view.maxLimit}`)}
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 6 }}>
                 <button disabled={money < pr.income[0]} onClick={() => send({ type: 'buy', key: 'income' })} style={{ ...btn, minHeight: 44, border: `1px dashed ${YELLOW}`, fontSize: 12, ...dis(money >= pr.income[0]) }}><img src={IMG('ui-einkommen')} alt="" width={16} height={16} style={{ verticalAlign: 'middle', marginRight: 4 }} />{t('p.income')} · <b style={{ color: priceColor(pr.income[1]) }}>{CR}{pr.income[0]}</b></button>

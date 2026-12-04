@@ -35,7 +35,7 @@
  "game.map": "Karte {w} × {h} · {c} Checkpoints · Max. Baulimit {l}",
  "game.left": "{n} von {m} noch dabei",
  "game.then": "Welle {n}",
- "game.rule": "Leben = 100 − Abstand zum Besten. Wer 100 Kills zurückliegt, ist raus.",
+ "game.rule": "Leben = 100 − Abstand zum Besten. Wer am Ende einer Welle 100 Kills zurückliegt, ist raus.",
  "final.title": "Endstand",
  "final.winner": "{name} gewinnt!",
  "m.laeufer": "Läufer",

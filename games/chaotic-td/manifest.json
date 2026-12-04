@@ -8,11 +8,11 @@
   "minPlayers": 2,
   "maxPlayers": 16,
   "audience": false,
-  "minutes": 30,
+  "minutes": "30-60",
   "color": "#3EF0FF",
   "tags": ["strategy"],
   "sdkVersion": 1,
-  "version": "0.6.0",
+  "version": "0.7.0",
   "author": "UP!",
   "olympia": false
 }

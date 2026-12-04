@@ -104,7 +104,7 @@ export function OlympiaSetup({ room, games, t }: { room: RoomSnapshot; games: Ga
   const set = (patch: Partial<OlympiaSettings>) => net.send('olympia:set', { patch });
   const listMode = s.pick === 'vip' || s.pick === 'random';
   const list = s.list.map((id) => games.find((g) => g.id === id)).filter(Boolean) as GameManifest[];
-  const minutes = list.reduce((a, g) => a + Math.round(g.minutes * (s.short ? 0.65 : 1)), 0);
+  const minutes = list.reduce((a, g) => a + Math.round(parseInt(String(g.minutes), 10) * (s.short ? 0.65 : 1)), 0);
   const editing = edit ? games.find((g) => g.id === edit) : undefined;
   const canStart = active >= 2 && (!listMode || list.length >= 1) && (!s.teams || active >= s.teams);
 

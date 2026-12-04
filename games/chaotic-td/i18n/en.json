@@ -35,7 +35,7 @@
  "game.map": "Map {w} × {h} · {c} checkpoints · Max. build limit {l}",
  "game.left": "{n} of {m} still in",
  "game.then": "Wave {n}",
- "game.rule": "Lives = 100 − gap to the leader. 100 kills behind and you're out.",
+ "game.rule": "Lives = 100 − gap to the leader. Anyone 100 kills behind at the end of a wave is out.",
  "final.title": "Final standings",
  "final.winner": "{name} wins!",
  "m.laeufer": "Walker",

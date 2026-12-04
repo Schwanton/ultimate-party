@@ -30,7 +30,7 @@ export interface SpieleStatus {
   updates: number;
   catalog?: {
     id: string; repo: string; version: string; sdkVersion: number; name: Record<string, string>; description: Record<string, string>;
-    author?: string; color?: string; minPlayers?: number; maxPlayers?: number; minutes?: number; cover?: string;
+    author?: string; color?: string; minPlayers?: number; maxPlayers?: number; minutes?: number | string; cover?: string;
     compatible: boolean; installedVersion?: string;
   }[];
   catalogUrl: string;

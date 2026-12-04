@@ -2,6 +2,18 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.70.0
+
+Chaotic Tower Defense – Feinschliff nach der Testrunde:
+- **Monster haben dreimal so viel Leben.** In den ersten Wellen geht es ums Labyrinth, Kills kommen später
+- **Raus erst am Ende der Welle:** Während einer Welle kann man auch unter 0 Leben fallen – ausgeschieden wird erst, wenn alle mit der Welle fertig sind
+- **Nahkampf:** 70 statt 40 Schaden, dafür nur noch 1 Feld Reichweite um den Turm
+- **Schaden + und Tempo + starten günstig:** erster Kauf 3–10 Credits statt bis zu 60
+- Türme und Asteroiden füllen jetzt ihre Felder bis in die Ecken aus – man sieht sofort, dass dort kein Durchgang ist
+- Der Fernseher zeigt die Beobachter-Karte jetzt scharf (vorher manchmal verschwommen)
+- Im Baumenü stehen Bilder für Mauer, Turm und Baulager
+- Spieldauer in der Beschreibung: 30–60 Minuten
+
 ## 0.69.0
 
 Chaotic Tower Defense sieht jetzt richtig aus:
