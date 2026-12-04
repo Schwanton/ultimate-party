@@ -9,7 +9,7 @@ import { type GameContext, type GameServerModule } from '@up/sdk';
 import { Board, MONSTERS, MONSTER_KEYS, TYPES, boostAt, generateMap, waveInfo, type Kind, type Leg, type MapDef, type TowerType } from './engine';
 
 const TICK = 0.1;
-const T = { vote: 75, firstBuild: 120, build: 30, final: 0 };
+const T = { vote: 75, firstBuild: 120, build: 60, final: 0 };
 const NMAPS = 3;
 /** Rundenbonus für die meisten Kills einer Welle: Anteil am eigenen Rundeneinkommen */
 const TOP_BONUS = 0.2;
@@ -127,7 +127,7 @@ export default {
       const b = p.board;
       return {
         idx: ids.indexOf(p.id),
-        bs: [...b.buildings.values()].map((x) => [x.id, x.kind === 'wall' ? 0 : x.kind === 'tower' ? 1 : 2, x.x, x.y, x.type, x.level, x.dmgN, x.spdN, x.hits, Math.round(x.dmgDone)]),
+        bs: [...b.buildings.values()].map((x) => [x.id, x.kind === 'wall' ? 0 : x.kind === 'tower' ? 1 : 2, x.x, x.y, x.type, x.kind === 'tower' ? Math.round(b.rangeOf(x) * 100) / 100 : 0, x.dmgN, x.spdN, x.hits, Math.round(x.dmgDone), x.target]),
         cu: [...b.coinsUsed],
         rocks: b.rocks,
         legs: legsOut(b.route),
@@ -159,7 +159,7 @@ export default {
       const priceKeys = ['wall', 'tower', 'depot', 'blast', 'income', 'dmgUp'];
       const prices: Record<string, [number, number]> = {};
       for (const k of priceKeys) prices[k] = [b.priceOf(k), map.price[k].f];
-      for (const t of TYPES) for (const pre of ['up_', 'lv2_', 'lv3_']) prices[pre + t] = [map.price[pre + t].p, map.price[pre + t].f];
+      for (const t of TYPES) prices['up_' + t] = [map.price['up_' + t].p, map.price['up_' + t].f];
       const refunds: Record<number, [number, number]> = {};
       for (const x of b.buildings.values()) refunds[x.id] = [b.refund(x, now / 1000), Math.max(0, Math.round(x.builtAt * 1000 + 10000))];
       const ups: Record<number, [number, number, number | null, number | null]> = {};
@@ -378,10 +378,10 @@ export default {
       const towers = [...b.buildings.values()].filter((x) => x.kind === 'tower');
       for (const t of towers) {
         if (t.type === 'T') {
-          const order: TowerType[] = ['L', 'P', 'K', 'R', 'F', 'Q', 'V', 'L'];
+          const order: TowerType[] = ['L', 'P', 'K', 'R', 'Q', 'L'];
           const to = order[Math.floor(Math.random() * order.length)];
           if (b.money >= map.price['up_' + to].p * 1.2) b.upgrade(t.id, to);
-        } else if (t.level < 3 && b.money >= map.price['lv' + (t.level + 1) + '_' + t.type].p * 1.5 && Math.random() < p.skill) b.upgrade(t.id);
+        }
       }
       for (const t of towers) {
         const what = Math.random() < 0.6 ? 'dmg' : 'spd';
@@ -432,6 +432,7 @@ export default {
         if (a.type === 'build' && (a.kind === 'wall' || a.kind === 'tower' || a.kind === 'depot') && Number.isFinite(xi) && Number.isFinite(yi)) err = live ? b.queue({ k: 'build', kind: a.kind, x: xi, y: yi }) : b.build(a.kind, xi, yi, now);
         else if (a.type === 'cancel') err = b.unqueue(Number(a.i));
         else if (a.type === 'upgrade') err = b.upgrade(Number(a.id), a.to);
+        else if (a.type === 'target') err = b.setTarget(Number(a.id), String(a.mode));
         else if (a.type === 'towerUp' && (a.what === 'dmg' || a.what === 'spd')) err = b.towerUp(Number(a.id), a.what);
         else if (a.type === 'sell') err = live ? b.queue({ k: 'sell', id: Number(a.id) }) : b.sell(Number(a.id), now);
         else if (a.type === 'blast') err = live ? b.queue({ k: 'blast', x: xi, y: yi }) : b.blast(xi, yi);

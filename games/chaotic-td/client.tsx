@@ -21,7 +21,8 @@ const TP = '#2EF2C8';
 const CR = '₡';
 
 const TOWER_COLOR: Record<string, string> = { T: '#E8ECFF', L: '#3EF0FF', P: '#FF7A3D', F: '#7FB2FF', K: '#C9A6FF', R: '#FF4FD8', A: '#9CFF6B', Q: '#B8FF3D', V: '#FFD43B' };
-const TYPES = ['L', 'P', 'F', 'K', 'R', 'A', 'Q', 'V'];
+const TYPES = ['L', 'P', 'K', 'R', 'A', 'Q'];
+const TARGETS = ['first', 'last', 'strong', 'weak', 'near'];
 const MONSTER_KEYS = ['laeufer', 'flitzer', 'panzer', 'schwarm', 'flieger', 'heiler', 'spalter', 'springer', 'schild', 'boss', 'splitter'];
 const MONSTER_COLOR = ['#FF7AE6', '#FFD43B', '#B9C2D4', '#FF9F1C', '#9CFF6B', '#2ED47A', '#C9A6FF', '#6BE4FF', '#7FB2FF', '#FF4D4D', '#FFB3E6'];
 const mColor = (t: string) => MONSTER_COLOR[MONSTER_KEYS.indexOf(t)] ?? PINK;
@@ -32,7 +33,8 @@ interface Zone { k: ZoneKind; x: number; y: number; w: number; h: number; s: num
 interface Coin { x: number; y: number; m: number }
 interface MapInfo { w: number; h: number; start: Pt; core: Pt; cps: Pt[]; tps: { i: Pt; o: Pt }[]; zones: Zone[]; coins: Coin[]; maxLimit: number }
 interface LegOut { l: number; j: number; p: Pt[] }
-type Bld = [number, number, number, number, string, number, number, number, number?, number?];
+/** id, Art (0 Mauer, 1 Turm, 2 Baulager), x, y, Typ, Reichweite, Schaden+, Tempo+, Treffer, Schaden, Zielverhalten */
+type Bld = [number, number, number, number, string, number, number, number, number?, number?, string?];
 interface BoardOut { idx: number; bs: Bld[]; rocks: Rock[]; legs: LegOut[]; cu?: number[] }
 interface Draft { kind: Kind; x: number; y: number }
 type PendingOut = { k: 'build'; kind: Kind; x: number; y: number } | { k: 'sell'; id: number } | { k: 'blast'; x: number; y: number };
@@ -86,7 +88,7 @@ function Route({ legs, color, width, dash }: { legs: LegOut[]; color: (l: number
 }
 
 function Building({ b, sel, labels, ghost, stats }: { b: Bld; sel?: boolean; labels: boolean; ghost?: string; stats?: boolean }) {
-  const [id, kind, x, y, type, level] = b;
+  const [id, kind, x, y, type] = b;
   const op = ghost ? 0.55 : 1;
   if (kind === 0) return <rect key={id} x={x + 0.03} y={y + 0.03} width={0.94} height={0.94} rx={0.12} fill="#3B4470" opacity={op} stroke={ghost ?? (sel ? CYAN : '#6A76B0')} strokeWidth={sel || ghost ? 0.16 : 0.07} strokeDasharray={ghost ? '0.25 0.15' : undefined} />;
   if (kind === 2) return (
@@ -101,7 +103,6 @@ function Building({ b, sel, labels, ghost, stats }: { b: Bld; sel?: boolean; lab
       {sel && <rect x={x - 0.05} y={y - 0.05} width={2.1} height={2.1} rx={0.35} fill="none" stroke={CYAN} strokeWidth={0.18} />}
       <rect x={x + 0.16} y={y + 0.16} width={1.68} height={1.68} rx={0.28} fill="#0A0F28" stroke={ghost ?? c} strokeWidth={0.14} strokeDasharray={ghost ? '0.3 0.2' : undefined} />
       {type === 'T' ? <rect x={x + 0.78} y={y + 0.78} width={0.44} height={0.44} rx={0.08} fill={c} /> : labels && <text x={x + 1} y={y + 1.32} fontSize={0.9} textAnchor="middle" fill={c} fontWeight={800}>{type}</text>}
-      {level > 1 && <text x={x + 1.75} y={y + 0.55} fontSize={0.55} textAnchor="middle" fill={YELLOW} fontWeight={800}>{'•'.repeat(level - 1)}</text>}
       {stats && !ghost && type !== 'V' && (
         <g pointerEvents="none">
           <rect x={x + 0.05} y={y + 0.2} width={1.9} height={1.6} rx={0.2} fill="rgba(6,9,24,.85)" />
@@ -119,10 +120,10 @@ const Cross = ({ x, y, w, h }: { x: number; y: number; w: number; h: number }) =
 
 interface LayerProps {
   map: MapInfo; rocks: Rock[]; legs: LegOut[]; plan?: LegOut[] | null; bs?: Bld[]; selected?: number | string | null; monsters?: number[];
-  labels?: boolean; zones?: boolean; pending?: PendingOut[]; draft?: (Draft & { bad: boolean }) | null; stats?: boolean; coinsUsed?: number[]; nobuild?: string;
+  labels?: boolean; zones?: boolean; pending?: PendingOut[]; draft?: (Draft & { bad: boolean }) | null; stats?: boolean; coinsUsed?: number[]; nobuild?: string; ranges?: 'all' | number | null;
 }
 
-function MapLayer({ map, rocks, legs, plan, bs, selected, monsters, labels = true, zones = true, pending, draft, stats, coinsUsed, nobuild = '' }: LayerProps) {
+function MapLayer({ map, rocks, legs, plan, bs, selected, monsters, labels = true, zones = true, pending, draft, stats, coinsUsed, nobuild = '', ranges }: LayerProps) {
   const n = map.cps.length + 1;
   const red = useMemo(() => (l: number) => legColor(l, n), [n]);
   const yel = useMemo(() => (l: number) => planColor(l, n), [n]);
@@ -145,10 +146,10 @@ function MapLayer({ map, rocks, legs, plan, bs, selected, monsters, labels = tru
       {rocks.map(([x, y, w, h], i) => <rect key={'r' + i} x={x + 0.05} y={y + 0.05} width={w - 0.1} height={h - 0.1} rx={0.7} fill="#4A4658" stroke={selected === `rock:${x},${y}` ? CYAN : '#5E5A70'} strokeWidth={selected === `rock:${x},${y}` ? 0.18 : 0.06} />)}
       {map.coins.map((c, i) => (
         <g key={'c' + i}>
-          <circle cx={c.x + 1} cy={c.y + 1} r={0.85} fill={coinsUsed?.includes(i) ? 'rgba(140,145,170,.15)' : 'rgba(255,212,59,.18)'} stroke={coinsUsed?.includes(i) ? '#7C8199' : YELLOW} strokeWidth={0.12} />
+          <circle cx={c.x + 0.5} cy={c.y + 0.5} r={0.46} fill={coinsUsed?.includes(i) ? 'rgba(140,145,170,.15)' : 'rgba(255,212,59,.18)'} stroke={coinsUsed?.includes(i) ? '#7C8199' : YELLOW} strokeWidth={0.12} />
           {labels && <>
-            <text x={c.x + 1} y={c.y + 1.38} fontSize={1} textAnchor="middle" fill={coinsUsed?.includes(i) ? '#7C8199' : YELLOW} fontWeight={800}>{CR}</text>
-            <text x={c.x + 1} y={c.y - 0.15} fontSize={0.6} textAnchor="middle" fill={coinsUsed?.includes(i) ? '#7C8199' : YELLOW} fontWeight={800}>×{String(c.m).replace('.', ',')}</text>
+            <text x={c.x + 0.5} y={c.y + 0.72} fontSize={0.6} textAnchor="middle" fill={coinsUsed?.includes(i) ? '#7C8199' : YELLOW} fontWeight={800}>{CR}</text>
+            <text x={c.x + 0.5} y={c.y - 0.12} fontSize={0.45} textAnchor="middle" fill={coinsUsed?.includes(i) ? '#7C8199' : YELLOW} fontWeight={800}>×{String(c.m).replace('.', ',')}</text>
           </>}
         </g>
       ))}
@@ -184,6 +185,9 @@ function MapLayer({ map, rocks, legs, plan, bs, selected, monsters, labels = tru
         if (p.k === 'blast') { const r = rocks.find((q) => q[0] === p.x && q[1] === p.y); return r ? <Cross key={'p' + i} x={r[0]} y={r[1]} w={r[2]} h={r[3]} /> : null; }
         return null;
       })}
+      {ranges != null && bs?.filter((b) => b[1] === 1 && (ranges === 'all' || ranges === b[0])).map((b) => (
+        <circle key={'rg' + b[0]} cx={b[2] + 1} cy={b[3] + 1} r={b[5]} fill={ranges === 'all' ? 'none' : 'rgba(62,240,255,.07)'} stroke={TOWER_COLOR[b[4]] ?? TEXT} strokeOpacity={ranges === 'all' ? 0.45 : 0.9} strokeWidth={0.08} pointerEvents="none" />
+      ))}
       <Route legs={legs} color={red} width={0.2} dash="0.55 0.3" />
       {plan && <Route legs={plan} color={yel} width={0.13} dash="0.4 0.35" />}
       {draft && <Building b={[-999, draft.kind === 'wall' ? 0 : draft.kind === 'tower' ? 1 : 2, draft.x, draft.y, 'T', 1, 0, 0]} labels={labels} ghost={draft.bad ? RED : CYAN} />}
@@ -603,7 +607,7 @@ function BuildingSheet({ view, t, send, sel, onClose }: { view: any; t: Translat
   }
   const b = (view.me as BoardOut).bs.find((x) => x[0] === sel);
   if (!b) return null;
-  const [id, kind, , , type, level, dmgN, spdN] = b;
+  const [id, kind, , , type, , dmgN, spdN, , , target] = b;
   const refund = view.refunds[id] as [number, number] | undefined;
   const up = view.ups?.[id] as [number, number, number | null, number | null] | undefined;
   const fullLeft = refund ? Math.max(0, Math.ceil((refund[1] - now) / 1000)) : 0;
@@ -615,7 +619,7 @@ function BuildingSheet({ view, t, send, sel, onClose }: { view: any; t: Translat
         {kind === 1 && <span style={{ width: 34, height: 34, borderRadius: '50%', border: `3px solid ${TOWER_COLOR[type]}`, color: TOWER_COLOR[type], fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>{type === 'T' ? '•' : type}</span>}
         <div>
           <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 20 }}>{name}</div>
-          <div style={{ fontSize: 12, color: MUTED }}>{kind === 1 ? (type === 'T' ? t('t.T.d') : `${t('t.' + type + '.d')} · ${t('p.level', { n: level })}`) : kind === 2 ? t('p.limitInfo', { n: view.maxLimit }) : ''}</div>
+          <div style={{ fontSize: 12, color: MUTED }}>{kind === 1 ? t('t.' + type + '.d') : kind === 2 ? t('p.limitInfo', { n: view.maxLimit }) : ''}</div>
         </div>
       </div>
       {kind === 1 && type === 'T' && (
@@ -635,14 +639,17 @@ function BuildingSheet({ view, t, send, sel, onClose }: { view: any; t: Translat
           </div>
         </>
       )}
-      {kind === 1 && type !== 'T' && (level < 3 ? (() => {
-        const [p, f] = pr[`lv${level + 1}_${type}`];
-        return (
-          <button disabled={!can(p)} onClick={() => send({ type: 'upgrade', id })} style={{ ...btn, height: 52, background: CYAN, color: BG, fontSize: 16, fontWeight: 700, border: 'none', ...dis(can(p)) }}>
-            {t('p.levelUp', { n: level + 1 })} · <span style={{ background: BG, color: priceColor(f), padding: '2px 8px', borderRadius: 6 }}>{CR}{p}</span>
-          </button>
-        );
-      })() : <div style={{ fontSize: 13, color: MUTED }}>{t('p.maxLevel')}</div>)}
+      {kind === 1 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ ...label, fontSize: 11 }}>{t('p.target')}</div>
+          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+            {TARGETS.map((m) => {
+              const on = (target ?? 'first') === m;
+              return <button key={m} aria-pressed={on} onClick={() => send({ type: 'target', id, mode: m })} style={{ ...btn, minHeight: 40, padding: '0 10px', fontSize: 12, fontWeight: 700, borderRadius: 20, background: on ? CYAN : '#0E1430', color: on ? BG : TEXT }}>{t('tg.' + m)}</button>;
+            })}
+          </div>
+        </div>
+      )}
       {up && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 6 }}>
           <button disabled={!can(up[0])} onClick={() => send({ type: 'towerUp', id, what: 'dmg' })} style={{ ...btn, minHeight: 52, background: '#0E1430', fontSize: 13, ...dis(can(up[0])) }}>
@@ -711,6 +718,7 @@ function PlayScreen({ view, t, send, player }: ControllerViewProps) {
   const [sel, setSel] = useState<number | string | null>(null);
   const [menu, setMenu] = useState(false);
   const [stats, setStats] = useState(false);
+  const [allRanges, setAllRanges] = useState(false);
   const [zones, setZones] = useZonesSetting();
   const canAct = !view.out;
   const live = view.stage === 'wave';
@@ -836,7 +844,11 @@ function PlayScreen({ view, t, send, player }: ControllerViewProps) {
       <MapView map={map} rocks={watching.rocks} legs={redLegs} plan={yellow} bs={watching.bs} monsters={monsters} selected={ownView ? sel : null} zones={zones}
         pending={ownView ? pending : undefined} draft={ownView && draft ? { ...draft, bad: !!draftInfo?.problem } : null}
         stats={stats} coinsUsed={watching.cu} nobuild={t('z.nobuild')}
-        corner={<button aria-label={t('p.stats')} aria-pressed={stats} onClick={() => setStats(!stats)} style={{ ...btn, width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', background: stats ? CYAN : 'rgba(6,9,24,.85)', color: stats ? BG : TEXT }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg></button>}
+        ranges={allRanges ? 'all' : ownView && typeof sel === 'number' && sel > 0 ? sel : null}
+        corner={<div style={{ display: 'flex', gap: 6 }}>
+          <button aria-label={t('p.ranges')} aria-pressed={allRanges} onClick={() => setAllRanges(!allRanges)} style={{ ...btn, width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', background: allRanges ? CYAN : 'rgba(6,9,24,.85)', color: allRanges ? BG : TEXT }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2" /></svg></button>
+          <button aria-label={t('p.stats')} aria-pressed={stats} onClick={() => setStats(!stats)} style={{ ...btn, width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', background: stats ? CYAN : 'rgba(6,9,24,.85)', color: stats ? BG : TEXT }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg></button>
+        </div>}
         height={view.out ? 500 : 470} onTap={onTap} onDrag={(x, y) => draft && placeAt(x, y, draft.kind)} fitLabel={t('p.fit')} />
       {err && <div role="status" style={{ background: 'rgba(255,77,77,.15)', border: `1px solid ${RED}`, borderRadius: 10, padding: '6px 10px', fontSize: 13, color: '#FF9A9A' }}>{err}</div>}
       {!view.out && (

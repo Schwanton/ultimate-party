@@ -2,6 +2,18 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.66.0
+
+Chaotic Tower Defense – Balancing:
+- **Turm-Verbesserungen neu:** Die Stufen 2 und 3 sind weg. Türme werden nur noch über **Schaden +** (unbegrenzt) und **Angriffstempo** (jetzt bis zu 10-mal) verbessert. Beide Preise sind pro Spiel für alle Türme gleich; Tempo wird pro Kauf um ×1,3 teurer
+- **Frost und Verstärker** sind aus dem Spiel genommen
+- **Zielverhalten:** Tippt einen Turm an und wählt, wen er beschießt – Vorderster, Hinterster, Stärkster, Schwächster oder Nächster
+- **Reichweite sichtbar:** Ein angetippter Turm zeigt seinen Reichweitenkreis. Neuer Knopf oben rechts auf der Karte zeigt die Reichweiten aller Türme
+- **Preise:** Mauer 5–50, Turm 4–12, Baulager 10–160. Jede weitere Sprengung eines Asteroiden kostet den Grundpreis mehr
+- **Bauphasen** dauern bis zu 60 Sekunden
+- **Bodenfelder** kommen etwas häufiger vor, bis zu drei pro Art
+- **Credit-Felder** sind jetzt 1 × 1 Feld groß, man kann sie zubauen, und sie zählen auch, wenn die Gegner nur knapp daran vorbeistreifen
+
 ## 0.65.1
 
 - Minigolf-Chaos hat jetzt ein eigenes Titelbild in der Spielauswahl

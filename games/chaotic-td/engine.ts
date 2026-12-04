@@ -12,9 +12,14 @@ export interface Teleporter { i: Pt; o: Pt }
 export type Rock = [number, number, number, number];
 /** Credit-Feld (2 × 2): der erste Gegner einer Welle, der darüberläuft, bringt das Grundeinkommen × m */
 export interface Coin { x: number; y: number; m: number }
+/** Credit-Feld (1 × 1) zählt schon, wenn ein Gegner so nah herankommt */
+export const COIN_REACH = 0.3;
 export interface Price { p: number; f: number }
 
-export const TYPES = ['L', 'P', 'F', 'K', 'R', 'A', 'Q', 'V'] as const;
+export const TYPES = ['L', 'P', 'K', 'R', 'A', 'Q'] as const;
+/** Zielverhalten eines Turms */
+export const TARGETS = ['first', 'last', 'strong', 'weak', 'near'] as const;
+export type Target = (typeof TARGETS)[number];
 export type TowerType = 'T' | (typeof TYPES)[number];
 
 export interface MapDef {
@@ -32,28 +37,30 @@ export interface MapDef {
   moneyF: number;
   /** Wellenfolge (4–6 Wellen), wiederholt sich mit mehr Leben */
   rotation: Slot[];
-  /** Preise mit Zufallsfaktor: wall, tower, depot, blast, income, dmgUp, up_<Typ>, lv2_<Typ>, lv3_<Typ> */
+  /** Preise mit Zufallsfaktor: wall, tower, depot, blast, income, dmgUp, tDmg, tSpd, up_<Typ> */
   price: Record<string, Price>;
 }
 
-export const TOWER: Record<TowerType, { dmg: number; range: number; cd: number; splash?: number; chain?: number; slow?: number; poison?: number; air?: 'only'; buff?: number }> = {
+export const TOWER: Record<TowerType, { dmg: number; range: number; cd: number; splash?: number; chain?: number; poison?: number; air?: 'only' }> = {
   T: { dmg: 3, range: 5, cd: 1.0 },
   L: { dmg: 4, range: 6, cd: 0.3 },
   P: { dmg: 10, range: 5.5, cd: 1.3, splash: 1.6 },
-  F: { dmg: 2, range: 5, cd: 1.0, splash: 1.6, slow: 0.55 },
   K: { dmg: 8, range: 5.5, cd: 1.1, chain: 4 },
   R: { dmg: 45, range: 11, cd: 2.6 },
   A: { dmg: 18, range: 8, cd: 0.7, air: 'only' },
   Q: { dmg: 2, range: 5.5, cd: 0.9, poison: 4 },
-  V: { dmg: 0, range: 4.5, cd: 1, buff: 0.3 },
 };
-export const LEVEL_DMG = [1, 1.9, 3.4];
-export const LEVEL_RANGE = [1, 1.1, 1.2];
-export const BUFF = [0.3, 0.5, 0.75];
+
+/** Preise mit fester Spanne statt Faktor (Grundpreis-Tabelle gilt für die übrigen) */
+export const PRICE_SPAN: Record<string, [number, number]> = {
+  wall: [5, 50], tower: [4, 12], depot: [10, 160],
+  /** Schaden + und Angriffstempo: ein Preis für alle Türme eines Spiels (erster Kauf) */
+  tDmg: [10, 40], tSpd: [15, 60],
+};
 
 const BASE_PRICE: Record<string, number> = {
   wall: 2, tower: 15, depot: 120, blast: 30, income: 50, dmgUp: 150,
-  L: 20, P: 40, F: 35, K: 50, R: 70, A: 40, Q: 45, V: 80,
+  L: 20, P: 40, K: 50, R: 70, A: 40, Q: 45,
 };
 
 export interface MonsterType { hp: number; speed: number; count: number; armor?: number; air?: boolean; heal?: boolean; split?: boolean; jump?: boolean; shield?: number; boss?: boolean }
@@ -136,7 +143,7 @@ export function generateMap(seed: number): MapDef {
   for (const k of kinds) {
     // Bodenfelder eher selten: meist keins oder eins je Art
     const q = r();
-    const n = k === 'nobuild' ? (q < 0.6 ? 0 : 1) : q < 0.5 ? 0 : q < 0.85 ? 1 : 2;
+    const n = k === 'nobuild' ? (q < 0.6 ? 0 : 1) : q < 0.4 ? 0 : q < 0.75 ? 1 : q < 0.93 ? 2 : 3;
     for (let j = 0; j < n; j++) {
       const zw = ri(3, Math.max(4, Math.floor(w / 3))), zh = ri(3, Math.max(4, Math.floor(h / 3)));
       const s = k === 'slow' ? 0.4 + r() * 0.4 : k === 'fast' ? 1.2 + r() * 0.6 : k === 'dmg' ? 1.2 + r() * 0.8 : k === 'range' ? 1.2 + r() * 0.6 : 1;
@@ -148,8 +155,14 @@ export function generateMap(seed: number): MapDef {
     const f = logFactor(r, 0.25, 4);
     price[key] = { p: Math.max(1, Math.round(base * f)), f: Math.round(f * 100) / 100 };
   };
-  for (const key of ['wall', 'tower', 'depot', 'blast', 'income', 'dmgUp']) add(key, BASE_PRICE[key]);
-  for (const t of TYPES) { add('up_' + t, BASE_PRICE[t]); add('lv2_' + t, BASE_PRICE[t] * 1.2); add('lv3_' + t, BASE_PRICE[t] * 2.2); }
+  /** feste Preisspanne (Minimum–Maximum); Farbe nach der Mitte der Spanne */
+  const span = (key: string, lo: number, hi: number) => {
+    const p = Math.max(1, Math.round(logFactor(r, lo, hi)));
+    price[key] = { p, f: Math.round((p / Math.sqrt(lo * hi)) * 100) / 100 };
+  };
+  for (const [key, [lo, hi]] of Object.entries(PRICE_SPAN)) span(key, lo, hi);
+  for (const key of ['blast', 'income', 'dmgUp']) add(key, BASE_PRICE[key]);
+  for (const t of TYPES) add('up_' + t, BASE_PRICE[t]);
   const rotation: Slot[] = [];
   const nSlots = ri(4, 6);
   for (let k = 0; k < nSlots; k++) {
@@ -357,12 +370,14 @@ export function flyRoute(map: MapDef): Leg[] {
 
 export type Kind = 'wall' | 'tower' | 'depot';
 export type Pending = ({ k: 'build'; kind: Kind; x: number; y: number } | { k: 'sell'; id: number } | { k: 'blast'; x: number; y: number }) & { cost: number };
-export interface Building { id: number; kind: Kind; x: number; y: number; type: TowerType; level: number; spent: number; builtAt: number; cd: number; dmgN: number; spdN: number; hits: number; dmgDone: number }
+export interface Building { id: number; kind: Kind; x: number; y: number; type: TowerType; spent: number; builtAt: number; cd: number; dmgN: number; spdN: number; hits: number; dmgDone: number; target: Target }
 
 /** eigene Verbesserungen je Turm: Schaden unbegrenzt (+25 % je Stufe), Tempo höchstens 5× (−12 % Abklingzeit je Stufe) */
 export const DMG_STEP = 0.25;
 export const SPD_STEP = 0.88;
-export const SPD_MAX = 5;
+export const SPD_MAX = 10;
+/** Tempo + wird pro Kauf um diesen Faktor teurer */
+export const SPD_COST_STEP = 1.3;
 /** ab der 2. Minute einer Welle verdoppelt sich das Tempo der Monster jede Minute */
 export const BOOST_FROM = 120;
 export const WAVE_MAX = 600;
@@ -397,6 +412,7 @@ export class Board {
   money: number;
   limitMax = 10;
   depots = 0;
+  blasts = 0;
   incomeLv = 0;
   dmgLv = 0;
   shots: [number, number, number, number, number][] = [];
@@ -439,6 +455,7 @@ export class Board {
   priceOf(key: string) {
     const pr = this.map.price[key];
     if (key === 'depot') return pr.p * (this.depots + 1);
+    if (key === 'blast') return pr.p * (this.blasts + 1);
     if (key === 'income') return Math.round(pr.p * (1 + 0.5 * this.incomeLv));
     if (key === 'dmgUp') return pr.p * (this.dmgLv + 1);
     return pr.p;
@@ -450,7 +467,7 @@ export class Board {
     const n = sizeOf(kind);
     if (x < 0 || y < 0 || x + n > w || y + n > h) return 'edge';
     for (let dy = 0; dy < n; dy++) for (let dx = 0; dx < n; dx++) if (this.occ[(y + dy) * w + x + dx] !== 0) return 'occupied';
-    const special: Pt[] = [this.map.start, this.map.core, ...this.map.tps.map((t) => t.o), ...this.map.coins.map((c) => [c.x, c.y] as Pt)];
+    const special: Pt[] = [this.map.start, this.map.core, ...this.map.tps.map((t) => t.o)];
     for (const p of special) if (x < p[0] + 2 && x + n > p[0] && y < p[1] + 2 && y + n > p[1]) return 'special';
     // Checkpoints: mindestens eins der 4 Felder muss frei bleiben
     for (const [cx, cy] of this.map.cps) {
@@ -474,7 +491,7 @@ export class Board {
     if (this.money < cost) return 'money';
     if (kind === 'depot' && this.limitMax >= this.map.maxLimit) return 'maxlimit';
     if (kind !== 'depot' && this.used >= this.limitMax) return 'limit';
-    const b: Building = { id: this.nextId++, kind, x, y, type: 'T', level: 1, spent: cost, builtAt: now, cd: 0, dmgN: 0, spdN: 0, hits: 0, dmgDone: 0 };
+    const b: Building = { id: this.nextId++, kind, x, y, type: 'T', spent: cost, builtAt: now, cd: 0, dmgN: 0, spdN: 0, hits: 0, dmgDone: 0, target: 'first' };
     this.buildings.set(b.id, b);
     this.rebuild();
     if (!this.route) { this.buildings.delete(b.id); this.rebuild(); return 'blocks'; }
@@ -487,7 +504,7 @@ export class Board {
   tryLength(kind: Kind, x: number, y: number): number {
     if (this.canPlace(kind, x, y)) return -1;
     const id = -999;
-    this.buildings.set(id, { id, kind, x, y, type: 'T', level: 1, spent: 0, builtAt: 0, cd: 0, dmgN: 0, spdN: 0, hits: 0, dmgDone: 0 });
+    this.buildings.set(id, { id, kind, x, y, type: 'T', spent: 0, builtAt: 0, cd: 0, dmgN: 0, spdN: 0, hits: 0, dmgDone: 0, target: 'first' });
     this.rebuild();
     const len = this.ground ? this.ground.len : -1;
     this.buildings.delete(id);
@@ -495,28 +512,37 @@ export class Board {
     return len;
   }
 
-  /** Grundturm zu einem besonderen Turm machen oder Stufe erhöhen */
+  /** Grundturm zu einem besonderen Turm machen */
   upgrade(id: number, to?: TowerType): string | null {
     const b = this.buildings.get(id);
     if (!b || b.kind !== 'tower') return 'none';
-    let key: string;
-    if (b.type === 'T') { if (!to || to === 'T' || !TYPES.includes(to as any)) return 'type'; key = 'up_' + to; }
-    else { if (b.level >= 3) return 'max'; key = 'lv' + (b.level + 1) + '_' + b.type; }
-    const cost = this.priceOf(key);
+    if (b.type !== 'T') return 'max';
+    if (!to || to === 'T' || !TYPES.includes(to as any)) return 'type';
+    const cost = this.priceOf('up_' + to);
     if (this.money < cost) return 'money';
     this.money -= cost;
     b.spent += cost;
-    if (b.type === 'T') b.type = to!; else b.level++;
+    b.type = to;
     return null;
   }
 
+  setTarget(id: number, t: string): string | null {
+    const b = this.buildings.get(id);
+    if (!b || b.kind !== 'tower' || !TARGETS.includes(t as Target)) return 'none';
+    b.target = t as Target;
+    return null;
+  }
+
+  /** aktuelle Reichweite eines Turms */
+  rangeOf(b: Building) { return TOWER[b.type].range * this.zoneAt('range', b.x + 1, b.y + 1); }
+
   /** Preis der eigenen Turm-Verbesserung (null = nicht möglich) */
   towerUpPrice(b: Building, what: 'dmg' | 'spd'): { p: number; f: number } | null {
-    if (b.kind !== 'tower' || b.type === 'V') return null;
-    const base = b.type === 'T' ? this.map.price.tower : this.map.price['up_' + b.type];
-    if (what === 'dmg') return { p: Math.max(1, Math.round(base.p * 0.6 * (b.dmgN + 1))), f: base.f };
+    if (b.kind !== 'tower') return null;
+    if (what === 'dmg') { const pr = this.map.price.tDmg; return { p: pr.p * (b.dmgN + 1), f: pr.f }; }
     if (b.spdN >= SPD_MAX) return null;
-    return { p: Math.max(1, Math.round(base.p * 0.8 * Math.pow(1.5, b.spdN))), f: base.f };
+    const pr = this.map.price.tSpd;
+    return { p: Math.max(1, Math.round(pr.p * Math.pow(SPD_COST_STEP, b.spdN))), f: pr.f };
   }
 
   towerUp(id: number, what: 'dmg' | 'spd'): string | null {
@@ -550,6 +576,7 @@ export class Board {
     const cost = this.priceOf('blast');
     if (this.money < cost) return 'money';
     this.money -= cost;
+    this.blasts++;
     this.rocks.splice(k, 1);
     this.rebuild();
     return null;
@@ -574,6 +601,7 @@ export class Board {
     for (const [id, b] of this.buildings) c.buildings.set(id, { ...b });
     c.nextId = this.nextId;
     c.depots = this.depots;
+    c.blasts = this.blasts;
     c.limitMax = this.limitMax;
     c.rebuild();
     return c;
@@ -608,7 +636,7 @@ export class Board {
       if (err) return err;
       this.pending.push({ ...op, cost: 0 });
     } else {
-      const cost = this.priceOf('blast');
+      const cost = this.map.price.blast.p * (pl.blasts + 1);
       if (this.money < cost) return 'money';
       if (!pl.rocks.some((r) => r[0] === op.x && r[1] === op.y)) return 'none';
       this.money -= cost;
@@ -712,50 +740,51 @@ export class Board {
     // Türme
     const dmgBonus = this.dmgLv;
     for (const b of this.buildings.values()) {
-      if (b.kind !== 'tower' || b.type === 'V') continue;
+      if (b.kind !== 'tower') continue;
       b.cd -= dt;
       if (b.cd > 0) continue;
       const spec = TOWER[b.type];
       const cx = b.x + 1, cy = b.y + 1;
-      const range = spec.range * LEVEL_RANGE[b.level - 1] * this.zoneAt('range', cx, cy);
-      let target: Monster | null = null;
+      const range = spec.range * this.zoneAt('range', cx, cy);
+      let target: Monster | null = null, best = 0;
       for (const m of this.monsters) {
         const air = !!MONSTERS[m.type].air;
         if (spec.air === 'only' && !air) continue;
-        if ((m.x - cx) ** 2 + (m.y - cy) ** 2 > range * range) continue;
-        if (!target || m.s > target.s) target = m;
+        const d2 = (m.x - cx) ** 2 + (m.y - cy) ** 2;
+        if (d2 > range * range) continue;
+        // Zielverhalten: größter Wert gewinnt
+        const v = b.target === 'last' ? -m.s : b.target === 'strong' ? m.hp + m.shield : b.target === 'weak' ? -(m.hp + m.shield) : b.target === 'near' ? -d2 : m.s;
+        if (!target || v > best) { target = m; best = v; }
       }
       if (!target) continue;
       b.cd = spec.cd * Math.pow(SPD_STEP, b.spdN);
-      let buff = 1;
-      for (const o of this.buildings.values()) if (o.kind === 'tower' && o.type === 'V' && Math.hypot(o.x - b.x, o.y - b.y) <= TOWER.V.range) buff += BUFF[o.level - 1];
-      const dmg = (spec.dmg * LEVEL_DMG[b.level - 1] * (1 + DMG_STEP * b.dmgN) + dmgBonus) * buff * this.zoneAt('dmg', cx, cy);
+      const dmg = (spec.dmg * (1 + DMG_STEP * b.dmgN) + dmgBonus) * this.zoneAt('dmg', cx, cy);
       this.shots.push([b.id, Math.round(target.x * 10), Math.round(target.y * 10), 0, 0]);
       const hit = (m: Monster, d: number) => { kills += this.hurt(m, d, false); b.hits++; b.dmgDone += this.dealt; };
       if (spec.splash) {
         for (const m of this.monsters) if (Math.hypot(m.x - target.x, m.y - target.y) <= spec.splash) {
           hit(m, dmg);
-          if (spec.slow) { m.slow = spec.slow; m.slowUntil = t + 1.5; }
         }
       } else if (spec.chain) {
         let cur: Monster | null = target, d = dmg;
         const done = new Set<Monster>();
         for (let k = 0; k < spec.chain && cur; k++) {
           done.add(cur); hit(cur, d); d *= 0.8;
-          let next: Monster | null = null, best = 3;
-          for (const m of this.monsters) { if (done.has(m)) continue; const dd = Math.hypot(m.x - cur.x, m.y - cur.y); if (dd < best) { best = dd; next = m; } }
+          let next: Monster | null = null, near = 3;
+          for (const m of this.monsters) { if (done.has(m)) continue; const dd = Math.hypot(m.x - cur.x, m.y - cur.y); if (dd < near) { near = dd; next = m; } }
           cur = next;
         }
       } else {
         hit(target, dmg);
-        if (spec.poison) { target.poisonBy = b.id; target.poison = spec.poison * LEVEL_DMG[b.level - 1]; target.poisonUntil = t + 3; target.armorDown = 2; }
+        if (spec.poison) { target.poisonBy = b.id; target.poison = spec.poison * (1 + DMG_STEP * b.dmgN); target.poisonUntil = t + 3; target.armorDown = 2; }
       }
     }
     // angekommen
     // Credit-Felder: der erste Gegner, der darüberläuft, bringt Grundeinkommen × Faktor
     this.map.coins.forEach((c, i) => {
-      if (this.coinsUsed.has(i)) return;
-      if (this.monsters.some((m) => m.x > c.x && m.x < c.x + 2 && m.y > c.y && m.y < c.y + 2)) {
+      if (this.coinsUsed.has(i) || this.occ[c.y * this.map.w + c.x] !== 0) return;
+      const e = COIN_REACH;
+      if (this.monsters.some((m) => m.x > c.x - e && m.x < c.x + 1 + e && m.y > c.y - e && m.y < c.y + 1 + e)) {
         this.coinsUsed.add(i);
         const g = Math.round(this.baseIncome() * c.m);
         this.money += g;
@@ -821,7 +850,7 @@ export function placeProblem(map: Pick<MapDef, 'w' | 'h' | 'start' | 'core' | 'c
   if (x < 0 || y < 0 || x + n > map.w || y + n > map.h) return 'edge';
   const hit = (ax: number, ay: number, aw: number, ah: number) => x < ax + aw && x + n > ax && y < ay + ah && y + n > ay;
   if (rects.some(([ax, ay, aw, ah]) => hit(ax, ay, aw, ah))) return 'occupied';
-  const special: Pt[] = [map.start, map.core, ...map.tps.map((t) => t.o), ...map.coins.map((c) => [c.x, c.y] as Pt)];
+  const special: Pt[] = [map.start, map.core, ...map.tps.map((t) => t.o)];
   if (special.some((p) => hit(p[0], p[1], 2, 2))) return 'special';
   for (const [cx, cy] of map.cps) {
     let free = 0;
