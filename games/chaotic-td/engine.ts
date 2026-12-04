@@ -50,10 +50,10 @@ export const TOWER: Record<TowerType, { dmg: number; range: number; cd: number; 
   R: { dmg: 45, range: 11, cd: 2.6 },
   A: { dmg: 30, range: 8, cd: 0.7, air: 'only' },
   Q: { dmg: 2, range: 5.5, cd: 0.9, poison: 8 },
-  D: { dmg: 6, range: 6, cd: 0.8, multi: 2 },
-  M: { dmg: 4, range: 5, cd: 1.0, multi: 6 },
-  N: { dmg: 28, range: 2.5, cd: 0.8 },
-  F: { dmg: 10, range: 4.5, cd: 1.6, flame: { wid: 1.6, dur: 1.2 } },
+  D: { dmg: 8, range: 6, cd: 0.8, multi: 2 },
+  M: { dmg: 6, range: 5, cd: 1.0, multi: 6 },
+  N: { dmg: 40, range: 2.5, cd: 0.8 },
+  F: { dmg: 16, range: 4.5, cd: 1.6, flame: { wid: 1.6, dur: 1.2 } },
 };
 
 /** Preise mit fester Spanne statt Faktor (Grundpreis-Tabelle gilt für die übrigen) */

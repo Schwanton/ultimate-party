@@ -2,6 +2,11 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.68.1
+
+Chaotic Tower Defense – die neuen Türme sind stärker:
+- Doppelturm 8 statt 6 Schaden, Multiturm 6 statt 4, Nahkampf 40 statt 28, Flammenwerfer 16 statt 10 Schaden pro Sekunde
+
 ## 0.68.0
 
 Chaotic Tower Defense – vier neue Türme und Balancing:
