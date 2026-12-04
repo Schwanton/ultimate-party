@@ -2,6 +2,11 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.68.2
+
+- „Bilder erzeugen“ fragt jetzt, für welches Spiel Bilder erzeugt werden sollen
+- Chaotic Tower Defense: Auftragsliste für die neuen Grafiken (zuerst 5 Probebilder)
+
 ## 0.68.1
 
 Chaotic Tower Defense – die neuen Türme sind stärker:

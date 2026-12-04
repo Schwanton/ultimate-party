@@ -1,0 +1,382 @@
+{
+  "_hinweis": "Liste der Bilder für Chaotic Tower Defense. 'Bilder erzeugen' erzeugt alle Bilder, die noch fehlen (bei 'nur' nur diese). Claude pflegt diese Datei.",
+  "modell": [
+    "gpt-image-1.5",
+    "gpt-image-1"
+  ],
+  "qualitaet": "medium",
+  "nur": [
+    "sockel",
+    "kopf-L",
+    "monster-laeufer",
+    "kern",
+    "boden"
+  ],
+  "varianten": 1,
+  "bilder": [
+    {
+      "id": "sockel",
+      "art": "turm",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "A round heavy metal turret base plate for a 2x2 tile tower, Seen exactly from directly above (orthographic top-down view, no perspective). octagonal armored platform with bolts, vents and a thin white glowing ring around the edge (the ring will be tinted in code), empty circular socket in the middle where a turret head sits. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "kopf-T",
+      "art": "turm",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Turret head only (no base), a small simple single-barrel cannon, compact and plain, the basic starter turret. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color white. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "kopf-L",
+      "art": "turm",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Turret head only (no base), a slim laser emitter with a long thin barrel ending in a glowing cyan crystal lens. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color cyan. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "kopf-P",
+      "art": "turm",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Turret head only (no base), a short fat mortar barrel holding a glowing orange plasma orb, heat vents. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color orange. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "kopf-K",
+      "art": "turm",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Turret head only (no base), a tesla coil head with three metal prongs pointing forward, small violet sparks between them. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color violet. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "kopf-R",
+      "art": "turm",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Turret head only (no base), a very long narrow railgun with two parallel rails glowing magenta pink. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color magenta pink. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "kopf-A",
+      "art": "turm",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Turret head only (no base), an anti-air head with four short barrels arranged in a square and a small radar dish. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color light green. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "kopf-Q",
+      "art": "turm",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Turret head only (no base), a round tank filled with bubbling toxic yellow-green acid and a spray nozzle pointing forward. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color yellow-green. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "kopf-D",
+      "art": "turm",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Turret head only (no base), a twin cannon with two equally long barrels side by side, blue glowing muzzles. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color blue. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "kopf-M",
+      "art": "turm",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Turret head only (no base), a round drum with six short tubes pointing outward in all directions like a star, yellow glow. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color yellow. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "kopf-N",
+      "art": "turm",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Turret head only (no base), a short brutal melee head with spikes and two heavy blades in front, red glowing edges. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color red. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "kopf-F",
+      "art": "turm",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Turret head only (no base), a flamethrower with a wide flat nozzle and two pressurized gas tanks on the back, orange-red pilot flame. Seen exactly from directly above (orthographic top-down view, no perspective). The turret points to the RIGHT. Main glow color orange-red. Rotation pivot in the exact center of the image. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "mauer",
+      "art": "gebaeude",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "A massive square metal wall block for one grid tile, Seen exactly from directly above (orthographic top-down view, no perspective). riveted armor plate with a thin cyan glowing edge, square shape filling the whole canvas. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Square object filling the canvas edge to edge, transparent outside the square."
+    },
+    {
+      "id": "baulager",
+      "art": "gebaeude",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "A flat square cargo depot for a 2x2 tile area, Seen exactly from directly above (orthographic top-down view, no perspective). open container with stacked supply crates and a hatch, yellow warning stripes, square shape. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "monster-laeufer",
+      "art": "monster",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Game enemy: a medium alien beetle with six legs, glossy purple carapace with glowing magenta markings, the standard enemy. SPRITE SHEET: the same creature drawn 4 times in a 2x2 grid (four equal quadrants, each creature centered in its quadrant with empty space around it), a seamless walk cycle: top-left frame 1, top-right frame 2, bottom-left frame 3, bottom-right frame 4. Body, colors, size and position are IDENTICAL in all four frames; only the legs (or wings) move. Creature faces to the RIGHT. Seen exactly from directly above (orthographic top-down view, no perspective). Fully transparent background, nothing between the frames. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark."
+    },
+    {
+      "id": "monster-flitzer",
+      "art": "monster",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Game enemy: a slim, long and fast alien insect with very long thin legs, lighter violet and teal colors, streamlined body. SPRITE SHEET: the same creature drawn 4 times in a 2x2 grid (four equal quadrants, each creature centered in its quadrant with empty space around it), a seamless walk cycle: top-left frame 1, top-right frame 2, bottom-left frame 3, bottom-right frame 4. Body, colors, size and position are IDENTICAL in all four frames; only the legs (or wings) move. Creature faces to the RIGHT. Seen exactly from directly above (orthographic top-down view, no perspective). Fully transparent background, nothing between the frames. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark."
+    },
+    {
+      "id": "monster-panzer",
+      "art": "monster",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Game enemy: a big wide alien beetle covered in thick dark armored chitin plates with grey metallic sheen, slow and heavy. SPRITE SHEET: the same creature drawn 4 times in a 2x2 grid (four equal quadrants, each creature centered in its quadrant with empty space around it), a seamless walk cycle: top-left frame 1, top-right frame 2, bottom-left frame 3, bottom-right frame 4. Body, colors, size and position are IDENTICAL in all four frames; only the legs (or wings) move. Creature faces to the RIGHT. Seen exactly from directly above (orthographic top-down view, no perspective). Fully transparent background, nothing between the frames. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark."
+    },
+    {
+      "id": "monster-schwarm",
+      "art": "monster",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Game enemy: a tiny round spiky alien mite, purple with pink glowing eyes (very simple shape, it appears in large numbers). SPRITE SHEET: the same creature drawn 4 times in a 2x2 grid (four equal quadrants, each creature centered in its quadrant with empty space around it), a seamless walk cycle: top-left frame 1, top-right frame 2, bottom-left frame 3, bottom-right frame 4. Body, colors, size and position are IDENTICAL in all four frames; only the legs (or wings) move. Creature faces to the RIGHT. Seen exactly from directly above (orthographic top-down view, no perspective). Fully transparent background, nothing between the frames. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark."
+    },
+    {
+      "id": "monster-flieger",
+      "art": "monster",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Game enemy: an alien wasp with translucent glowing wings, purple and orange body; in the frames the wings flap up and down instead of legs walking. SPRITE SHEET: the same creature drawn 4 times in a 2x2 grid (four equal quadrants, each creature centered in its quadrant with empty space around it), a seamless walk cycle: top-left frame 1, top-right frame 2, bottom-left frame 3, bottom-right frame 4. Body, colors, size and position are IDENTICAL in all four frames; only the legs (or wings) move. Creature faces to the RIGHT. Seen exactly from directly above (orthographic top-down view, no perspective). Fully transparent background, nothing between the frames. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark."
+    },
+    {
+      "id": "monster-heiler",
+      "art": "monster",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Game enemy: a soft glowing alien jellyfish-like creature floating, purple with green healing glow and short tentacles; in the frames the body pulses and tentacles wave. SPRITE SHEET: the same creature drawn 4 times in a 2x2 grid (four equal quadrants, each creature centered in its quadrant with empty space around it), a seamless walk cycle: top-left frame 1, top-right frame 2, bottom-left frame 3, bottom-right frame 4. Body, colors, size and position are IDENTICAL in all four frames; only the legs (or wings) move. Creature faces to the RIGHT. Seen exactly from directly above (orthographic top-down view, no perspective). Fully transparent background, nothing between the frames. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark."
+    },
+    {
+      "id": "monster-spalter",
+      "art": "monster",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Game enemy: a round bulbous alien beetle with a bright glowing crack running down the middle of its shell, purple. SPRITE SHEET: the same creature drawn 4 times in a 2x2 grid (four equal quadrants, each creature centered in its quadrant with empty space around it), a seamless walk cycle: top-left frame 1, top-right frame 2, bottom-left frame 3, bottom-right frame 4. Body, colors, size and position are IDENTICAL in all four frames; only the legs (or wings) move. Creature faces to the RIGHT. Seen exactly from directly above (orthographic top-down view, no perspective). Fully transparent background, nothing between the frames. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark."
+    },
+    {
+      "id": "monster-springer",
+      "art": "monster",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Game enemy: a grasshopper-like alien with big folded hind legs, purple and green; frames show crouching and stretching. SPRITE SHEET: the same creature drawn 4 times in a 2x2 grid (four equal quadrants, each creature centered in its quadrant with empty space around it), a seamless walk cycle: top-left frame 1, top-right frame 2, bottom-left frame 3, bottom-right frame 4. Body, colors, size and position are IDENTICAL in all four frames; only the legs (or wings) move. Creature faces to the RIGHT. Seen exactly from directly above (orthographic top-down view, no perspective). Fully transparent background, nothing between the frames. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark."
+    },
+    {
+      "id": "monster-schild",
+      "art": "monster",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Game enemy: an alien beetle carrying a curved shield of glowing blue bio-energy membrane in front of its head, purple body. SPRITE SHEET: the same creature drawn 4 times in a 2x2 grid (four equal quadrants, each creature centered in its quadrant with empty space around it), a seamless walk cycle: top-left frame 1, top-right frame 2, bottom-left frame 3, bottom-right frame 4. Body, colors, size and position are IDENTICAL in all four frames; only the legs (or wings) move. Creature faces to the RIGHT. Seen exactly from directly above (orthographic top-down view, no perspective). Fully transparent background, nothing between the frames. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark."
+    },
+    {
+      "id": "monster-boss",
+      "art": "monster",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Game enemy: a huge alien crab-spider with big claws, dark purple armored shell, glowing red eyes and magenta veins, menacing. SPRITE SHEET: the same creature drawn 4 times in a 2x2 grid (four equal quadrants, each creature centered in its quadrant with empty space around it), a seamless walk cycle: top-left frame 1, top-right frame 2, bottom-left frame 3, bottom-right frame 4. Body, colors, size and position are IDENTICAL in all four frames; only the legs (or wings) move. Creature faces to the RIGHT. Seen exactly from directly above (orthographic top-down view, no perspective). Fully transparent background, nothing between the frames. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark."
+    },
+    {
+      "id": "monster-splitter",
+      "art": "monster",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Game enemy: a small sharp crystalline alien shard creature with tiny legs, purple and magenta, a broken-off piece of a bigger beetle. SPRITE SHEET: the same creature drawn 4 times in a 2x2 grid (four equal quadrants, each creature centered in its quadrant with empty space around it), a seamless walk cycle: top-left frame 1, top-right frame 2, bottom-left frame 3, bottom-right frame 4. Body, colors, size and position are IDENTICAL in all four frames; only the legs (or wings) move. Creature faces to the RIGHT. Seen exactly from directly above (orthographic top-down view, no perspective). Fully transparent background, nothing between the frames. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark."
+    },
+    {
+      "id": "start",
+      "art": "karte",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Map object for a 2x2 tile area: a glowing green spawn portal ring on a round metal floor plate, swirling green energy inside. Seen exactly from directly above (orthographic top-down view, no perspective). Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "kern",
+      "art": "karte",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Map object for a 2x2 tile area: the energy core the enemies try to reach: a bright blue-white glowing energy sphere held in a round metal socket with four clamps. Seen exactly from directly above (orthographic top-down view, no perspective). Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "checkpoint",
+      "art": "karte",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Map object for a 2x2 tile area: a round floor beacon plate with a bright white glowing ring and a dark empty center (a number is drawn there in code). Seen exactly from directly above (orthographic top-down view, no perspective). Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "tp-ein",
+      "art": "karte",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Map object for a 2x2 tile area: a teleporter entrance: round floor portal with a swirling green vortex. Seen exactly from directly above (orthographic top-down view, no perspective). Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "tp-aus",
+      "art": "karte",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Map object for a 2x2 tile area: a teleporter exit: round floor portal with a swirling red vortex. Seen exactly from directly above (orthographic top-down view, no perspective). Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "credit",
+      "art": "karte",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Map object for a 2x2 tile area: a golden coin floor plate with a glowing gold credit symbol shape (no letters), shiny metal. Seen exactly from directly above (orthographic top-down view, no perspective). Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "asteroid-1",
+      "art": "karte",
+      "groesse": "1024x1536",
+      "transparent": true,
+      "prompt": "An elongated asteroid rock chunk, lumpy grey-brown, lying flat, about twice as long as wide, long axis vertical. Seen exactly from directly above (orthographic top-down view, no perspective). Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "asteroid-2",
+      "art": "karte",
+      "groesse": "1024x1536",
+      "transparent": true,
+      "prompt": "An elongated asteroid rock chunk, dark basalt with glowing blue crystal veins, lying flat, about twice as long as wide, long axis vertical. Seen exactly from directly above (orthographic top-down view, no perspective). Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "asteroid-3",
+      "art": "karte",
+      "groesse": "1024x1536",
+      "transparent": true,
+      "prompt": "An elongated asteroid rock chunk, reddish cratered, lying flat, about twice as long as wide, long axis vertical. Seen exactly from directly above (orthographic top-down view, no perspective). Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "boden",
+      "art": "boden",
+      "groesse": "1024x1024",
+      "transparent": false,
+      "prompt": "Seamless tileable square floor tile for a space station grid map: dark blue-grey metal floor panel with a thin faint cyan grid line along the edges and tiny bolts in the corners, very subtle, low contrast so that objects on top stand out. Seen exactly from directly above (orthographic top-down view, no perspective). Fills the whole canvas, perfectly tileable on all four sides. No text."
+    },
+    {
+      "id": "sterne",
+      "art": "boden",
+      "groesse": "1536x1024",
+      "transparent": false,
+      "prompt": "Deep space background: dark navy starfield with faint purple and blue nebula clouds and a few distant asteroids, calm and dark so that a game map on top stands out. No text."
+    },
+    {
+      "id": "zone-langsam",
+      "art": "symbol",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Small flat game UI icon meaning slow: a blue snail-like spiral / hourglass icon, glowing neon outline, simple bold shape. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "zone-schnell",
+      "art": "symbol",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Small flat game UI icon meaning fast: a red double chevron arrow icon, glowing neon outline, simple bold shape. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "zone-schaden",
+      "art": "symbol",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Small flat game UI icon meaning damage: a yellow burst / crosshair icon, glowing neon outline, simple bold shape. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "zone-reichweite",
+      "art": "symbol",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Small flat game UI icon meaning range: a purple radar circle icon, glowing neon outline, simple bold shape. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "zone-bauverbot",
+      "art": "symbol",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Small flat game UI icon meaning no-build: a grey crossed-out hammer icon, glowing neon outline, simple bold shape. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "ui-credits",
+      "art": "symbol",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Small flat game UI icon meaning money: a stack of golden glowing credit coins, simple bold shape. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "ui-leben",
+      "art": "symbol",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Small flat game UI icon meaning lives: a glowing red heart with a tech outline, simple bold shape. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "ui-limit",
+      "art": "symbol",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Small flat game UI icon meaning build limit: three small grey tower silhouettes, simple bold shape. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "ui-einkommen",
+      "art": "symbol",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Small flat game UI icon meaning income: a golden coin with an upward green arrow, simple bold shape. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "ui-sprengen",
+      "art": "symbol",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Small flat game UI icon meaning blast: a small asteroid with a red explosion burst, simple bold shape. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark. Single object centered, fills about 85% of the canvas, fully transparent background, no ground, no drop shadow outside the object."
+    },
+    {
+      "id": "tv-hintergrund",
+      "art": "hintergrund",
+      "groesse": "1536x1024",
+      "transparent": false,
+      "prompt": "Wide background image for a TV menu of a sci-fi tower defense party game: view from above onto a huge dark space station platform drifting among asteroids, glowing neon edges, purple alien creatures in the far distance, lots of calm dark space in the center for menus on top. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark."
+    },
+    {
+      "id": "effekt-flamme",
+      "art": "effekt",
+      "groesse": "1536x1024",
+      "transparent": true,
+      "prompt": "Game visual effect sprite: a long horizontal tongue of fire spreading from left to right, orange-red flames with yellow core, about 3 times as long as wide, soft translucent edges. Glowing, additive-looking, fully transparent background. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark."
+    },
+    {
+      "id": "effekt-plasma",
+      "art": "effekt",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Game visual effect sprite: a round orange plasma explosion burst with sparks, seen from above. Glowing, additive-looking, fully transparent background. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark."
+    },
+    {
+      "id": "effekt-saeure",
+      "art": "effekt",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Game visual effect sprite: a round puddle splash of bubbling toxic yellow-green acid, seen from above. Glowing, additive-looking, fully transparent background. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark."
+    },
+    {
+      "id": "effekt-flak",
+      "art": "effekt",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Game visual effect sprite: a small round flak air burst, white-green flash with smoke ring, seen from above. Glowing, additive-looking, fully transparent background. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark."
+    },
+    {
+      "id": "effekt-tod",
+      "art": "effekt",
+      "groesse": "1024x1024",
+      "transparent": true,
+      "prompt": "Game visual effect sprite: a burst of purple and magenta glowing particles and goo drops exploding outward from the center, seen from above. Glowing, additive-looking, fully transparent background. Style: polished sci-fi tower defense game art matching a neon space-station look: dark gunmetal and graphite surfaces, crisp glowing neon edge lights, high contrast, bold clean silhouette that stays readable when shrunk to 24 pixels, soft glow, subtle bevels, painterly digital game sprite. No text, no letters, no numbers, no watermark."
+    }
+  ]
+}
