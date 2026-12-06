@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.73.0
+
+- **VIP weitergeben am Handy:** Wer VIP ist, sieht in der Lobby neben dem eigenen Namen einen Knopf mit Krone und Pfeil. Darüber lässt sich ein anderer Mitspieler aussuchen, der ab sofort VIP ist und das Spiel wählt
+
 ## 0.72.0
 
 Hochstapler:

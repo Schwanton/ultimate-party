@@ -92,6 +92,8 @@ export function PhoneLobby({ onEditAvatar }: { onEditAvatar: () => void }) {
   const [optionsFirst, setOptionsFirst] = useState(false);
   const detail = all.find((g) => g.id === detailId);
   const [qrOpen, setQrOpen] = useState(false);
+  const [vipOpen, setVipOpen] = useState(false);
+  const vipCandidates = room.players.filter((p) => p.id !== me.id && !p.isBot && p.connected);
   const [view, setView] = useState<'grid' | 'list'>(() => {
     try { return localStorage.getItem('up:phoneView') === 'list' ? 'list' : 'grid'; } catch { return 'grid'; }
   });
@@ -131,6 +133,13 @@ export function PhoneLobby({ onEditAvatar }: { onEditAvatar: () => void }) {
           <span className="display" style={{ fontSize: 20, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{me.name}</span>
           <span style={{ fontSize: 13, color: 'var(--muted)' }}>{isVip ? t('lobby.youAreVip') : vip ? t('lobby.waitForVip', { name: vip.name }) : ''}</span>
         </div>
+        {isVip && vipCandidates.length > 0 && (
+          <button aria-label={t('lobby.passVip')} title={t('lobby.passVip')} onClick={() => setVipOpen(true)}
+            style={{ height: 40, flex: 'none', border: 0, borderRadius: 12, padding: '0 10px', background: 'var(--surface-2)', color: 'var(--yellow)', display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 700 }}>
+            <Crown size={16} />
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></svg>
+          </button>
+        )}
         <button aria-label={t('lobby.changeAvatar')} onClick={onEditAvatar} style={{ width: 40, height: 40, flex: 'none', border: 0, borderRadius: 12, background: 'var(--surface-2)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
         </button>
@@ -252,6 +261,7 @@ export function PhoneLobby({ onEditAvatar }: { onEditAvatar: () => void }) {
           openOptions={optionsFirst} onClose={() => { setDetailId(null); setOptionsFirst(false); }} />
       )}
       {qrOpen && <QrSheet room={room} t={t} onClose={() => setQrOpen(false)} />}
+      {vipOpen && isVip && <PassVipSheet players={vipCandidates} t={t} onClose={() => setVipOpen(false)} />}
     </>
   );
 }
@@ -396,6 +406,33 @@ function GameSheet({ g, room, t, players, hearts, isVip, canChoose, onClose, ope
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** VIP gibt die Krone an einen anderen (verbundenen, echten) Spieler weiter */
+function PassVipSheet({ players, t, onClose }: { players: PlayerInfo[]; t: Translate; onClose: () => void }) {
+  const pass = (id: string) => {
+    net.send('vip', { playerId: id });
+    vibrate(20);
+    onClose();
+  };
+  return (
+    <div role="dialog" aria-modal="true" aria-label={t('lobby.passVip')} onClick={onClose} className="anim-fade"
+      style={{ position: 'fixed', inset: 0, zIndex: 70, background: 'rgba(10,7,22,.94)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 }}>
+      <Crown size={40} />
+      <h2 className="display" style={{ fontSize: 28, fontWeight: 800, textAlign: 'center' }}>{t('lobby.passVip')}</h2>
+      <p style={{ color: 'var(--muted)', textAlign: 'center', fontSize: 15, maxWidth: 320 }}>{t('lobby.passVipHint')}</p>
+      <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', maxWidth: 340, maxHeight: '50vh', overflowY: 'auto' }}>
+        {players.map((p) => (
+          <button key={p.id} onClick={() => pass(p.id)}
+            style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 56, padding: '8px 12px', border: 0, borderRadius: 16, background: 'rgba(28,23,56,.9)', color: '#fff', boxShadow: `inset 0 0 0 2px ${p.color}`, textAlign: 'left' }}>
+            <Avatar player={p} size={40} />
+            <span className="display" style={{ fontSize: 18, fontWeight: 800, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
+          </button>
+        ))}
+      </div>
+      <button className="up-btn ghost" onClick={onClose}>{t('common.cancel')}</button>
     </div>
   );
 }
