@@ -57,7 +57,18 @@ export function Pictogram({ category, size = 120, color = INK }: { category: str
 }
 
 function info(view: any, t: Translate) {
-  return t('round', { n: view.round, total: view.totalRounds });
+  return view.totalGames > 1
+    ? t('gameRound', { g: view.game, gt: view.totalGames, n: view.round, total: view.totalRounds })
+    : t('round', { n: view.round, total: view.totalRounds });
+}
+
+/** Kleiner, ruhiger Countdown bis zum „JETZT!“ (ohne Ticken – die letzten 3 Sekunden zeigt der große Countdown) */
+function SmallCount({ seconds, size = 72, color }: { seconds: number; size?: number; color: string }) {
+  return (
+    <div role="timer" style={{ width: size, height: size, borderRadius: '50%', border: `${Math.round(size / 14)}px solid ${color}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+      <span className="display" style={{ fontSize: size * 0.45, fontWeight: 800, color }}>{seconds}</span>
+    </div>
+  );
 }
 
 function CatTag({ category, t, size = 26 }: { category: string; t: Translate; size?: number }) {
@@ -90,24 +101,10 @@ function Host(props: HostViewProps) {
             {(['hands', 'number', 'point'] as const).filter((c) => view.mode === 'rotate' || view.mode === 'random' || view.mode === c).map((c) => <CatTag key={c} category={c} t={t} size={22} />)}
           </div>
           <p className="muted anim-up" style={{ fontSize: 21, maxWidth: 960, animationDelay: '1s' }}>{t('intro.rules', { n: view.totalRounds })}</p>
+          {view.totalGames > 1 && <p className="anim-up" style={{ fontSize: 23, fontWeight: 700, maxWidth: 960, animationDelay: '1.15s' }}>{t('intro.games', { n: view.totalGames })}</p>}
           <p className="anim-up" style={{ fontSize: 21, maxWidth: 960, color: 'var(--yellow)', animationDelay: '1.3s' }}>{t('intro.physical')}</p>
           {view.twoFakers && <p className="anim-pop" style={{ fontSize: 26, fontWeight: 800, color: PURPLE, animationDelay: '1.6s' }}>{t('intro.two')}</p>}
         </div>
-      );
-    case 'read':
-      return (
-        <>
-          <Tint category={view.category} />
-          <HostHeader title={t('title')} color={PURPLE} info={info(view, t)} right={<HostTimer deadline={view.deadline} duration={view.duration} />} />
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 24, textAlign: 'center' }}>
-            <div className="anim-pop" style={{ width: 200, height: 200, borderRadius: '50%', background: cat(view.category).color, boxShadow: `0 10px 0 ${cat(view.category).dark}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Pictogram category={view.category} size={130} />
-            </div>
-            <CatTag category={view.category} t={t} size={34} />
-            <p style={{ fontSize: 26 }}>{t(`how.${view.category}`)}</p>
-            <h1 style={{ fontSize: 40 }}>{t('read.title')} <span className="muted" style={{ fontSize: 24, fontWeight: 500 }}>{t('read.text')}</span></h1>
-          </div>
-        </>
       );
     case 'go':
       return <HostGo {...props} />;
@@ -135,6 +132,8 @@ function Host(props: HostViewProps) {
     }
     case 'result':
       return <HostResult {...props} />;
+    case 'gameEnd':
+      return <HostGameEnd {...props} />;
     case 'tally':
       return <HostTally {...props} />;
     case 'final':
@@ -163,6 +162,8 @@ function HostGo({ view, t }: HostViewProps) {
   const now = useServerNow(100);
   const toGo = Math.ceil((view.now - now) / 1000);
   const go = toGo <= 0;
+  /** die letzten 3 Sekunden: großer Countdown */
+  const big = !go && toGo <= 3;
   const showTask = go && !!view.taskAt && now >= view.taskAt;
   useEffect(() => {
     if (showTask) sfx.play('reveal');
@@ -172,6 +173,23 @@ function HostGo({ view, t }: HostViewProps) {
     if (toGo === 0) sfx.play('go');
   }, [toGo]);
   const c = cat(view.category);
+  if (!go && !big) {
+    // Lesen: nur ein kleiner Countdown, der direkt in das große 3-2-1 übergeht
+    return (
+      <>
+        <Tint category={view.category} />
+        <HostHeader title={t('title')} color={PURPLE} info={info(view, t)} right={<SmallCount seconds={toGo} color={c.color} />} />
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 24, textAlign: 'center' }}>
+          <div className="anim-pop" style={{ width: 200, height: 200, borderRadius: '50%', background: c.color, boxShadow: `0 10px 0 ${c.dark}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Pictogram category={view.category} size={130} />
+          </div>
+          <CatTag category={view.category} t={t} size={34} />
+          <p style={{ fontSize: 26 }}>{t(`how.${view.category}`)}</p>
+          <h1 style={{ fontSize: 40 }}>{t('read.title')} <span className="muted" style={{ fontSize: 24, fontWeight: 500 }}>{t('read.text')}</span></h1>
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <Tint category={view.category} strong={go} />
@@ -194,12 +212,52 @@ function HostGo({ view, t }: HostViewProps) {
   );
 }
 
+/** Zwischen zwei Spielen: wer war der Hochstapler? */
+function HostGameEnd({ view, t, player }: HostViewProps) {
+  const ids = view.fakers as string[];
+  const caughtIn = view.caughtIn as Record<string, number>;
+  useEffect(() => {
+    sfx.play('drumroll');
+    const a = setTimeout(() => sfx.play(view.caught ? 'fanfare' : 'sneaky'), 2000);
+    return () => clearTimeout(a);
+  }, [view.game]);
+  return (
+    <>
+      <HostHeader title={t('title')} color={PURPLE} info={`${t('tally.game', { n: view.game })} / ${view.totalGames}`} />
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 26, textAlign: 'center' }}>
+        <h1 className="anim-pop" style={{ fontSize: 60 }}>{t('gameEnd.title', { n: view.game })}</h1>
+        <p className="anim-fade" style={{ fontSize: 30, fontWeight: 700 }}>{t(ids.length > 1 ? 'tally.were' : 'tally.was')}</p>
+        <div style={{ display: 'flex', gap: 24 }}>
+          {ids.map((id, k) => {
+            const p = player(id);
+            return p ? (
+              <div key={id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, animation: `upPop .6s ease-out ${2 + k * 0.5}s both` }}>
+                <div className="up-card" style={{ display: 'flex', alignItems: 'center', gap: 14, background: PURPLE, color: INK, boxShadow: '0 6px 0 #6B4FD1', padding: '10px 26px 10px 12px' }}>
+                  <Avatar player={p} size={70} />
+                  <span className="display" style={{ fontSize: 40, fontWeight: 800 }}>{p.name}</span>
+                </div>
+                <p className="display" style={{ fontSize: 28, fontWeight: 800, color: caughtIn[id] ? 'var(--green)' : 'var(--red)' }}>
+                  {caughtIn[id] ? t('gameEnd.caughtIn', { n: caughtIn[id] }) : t('tally.escaped')}
+                </p>
+              </div>
+            ) : null;
+          })}
+        </div>
+        <p className="muted" style={{ fontSize: 24, animation: 'upFade .5s ease-out 4s both' }}>{t('gameEnd.next', { n: view.game + 1 })}</p>
+      </div>
+    </>
+  );
+}
+
 function HostResult({ view, t, player }: HostViewProps) {
   const accused = view.accused ? player(view.accused) : undefined;
+  // „final“ fehlt bei alten Ansichten: dann wie bisher die Auszählung ankündigen
+  const moreGames = view.last && view.final === false;
+  const lastText = moreGames ? t('result.lastRoundGame') : t('result.lastRound');
   const titles: Record<string, [string, string, string]> = {
-    caught: [t('result.caught'), t('result.caughtSoon'), 'var(--green)'],
-    wrong: [t('result.wrong'), view.last ? t('result.lastRound') : t('result.wrongText', { name: accused?.name ?? '' }), 'var(--red)'],
-    none: [t('result.noMajority'), view.last ? t('result.lastRound') : t('result.noMajorityText'), 'var(--yellow)'],
+    caught: [t('result.caught'), moreGames ? t('result.caughtGame') : t('result.caughtSoon'), 'var(--green)'],
+    wrong: [t('result.wrong'), view.last ? lastText : t('result.wrongText', { name: accused?.name ?? '' }), 'var(--red)'],
+    none: [t('result.noMajority'), view.last ? lastText : t('result.noMajorityText'), 'var(--yellow)'],
   };
   let [title, text, color] = titles[view.outcome];
   if (view.oneLeft) text = t('result.oneLeft');
@@ -254,11 +312,14 @@ function Later({ at, children }: { at: number; children: ReactNode }) {
 const TABLE_AT = 6;
 const ROW_STEP = 0.9;
 
+type TallyRound = { game?: number; round: number; category: string; votes: Record<string, string>; outcome: string };
+type TallyGame = { game: number; fakers: string[]; caughtIn: Record<string, number>; rounds: TallyRound[] };
+
 function HostTally({ view, t, player }: HostViewProps) {
   const fakerIds = (view.fakers ?? [view.faker]) as string[];
-  const fakerSet = new Set(fakerIds);
-  const caughtIn = (view.caughtIn ?? {}) as Record<string, number>;
-  const rounds = view.rounds as { round: number; category: string; votes: Record<string, string>; outcome: string }[];
+  // ältere Ansichten ohne „games“: ein Spiel aus den Runden bauen
+  const games: TallyGame[] = view.games ?? [{ game: 1, fakers: fakerIds, caughtIn: view.caughtIn ?? {}, rounds: view.rounds }];
+  const multi = games.length > 1;
   const order = view.order as string[];
   useEffect(() => {
     sfx.play('drumroll');
@@ -266,13 +327,19 @@ function HostTally({ view, t, player }: HostViewProps) {
     const timers = order.map((_, i) => setTimeout(() => sfx.play('pop'), (TABLE_AT + i * ROW_STEP) * 1000));
     return () => { clearTimeout(a); timers.forEach(clearTimeout); };
   }, [view.faker]);
-  const cell = rounds.length > 7 ? 40 : 52;
+  const totalCols = games.reduce((n, g) => n + g.rounds.length, 0);
+  // sehr viele Runden: pro Spiel nur eine Spalte mit „Treffer/Runden“
+  const compact = totalCols > 24;
+  const cols = compact ? games.length : totalCols;
+  const cell = Math.max(24, Math.min(52, Math.floor(1000 / Math.max(1, cols)) - 8));
+  const gap = multi ? 14 : 0;
+  const lastGame = games[games.length - 1];
   return (
     <>
       <Later at={REVEAL_AT}><Confetti pieces={view.caught ? 30 : 16} silent /></Later>
-      <HostHeader title={t('title')} color={PURPLE} info={t('tally.title')} />
+      <HostHeader title={t('title')} color={PURPLE} info={multi ? t('tally.allGames', { n: games.length }) : t('tally.title')} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
-        <p className="anim-fade" style={{ fontSize: 30, fontWeight: 700 }}>{t(fakerIds.length > 1 ? 'tally.were' : 'tally.was')}</p>
+        <p className="anim-fade" style={{ fontSize: 30, fontWeight: 700 }}>{multi && <span className="muted">{t('tally.game', { n: lastGame.game })}: </span>}{t(fakerIds.length > 1 ? 'tally.were' : 'tally.was')}</p>
         {fakerIds.map((id, k) => {
           const faker = player(id);
           return faker ? (
@@ -287,12 +354,24 @@ function HostTally({ view, t, player }: HostViewProps) {
         </p>
       </div>
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 6, marginTop: 6 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 14px', animation: `upFade .4s ease-out ${TABLE_AT - 0.4}s both` }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, padding: '0 14px', animation: `upFade .4s ease-out ${TABLE_AT - 0.4}s both` }}>
           <span className="up-label" style={{ width: 210 }}>{t('tally.player')}</span>
-          {rounds.map((r) => (
-            <span key={r.round} title={t(`cat.${r.category}`)} style={{ width: cell, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-              <Pictogram category={r.category} size={22} color={cat(r.category).color} />
-              <span className="up-label" style={{ fontSize: 12 }}>{r.round}</span>
+          {games.map((g) => (
+            <span key={g.game} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, marginRight: gap }}>
+              {multi && (
+                <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                  {!compact && <span className="up-label" style={{ fontSize: 12 }}>{t('tally.game', { n: g.game })}</span>}
+                  {compact && <span className="up-label" style={{ fontSize: 12 }}>{g.game}</span>}
+                </span>
+              )}
+              <span style={{ display: 'flex', gap: 8 }}>
+                {compact ? <span style={{ width: cell }} /> : g.rounds.map((r) => (
+                  <span key={r.round} title={t(`cat.${r.category}`)} style={{ width: cell, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                    <Pictogram category={r.category} size={Math.min(22, cell - 4)} color={cat(r.category).color} />
+                    <span className="up-label" style={{ fontSize: 12 }}>{r.round}</span>
+                  </span>
+                ))}
+              </span>
             </span>
           ))}
           <span className="up-label" style={{ flex: 1, textAlign: 'right' }}>{t('tally.points')}</span>
@@ -300,29 +379,46 @@ function HostTally({ view, t, player }: HostViewProps) {
         {order.map((id, i) => {
           const p = player(id);
           if (!p) return null;
-          const isFaker = fakerSet.has(id);
+          const highlight = !multi && fakerIds.includes(id);
           const parts = (view.breakdown[id] as { label: string; points: number; n?: number }[]).map((b) => t(`tally.${b.label}`, { n: b.n ?? b.points })).join(' · ');
           return (
-            <div key={id} className="up-card" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 14px', background: isFaker ? '#2A2150' : undefined, boxShadow: isFaker ? `inset 0 0 0 3px ${PURPLE}` : undefined, animation: `upSlideUp .4s ease-out ${(TABLE_AT + i * ROW_STEP).toFixed(2)}s both` }}>
+            <div key={id} className="up-card" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 14px', background: highlight ? '#2A2150' : undefined, boxShadow: highlight ? `inset 0 0 0 3px ${PURPLE}` : undefined, animation: `upSlideUp .4s ease-out ${(TABLE_AT + i * ROW_STEP).toFixed(2)}s both` }}>
               <span style={{ width: 210, display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                 <Avatar player={p} size={38} flat />
                 <b style={{ fontSize: 18, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</b>
               </span>
-              {rounds.map((r) => {
-                if (isFaker) {
-                  const caughtHere = caughtIn[id] === r.round;
-                  const gone = caughtIn[id] != null && caughtIn[id] < r.round;
-                  return <span key={r.round} className="display" style={{ width: cell, textAlign: 'center', color: caughtHere ? 'var(--red)' : PURPLE, opacity: gone ? 0.3 : 1, fontWeight: 800, fontSize: 22 }}>{caughtHere ? '✗' : gone ? '–' : '✓'}</span>;
+              {games.map((g) => {
+                const fk = new Set(g.fakers);
+                const isFaker = fk.has(id);
+                const caught = g.caughtIn[id];
+                if (compact) {
+                  const hits = g.rounds.filter((r) => fk.has(r.votes[id])).length;
+                  return (
+                    <span key={g.game} className="display" style={{ width: cell, marginRight: gap, textAlign: 'center', fontWeight: 800, fontSize: 18, color: isFaker ? (caught ? 'var(--red)' : PURPLE) : hits ? 'var(--green)' : 'var(--text-faint, #777)' }}>
+                      {isFaker ? (caught ? '✗' : '✓') : `${hits}/${g.rounds.length}`}
+                    </span>
+                  );
                 }
-                const target = r.votes[id] ? player(r.votes[id]) : undefined;
-                const hit = fakerSet.has(r.votes[id]);
                 return (
-                  <span key={r.round} style={{ width: cell, display: 'flex', justifyContent: 'center' }}>
-                    {target ? (
-                      <span style={{ borderRadius: '50%', boxShadow: hit ? '0 0 0 4px var(--green), 0 0 14px rgba(75,227,161,.7)' : undefined, opacity: hit ? 1 : 0.3, filter: hit ? undefined : 'grayscale(.6)', display: 'inline-flex' }}>
-                        <Avatar player={target} size={cell - 16} flat />
-                      </span>
-                    ) : <span className="faint">–</span>}
+                  <span key={g.game} style={{ display: 'flex', gap: 8, marginRight: gap }}>
+                    {g.rounds.map((r) => {
+                      if (isFaker) {
+                        const caughtHere = caught === r.round;
+                        const gone = caught != null && caught < r.round;
+                        return <span key={r.round} className="display" style={{ width: cell, textAlign: 'center', color: caughtHere ? 'var(--red)' : PURPLE, opacity: gone ? 0.3 : 1, fontWeight: 800, fontSize: 22 }}>{caughtHere ? '✗' : gone ? '–' : '✓'}</span>;
+                      }
+                      const target = r.votes[id] ? player(r.votes[id]) : undefined;
+                      const hit = fk.has(r.votes[id]);
+                      return (
+                        <span key={r.round} style={{ width: cell, display: 'flex', justifyContent: 'center' }}>
+                          {target ? (
+                            <span style={{ borderRadius: '50%', boxShadow: hit ? '0 0 0 4px var(--green), 0 0 14px rgba(75,227,161,.7)' : undefined, opacity: hit ? 1 : 0.3, filter: hit ? undefined : 'grayscale(.6)', display: 'inline-flex' }}>
+                              <Avatar player={target} size={Math.max(16, cell - 16)} flat />
+                            </span>
+                          ) : <span className="faint">–</span>}
+                        </span>
+                      );
+                    })}
                   </span>
                 );
               })}
@@ -349,17 +445,23 @@ function TaskScreen({ view, t }: ControllerViewProps) {
   const c = cat(view.category);
   const now = useServerNow(100);
   const go = view.go && view.goAt && now >= view.goAt;
+  const toGo = view.goAt ? Math.ceil((view.goAt - now) / 1000) : 0;
   useEffect(() => {
     if (go) vibrate(isFaker ? [120, 60, 120] : 150);
   }, [go, isFaker]);
+  useEffect(() => {
+    if (toGo > 0 && toGo <= 3) vibrate(40);
+  }, [toGo]);
   return (
     <>
     <Tint category={view.category} strong z={0} />
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 16, color: INK, position: 'relative', zIndex: 1 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <Pictogram category={view.category} size={56} />
-        <span className="display" style={{ fontSize: 22, fontWeight: 800 }}>{t(`cat.${view.category}`)}</span>
+        <span className="display" style={{ fontSize: 22, fontWeight: 800, flex: 1 }}>{t(`cat.${view.category}`)}</span>
+        {!go && toGo > 3 && <SmallCount seconds={toGo} size={50} color={INK} />}
       </div>
+      {!go && toGo > 0 && toGo <= 3 && <p key={toGo} className="display" style={{ fontSize: 110, fontWeight: 800, textAlign: 'center', lineHeight: 1, animation: 'upPop .5s ease-out both' }}>{toGo}</p>}
       {go && <p className="display anim-pop" style={{ fontSize: 54, fontWeight: 800, textAlign: 'center', lineHeight: 1 }}>{isFaker ? t('go.fakerNow') : t('go.now')}</p>}
       <div className="anim-pop" style={{ background: '#fff', borderRadius: 24, padding: 22, boxShadow: `0 8px 0 ${c.dark}`, display: 'flex', flexDirection: 'column', gap: 12 }}>
         {isFaker ? (
@@ -415,7 +517,7 @@ function Controller(props: ControllerViewProps) {
     case 'outcome': {
       let title = t('me.next');
       let text = '';
-      if (view.last) { title = view.outcome === 'caught' ? t('result.caught') : t('me.lastRound'); text = t('me.tallySoon'); }
+      if (view.last) { title = view.outcome === 'caught' ? t('result.caught') : t('me.lastRound'); text = view.final === false ? '' : t('me.tallySoon'); }
       else if (view.oneLeft) { title = view.accusedMe ? t('me.caught') : t('result.caught'); text = t('result.oneLeft'); }
       else if (view.accusedMe) { title = t('me.innocent'); text = t('me.next'); }
       else if (view.isFaker) { title = t('me.stillHidden'); text = view.accusedName ? t('result.wrongText', { name: view.accusedName }) : ''; }
@@ -428,7 +530,31 @@ function Controller(props: ControllerViewProps) {
         </div>
       );
     }
+    case 'gameEnd': {
+      const title = view.isFaker ? (view.caught ? t('me.caught') : t('me.escaped')) : t(view.twoFakers ? 'result.caughtText2' : 'result.caughtText', { name: view.fakerName });
+      return (
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, textAlign: 'center' }} className="anim-fade">
+          <p className="up-label">{t('me.gameEnd', { n: view.game })}</p>
+          <Avatar player={me} size={104} />
+          <h1 style={{ fontSize: 28 }}>{title}</h1>
+          <p className="muted" style={{ fontSize: 18 }}>{t('me.newGame')}</p>
+        </div>
+      );
+    }
     case 'end': {
+      if (view.totalGames > 1) {
+        return (
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, textAlign: 'center' }} className="anim-fade">
+            {view.place === 1 && <Confetti pieces={14} silent />}
+            <Avatar player={me} size={104} />
+            <h1 style={{ fontSize: 28 }}>{t('me.allGames')}</h1>
+            {view.rounds > 0 && <p style={{ fontSize: 18 }}>{t('me.hits', { n: view.hits, total: view.rounds })}</p>}
+            {view.fakerGames > 0 && <p style={{ fontSize: 18, color: PURPLE, fontWeight: 700 }}>{t('me.wasFaker', { n: view.fakerGames })}</p>}
+            <span className="display" style={{ fontSize: 52, fontWeight: 800, color: 'var(--yellow)', animation: 'upPop .6s ease-out both' }}>{t('me.score', { n: view.score })}</span>
+            <p className="muted" style={{ fontSize: 18 }}>{t('me.place', { place: view.place, of: view.of })}</p>
+          </div>
+        );
+      }
       const title = view.isFaker ? (view.caught ? t('me.caught') : t('me.escaped')) : t(view.twoFakers ? 'result.caughtText2' : 'result.caughtText', { name: view.fakerName });
       const happy = view.isFaker ? !view.caught : view.hits > 0;
       return (

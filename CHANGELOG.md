@@ -2,6 +2,13 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.72.0
+
+Hochstapler:
+- **Nur noch ein Countdown:** Während ihr die Aufgabe lest, läuft oben ein kleiner Countdown von 10 Sekunden. Die letzten 3 Sekunden erscheinen groß als 3‑2‑1, danach kommt „JETZT!“
+- **Runden mit +/− einstellen** (1 bis 15, Standard 3)
+- **Neu: mehrere Spiele hintereinander** (Einstellung „Spiele“, 1 bis 10). Jedes Spiel hat einen neuen, zufälligen Hochstapler. Nach jedem Spiel wird verraten, wer es war, und am Ende werden die Punkte aller Spiele zusammengezählt
+
 ## 0.71.0
 
 - **Testmodus in den Einstellungen am Fernseher:** „Testmodus: Bots erlauben“ zeigt in der Lobby den Knopf „+ Bots“ – so lassen sich Spiele auch ohne Mitspieler ausprobieren

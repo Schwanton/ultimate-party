@@ -6,6 +6,8 @@
  * trifft sie einen Unschuldigen (oder gibt es keine Mehrheit), geht es einfach weiter.
  * Punkte gibt es erst am Ende, in einer Auszählung über alle Runden.
  * Modi: Hand heben, Finger zeigen, auf jemanden zeigen (ein Modus, abwechselnd oder zufällig).
+ * Seit 2.3.0: ein einziger Countdown (10 s, die letzten 3 groß) und mehrere Spiele hintereinander
+ * (je Spiel ein neuer, zufälliger Hochstapler; Punkte über alle Spiele, Auszählung ganz am Ende).
  */
 
 import { Scores, pick, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
@@ -20,6 +22,7 @@ interface Task {
 }
 
 interface RoundLog {
+  game: number;
   round: number;
   category: Category;
   task: string;
@@ -29,7 +32,7 @@ interface RoundLog {
 }
 
 const CATEGORIES: Category[] = ['hands', 'number', 'point'];
-const T = { read: 7, ready: 3, hold: 7, vote: 45, lastChance: 5, result: 7, reveal: 6, tallyPerRow: 0.9, tallyRest: 9 };
+const T = { read: 10, hold: 7, vote: 45, lastChance: 5, result: 7, gameEnd: 9, reveal: 6, tallyPerRow: 0.9, tallyRest: 9 };
 /** Sekunden nach „JETZT!“, bis die Aufgabe auf dem TV erscheint */
 const TASK_AFTER = 2.5;
 export const POINTS = {
@@ -50,31 +53,38 @@ export default {
     const ids = ctx.players.map((p) => p.id);
     const scores = new Scores(ids);
     const mode = String(ctx.options.mode ?? 'rotate');
-    const totalRounds = Number(ctx.options.rounds) || 6;
+    const totalRounds = Math.max(1, Math.round(Number(ctx.options.rounds) || 3));
+    const totalGames = Math.max(1, Math.round(Number(ctx.options.games) || 1));
     const all = ctx.content<Task>().filter((t) => CATEGORIES.includes(t.category));
     const byCat = new Map<Category, Task[]>(CATEGORIES.map((c) => [c, all.filter((t) => t.category === c)]));
     const rotation = shuffle(CATEGORIES);
-    // Ein Hochstapler für die ganze Partie – zufällig, damit niemand ihn vorhersagen kann.
+    // Pro Spiel ein Hochstapler – komplett zufällig (auch zweimal hintereinander dieselbe Person möglich).
     // Einstellung: ab 7 Spielern zwei, die nichts voneinander wissen.
-    const fakers = ctx.options.fakers === 'two' && ids.length >= 7 ? shuffle(ids).slice(0, 2) : [pick(ids)];
-    const faker = fakers[0];
+    const twoFakers = ctx.options.fakers === 'two' && ids.length >= 7;
+    const drawFakers = () => (twoFakers ? shuffle(ids).slice(0, 2) : [pick(ids)]);
+    let fakers = drawFakers();
     const isFaker = (id: string) => fakers.includes(id);
-    /** schon erwischte Hochstapler mit Runde */
-    const caughtIn = new Map<string, number>();
+    /** schon erwischte Hochstapler mit Runde (im laufenden Spiel) */
+    let caughtIn = new Map<string, number>();
 
+    let game = 1;
     let round = 0;
+    /** Runden über alle Spiele, für den Wechsel der Modi */
+    let roundsPlayed = 0;
     let category: Category = 'hands';
     let task: Task = { id: '', category: 'hands', task: '' };
-    let phase: 'intro' | 'read' | 'go' | 'vote' | 'result' | 'end' = 'intro';
+    let phase: 'intro' | 'go' | 'vote' | 'result' | 'gameEnd' | 'end' = 'intro';
     let timer: { cancel(): void; deadline: number; duration: number } | null = null;
     let votes = new Map<string, string>();
-    const history: RoundLog[] = [];
+    let history: RoundLog[] = [];
+    /** abgeschlossene Spiele */
+    const games: { game: number; fakers: string[]; caughtIn: Record<string, number>; rounds: RoundLog[] }[] = [];
 
     const name = (id: string) => ctx.player(id)?.name ?? '?';
-    const base = () => ({ round, totalRounds, category });
+    const base = () => ({ round, totalRounds, game, totalGames, category });
 
     function intro() {
-      ctx.setHostView({ screen: 'intro', mode, totalRounds, twoFakers: fakers.length > 1 });
+      ctx.setHostView({ screen: 'intro', mode, totalRounds, totalGames, twoFakers: fakers.length > 1 });
       ctx.setAllPlayerViews(() => ({ screen: 'intro' }));
       ctx.after(12, startRound);
     }
@@ -82,11 +92,12 @@ export default {
     function pickCategory(): Category {
       if ((CATEGORIES as string[]).includes(mode)) return mode as Category;
       if (mode === 'random') return pick(CATEGORIES);
-      return rotation[(round - 1) % rotation.length];
+      return rotation[(roundsPlayed - 1) % rotation.length];
     }
 
     function startRound() {
       round++;
+      roundsPlayed++;
       category = pickCategory();
       const deck = ctx.deck<Task>({ filter: (t) => t.category === category });
       task = deck.draw() ?? pick(byCat.get(category)!);
@@ -99,25 +110,17 @@ export default {
         : { screen: 'task', category, task: task.task, ...extra };
     }
 
+    /* Ein einziger Countdown: Aufgabe lesen, die letzten 3 Sekunden groß, dann „JETZT!“ und alle machen gleichzeitig */
     function startTask() {
       votes = new Map();
-      phase = 'read';
-      const t = ctx.timer(T.read, startGo);
-      timer = t;
-      ctx.setHostView({ screen: 'read', ...base(), deadline: t.deadline, duration: t.duration });
-      ctx.setAllPlayerViews((p) => ({ ...playerTaskView(p.id), input: true }));
-    }
-
-    /* Countdown, dann machen alle gleichzeitig */
-    function startGo() {
       phase = 'go';
-      const t = ctx.timer(T.ready + T.hold, startVote);
+      const t = ctx.timer(T.read + T.hold, startVote);
       timer = t;
-      const goAt = t.deadline - t.duration * (T.hold / (T.ready + T.hold));
+      const goAt = t.deadline - T.hold * 1000;
       // Kurz nach dem „JETZT!“ wird die Aufgabe für alle eingeblendet
-      const taskAt = goAt + t.duration * (TASK_AFTER / (T.ready + T.hold));
-      ctx.setHostView({ screen: 'go', ...base(), now: goAt, taskAt, task: task.task, deadline: t.deadline, duration: t.duration });
-      ctx.setAllPlayerViews((p) => playerTaskView(p.id, { go: true, goAt }));
+      const taskAt = goAt + TASK_AFTER * 1000;
+      ctx.setHostView({ screen: 'go', ...base(), startAt: t.deadline - t.duration, now: goAt, taskAt, task: task.task, deadline: t.deadline, duration: t.duration });
+      ctx.setAllPlayerViews((p) => playerTaskView(p.id, { go: true, goAt, readFrom: t.deadline - t.duration }));
     }
 
     /* Abstimmen */
@@ -161,14 +164,15 @@ export default {
       // schon erwischter Hochstapler noch einmal angeklagt: zählt wie keine Mehrheit
       const outcome: Outcome = !majority || (hitFaker && caughtIn.has(top.playerId)) ? 'none' : hitFaker ? 'caught' : 'wrong';
       if (outcome === 'caught') caughtIn.set(top.playerId, round);
-      history.push({ round, category, task: task.task, votes: Object.fromEntries(votes), outcome, accused: majority ? top.playerId : null });
+      history.push({ game, round, category, task: task.task, votes: Object.fromEntries(votes), outcome, accused: majority ? top.playerId : null });
       const allCaught = caughtIn.size >= fakers.length;
 
       if ((outcome === 'caught' && allCaught) || round >= totalRounds) {
-        // Erwischt oder letzte Runde vorbei: ab zur großen Auszählung
-        ctx.setHostView({ screen: 'result', ...base(), outcome, tally: tally.filter((x) => x.votes > 0), accused: majority ? top.playerId : null, last: true });
-        ctx.setAllPlayerViews(() => ({ screen: 'outcome', outcome, last: true }));
-        ctx.after(outcome === 'caught' ? 3 : T.result, finish);
+        // Spiel vorbei. Letztes Spiel: ab zur großen Auszählung, sonst kurze Auflösung und nächstes Spiel
+        const final = game >= totalGames;
+        ctx.setHostView({ screen: 'result', ...base(), outcome, tally: tally.filter((x) => x.votes > 0), accused: majority ? top.playerId : null, last: true, final });
+        ctx.setAllPlayerViews(() => ({ screen: 'outcome', outcome, last: true, final }));
+        ctx.after(outcome === 'caught' ? 3 : T.result, final ? finish : endGame);
         return;
       }
       // zwei Hochstapler: einer erwischt, die Jagd geht weiter
@@ -178,43 +182,78 @@ export default {
       ctx.after(T.result, startRound);
     }
 
-    /** Punkte für alle Runden auf einmal */
+    function archiveGame() {
+      games.push({ game, fakers, caughtIn: Object.fromEntries(caughtIn), rounds: history });
+    }
+
+    /** Zwischen zwei Spielen: Hochstapler enthüllen, dann neues Spiel mit neuem Hochstapler (Punkte erst ganz am Ende) */
+    function endGame() {
+      phase = 'gameEnd';
+      archiveGame();
+      const caught = caughtIn.size >= fakers.length;
+      ctx.setHostView({ screen: 'gameEnd', game, totalGames, fakers, caughtIn: Object.fromEntries(caughtIn), caught, rounds: history.length });
+      ctx.setAllPlayerViews((p) => ({ screen: 'gameEnd', game, totalGames, isFaker: isFaker(p.id), caught: isFaker(p.id) ? caughtIn.has(p.id) : caught, fakerName: fakers.map(name).join(' & '), twoFakers: fakers.length > 1 }));
+      ctx.after(T.gameEnd, () => {
+        game++;
+        round = 0;
+        fakers = drawFakers();
+        caughtIn = new Map();
+        history = [];
+        startRound();
+      });
+    }
+
+    /** Punkte für alle Runden aller Spiele auf einmal */
     function finish() {
       phase = 'end';
-      // erwischt = alle Hochstapler erwischt; caughtRound = Runde, in der der letzte aufflog
-      const caughtRound = caughtIn.size >= fakers.length ? Math.max(...caughtIn.values()) : null;
+      archiveGame();
       const breakdown: Record<string, { label: string; points: number; n?: number }[]> = Object.fromEntries(ids.map((id) => [id, []]));
       const add = (id: string, label: string, points: number, n?: number) => {
         if (!points) return;
         scores.add(id, points);
-        breakdown[id].push({ label, points, n });
+        // gleiche Posten über mehrere Spiele zusammenfassen
+        const row = breakdown[id].find((b) => b.label === label);
+        if (row) { row.points += points; if (n != null) row.n = (row.n ?? 0) + n; }
+        else breakdown[id].push({ label, points, n });
       };
-      for (const id of ids) {
-        if (isFaker(id)) continue;
-        const hits = history.filter((h) => isFaker(h.votes[id])).length;
-        add(id, 'hits', hits * POINTS.correctVote, hits);
-        // Bonus für jeden Hochstapler, den man in seiner entscheidenden Runde richtig angeklagt hat
-        for (const [f, r] of caughtIn) if (history[r - 1].votes[id] === f) add(id, 'caught', POINTS.caughtBonus(r));
+      for (const g of games) {
+        const fk = new Set(g.fakers);
+        const caughtMap = new Map(Object.entries(g.caughtIn));
+        for (const id of ids) {
+          if (fk.has(id)) continue;
+          const hits = g.rounds.filter((h) => fk.has(h.votes[id])).length;
+          add(id, 'hits', hits * POINTS.correctVote, hits);
+          // Bonus für jeden Hochstapler, den man in seiner entscheidenden Runde richtig angeklagt hat
+          for (const [f, r] of caughtMap) if (g.rounds[r - 1].votes[id] === f) add(id, 'caught', POINTS.caughtBonus(r));
+        }
+        for (const f of g.fakers) {
+          const r = caughtMap.get(f);
+          add(f, 'survived', (r ? r - 1 : g.rounds.length) * POINTS.survived);
+          add(f, 'wrongAccused', g.rounds.filter((h) => h.outcome === 'wrong').length * POINTS.wrongAccusation);
+          if (!r) add(f, 'escaped_pts', POINTS.escaped);
+        }
       }
-      for (const f of fakers) {
-        const r = caughtIn.get(f);
-        add(f, 'survived', (r ? r - 1 : history.length) * POINTS.survived);
-        add(f, 'wrongAccused', history.filter((h) => h.outcome === 'wrong').length * POINTS.wrongAccusation);
-        if (!r) add(f, 'escaped_pts', POINTS.escaped);
-      }
+      // letztes Spiel (für die große Enthüllung, wenn nur ein Spiel gespielt wird)
+      const caughtRound = caughtIn.size >= fakers.length ? Math.max(...caughtIn.values()) : null;
+      const allRounds = games.flatMap((g) => g.rounds);
+      const fakerGames = (id: string) => games.filter((g) => g.fakers.includes(id)).length;
 
       const ranking = scores.ranking();
-      const rounds = history.map((h) => ({ round: h.round, category: h.category, task: h.task, votes: h.votes, outcome: h.outcome, accused: h.accused }));
       const tallyMs = (T.reveal + ids.length * T.tallyPerRow + T.tallyRest) * 1000;
       ctx.setHostView({
-        screen: 'tally', faker, fakers, caughtIn: Object.fromEntries(caughtIn), caught: !!caughtRound, caughtRound, rounds, totals: scores.snapshot(), breakdown,
+        screen: 'tally', faker: fakers[0], fakers, caughtIn: Object.fromEntries(caughtIn), caught: !!caughtRound, caughtRound, rounds: history,
+        games, totalGames, totals: scores.snapshot(), breakdown,
         order: [...ranking].reverse().map((r) => r.playerId), ranking,
       });
-      ctx.setAllPlayerViews((p) => ({
-        screen: 'end', isFaker: isFaker(p.id), caught: isFaker(p.id) ? caughtIn.has(p.id) : !!caughtRound, fakerName: fakers.map(name).join(' & '), twoFakers: fakers.length > 1,
-        hits: history.filter((h) => isFaker(h.votes[p.id])).length, rounds: history.length,
-        score: scores.get(p.id), place: ranking.filter((r) => r.score > scores.get(p.id)).length + 1, of: ranking.length,
-      }));
+      ctx.setAllPlayerViews((p) => {
+        const votedRounds = allRounds.filter((h) => !games.find((g) => g.game === h.game)!.fakers.includes(p.id));
+        return {
+          screen: 'end', isFaker: isFaker(p.id), caught: isFaker(p.id) ? caughtIn.has(p.id) : !!caughtRound, fakerName: fakers.map(name).join(' & '), twoFakers: fakers.length > 1,
+          totalGames, fakerGames: fakerGames(p.id),
+          hits: votedRounds.filter((h) => games.find((g) => g.game === h.game)!.fakers.includes(h.votes[p.id])).length, rounds: votedRounds.length,
+          score: scores.get(p.id), place: ranking.filter((r) => r.score > scores.get(p.id)).length + 1, of: ranking.length,
+        };
+      });
       ctx.after(tallyMs / 1000, () => {
         ctx.setHostView({ screen: 'final', ranking });
         ctx.finish(ranking);

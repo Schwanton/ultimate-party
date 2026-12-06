@@ -21,7 +21,7 @@
     "category",
     "task"
   ],
-  "version": "2.2.0",
+  "version": "2.3.0",
   "author": "UP!",
   "options": [
     {
@@ -71,51 +71,24 @@
     },
     {
       "id": "rounds",
-      "label": {
-        "de": "Runden",
-        "en": "Rounds"
-      },
-      "default": 0,
-      "choices": [
-        {
-          "value": 0,
-          "label": {
-            "de": "Automatisch",
-            "en": "Auto"
-          }
-        },
-        {
-          "value": 3,
-          "label": {
-            "de": "3",
-            "en": "3"
-          }
-        },
-        {
-          "value": 5,
-          "label": {
-            "de": "5",
-            "en": "5"
-          }
-        },
-        {
-          "value": 7,
-          "label": {
-            "de": "7",
-            "en": "7"
-          }
-        },
-        {
-          "value": 10,
-          "label": {
-            "de": "10",
-            "en": "10"
-          }
-        }
-      ],
+      "label": { "de": "Runden pro Spiel", "en": "Rounds per game" },
+      "default": 3,
+      "min": 1,
+      "max": 15,
       "help": {
-        "de": "Automatisch: 6 Runden. Das Spiel endet früher, sobald der Hochstapler erwischt wird.",
-        "en": "Auto: 6 rounds. The game ends early once the undercover player is caught."
+        "de": "Ein Spiel endet früher, sobald der Hochstapler erwischt wird.",
+        "en": "A game ends early once the undercover player is caught."
+      }
+    },
+    {
+      "id": "games",
+      "label": { "de": "Spiele", "en": "Games" },
+      "default": 1,
+      "min": 1,
+      "max": 10,
+      "help": {
+        "de": "Jedes Spiel hat einen neuen, zufälligen Hochstapler. Die Punkte werden über alle Spiele zusammengezählt.",
+        "en": "Each game has a new, random undercover player. Points are added up across all games."
       }
     },
     {
