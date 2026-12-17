@@ -72,7 +72,7 @@ export function GameManager({ onClose }: { onClose: () => void }) {
         </section>
 
         <Catalog sp={sp} lang={lang} t={t} busy={busy} inLobby={inLobby} />
-        <FromGitHub t={t} busy={busy} inLobby={inLobby} working={sp.busy && !sp.installed.some((g) => g.id === sp.busy!.id) && !sp.catalog?.some((c) => c.id === sp.busy!.id) ? sp.busy.step : undefined} />
+        <FromGitHub t={t} busy={busy} inLobby={inLobby} github={sp.github} working={sp.busy && !sp.installed.some((g) => g.id === sp.busy!.id) && !sp.catalog?.some((c) => c.id === sp.busy!.id) ? sp.busy.step : undefined} />
       </div>
     </div>
   );
@@ -179,7 +179,7 @@ function CatalogCard({ c, lang, t, busy, inLobby, working }: { c: CatalogItem; l
   );
 }
 
-function FromGitHub({ t, busy, inLobby, working }: { t: T; busy: boolean; inLobby: boolean; working?: string }) {
+function FromGitHub({ t, busy, inLobby, working, github }: { t: T; busy: boolean; inLobby: boolean; working?: string; github?: SpieleStatus['github'] }) {
   const [open, setOpen] = useState(false);
   const [repo, setRepo] = useState('');
   const [warn, setWarn] = useState(false);
@@ -206,8 +206,37 @@ function FromGitHub({ t, busy, inLobby, working }: { t: T; busy: boolean; inLobb
               <button className="up-btn ghost small" onClick={() => setWarn(false)}>{t('common.no')}</button>
             </div>
           )}
+          <GithubToken t={t} github={github} />
         </div>
       )}
     </section>
+  );
+}
+
+/** GitHub-Schlüssel für private Repositories – eintragen nur am UP!-Rechner, angezeigt wird nur, ob einer da ist */
+function GithubToken({ t, github }: { t: T; github?: SpieleStatus['github'] }) {
+  const [value, setValue] = useState('');
+  const [saved, setSaved] = useState(false);
+  const save = async (v: string) => {
+    const r = await net.request('spiele:token', { value: v });
+    if (r?.ok) {
+      setValue('');
+      setSaved(true);
+    }
+  };
+  const status = github === 'token' ? t('spiele.tokenToken') : github === 'gh' ? t('spiele.tokenGh') : t('spiele.tokenNone');
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10, paddingTop: 12, borderTop: '1px solid var(--surface-2)' }}>
+      <span style={{ fontWeight: 700, fontSize: 16 }}>{t('spiele.token')} · <span style={{ color: github && github !== 'none' ? 'var(--green)' : 'var(--orange)' }}>{github && github !== 'none' ? '✓ ' : ''}{status}</span></span>
+      <span className="muted" style={{ fontSize: 14 }}>{t('spiele.tokenHelp')} <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">{t('spiele.tokenHowTo')}</a></span>
+      {LOCAL_TV && (
+        <div style={{ display: 'flex', gap: 8 }}>
+          <input className="up-input" type="password" autoComplete="off" spellCheck={false} placeholder={github === 'token' ? '••••••••' : t('spiele.tokenPlaceholder')} value={value}
+            onChange={(e) => { setValue(e.target.value); setSaved(false); }} style={{ fontSize: 16, minHeight: 48 }} />
+          <button className="up-btn small" disabled={!value.trim()} onClick={() => save(value)}>{saved ? '✓' : t('settings.save')}</button>
+          {github === 'token' && <button className="up-btn ghost small" onClick={() => save('')}>{t('settings.remove')}</button>}
+        </div>
+      )}
+    </div>
   );
 }

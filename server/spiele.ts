@@ -9,13 +9,18 @@
  * - Vor einem Update wird die alte Version in .up-data/spiele-backup/ gesichert. Lässt sich die neue Version
  *   nach dem Neustart nicht laden, stellt UP! automatisch die alte wieder her.
  * - Eigene Content-Packs in content/ bleiben bei Updates erhalten.
+ * - Private Repositories: mit einem GitHub-Schlüssel (nur Lesen), gespeichert in .up-data/secrets.json
+ *   unter „_up.githubToken“, oder mit der GitHub-Anmeldung dieses Rechners („gh auth login“). Der Schlüssel
+ *   geht nur an api.github.com, nie an Handys oder Browser; ändern lässt er sich nur direkt am UP!-Rechner.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { DATA_DIR, GAMES_DIR, INSTALLED_DIR, ROOT } from './config';
 import { RENAMED_GAMES } from './migrate';
 import { getGame, loadFailures, gameFolders } from './registry';
+import { getSecret, setSecret } from './secrets';
 import { extract, fetchText, newer, notesFor } from './update';
 import { SDK_VERSION, type GameManifest } from '../sdk/types';
 
@@ -24,6 +29,7 @@ import { SDK_VERSION, type GameManifest } from '../sdk/types';
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const WEB = (process.env.UP_GH_WEB ?? 'https://github.com').replace(/\/$/, '');
 const RAW = (process.env.UP_GH_RAW ?? 'https://raw.githubusercontent.com').replace(/\/$/, '');
+const API = (process.env.UP_GH_API ?? 'https://api.github.com').replace(/\/$/, '');
 const CATALOG_REPO: string = pkg.upUpdate?.catalog ?? 'Schwanton/up-spiele';
 const CATALOG_URL = process.env.UP_CATALOG_URL ?? `${RAW}/${CATALOG_REPO}/main/katalog.json`;
 
@@ -134,6 +140,8 @@ export interface SpieleStatus {
   message?: SpieleMessage;
   /** Ohne Startskript: Neustart von Hand nötig */
   restartNeeded?: boolean;
+  /** Zugang zu privaten Repositories: eigener Schlüssel, GitHub-Anmeldung des Rechners oder keiner */
+  github: 'token' | 'gh' | 'none';
 }
 
 /* ---------------- Zustand ---------------- */
@@ -229,6 +237,7 @@ export function spieleStatus(): SpieleStatus {
     busy,
     message,
     restartNeeded,
+    github: githubAccess(),
   };
 }
 
@@ -277,10 +286,73 @@ export async function loadCatalog() {
 }
 
 function isBuiltinId(id: string) {
-  return fs.existsSync(path.join(GAMES_DIR, id)) || id in RENAMED_GAMES;
+  return fs.existsSync(path.join(GAMES_DIR, id, 'manifest.json')) || id in RENAMED_GAMES;
 }
 
 /* ---------------- GitHub ---------------- */
+
+/** Geheimnis-Schlüssel für den GitHub-Zugang (in .up-data/secrets.json) */
+const TOKEN_KEY: [string, string] = ['_up', 'githubToken'];
+let ghCliToken: { value?: string; at: number } | undefined;
+
+/** Schlüssel der GitHub-Anmeldung dieses Rechners („gh auth login“), 10 Minuten zwischengespeichert */
+function ghLoginToken(): string | undefined {
+  if (process.env.UP_NO_GH_LOGIN === '1') return undefined;
+  if (ghCliToken && Date.now() - ghCliToken.at < 10 * 60_000) return ghCliToken.value;
+  let value: string | undefined;
+  try {
+    const r = spawnSync('gh', ['auth', 'token'], { encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'] });
+    const out = r.status === 0 ? String(r.stdout).trim() : '';
+    if (/^[\w-]{20,255}$/.test(out)) value = out;
+  } catch { /* gh nicht installiert */ }
+  ghCliToken = { value, at: Date.now() };
+  return value;
+}
+
+function githubToken(): string | undefined {
+  return getSecret(...TOKEN_KEY) ?? ghLoginToken();
+}
+
+function githubAccess(): SpieleStatus['github'] {
+  return getSecret(...TOKEN_KEY) ? 'token' : ghLoginToken() ? 'gh' : 'none';
+}
+
+/** GitHub-Schlüssel speichern oder löschen (nur am UP!-Rechner aufrufbar) und alle Spiele neu prüfen */
+export function setGithubToken(value: string) {
+  setSecret(...TOKEN_KEY, value.replace(/\s+/g, ''));
+  changed();
+  void checkAllGames();
+}
+
+/** Anfrage an die GitHub-API mit Schlüssel (nur dorthin wird er geschickt) */
+async function ghApi(token: string, route: string, accept = 'application/vnd.github+json', timeout = 15_000): Promise<Response> {
+  let res: Response;
+  try {
+    res = await fetch(`${API}${route}`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: accept, 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'UP-Ultimate-Party' },
+      signal: AbortSignal.timeout(timeout),
+    });
+  } catch {
+    throw new Error('offline');
+  }
+  if (res.status === 401) throw new Error('bad_token');
+  return res;
+}
+
+function apiRef(ref: string) {
+  return ref && ref !== 'HEAD' ? ref : '';
+}
+
+/** Datei aus einem Repository lesen (öffentlich über raw, mit Schlüssel über die API – dann auch privat) */
+async function repoFile(repo: string, ref: string, sub: string, file: string): Promise<string> {
+  const token = githubToken();
+  if (!token) return fetchText(rawUrl(repo, ref, sub, file));
+  const p = `${sub ? sub.replace(/^\/|\/$/g, '') + '/' : ''}${file}`.split('/').map(encodeURIComponent).join('/');
+  const r = apiRef(ref);
+  const res = await ghApi(token, `/repos/${repo}/contents/${p}${r ? `?ref=${encodeURIComponent(r)}` : ''}`, 'application/vnd.github.raw');
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.text();
+}
 
 /** "besitzer/repo", "https://github.com/besitzer/repo", "…/tree/v1.2", "besitzer/repo@v1.2" */
 export function parseRepo(input: string): { repo: string; ref?: string } | undefined {
@@ -296,6 +368,17 @@ export function parseRepo(input: string): { repo: string; ref?: string } | undef
 
 /** Tag der neuesten Release (über die Weiterleitung von /releases/latest, ohne API-Limit) */
 async function latestReleaseTag(repo: string): Promise<string | undefined> {
+  const token = githubToken();
+  if (token) {
+    try {
+      const res = await ghApi(token, `/repos/${repo}/releases/latest`);
+      if (!res.ok) return undefined;
+      const j = (await res.json()) as { tag_name?: string };
+      return typeof j.tag_name === 'string' && j.tag_name ? j.tag_name : undefined;
+    } catch {
+      return undefined;
+    }
+  }
   try {
     const res = await fetch(`${WEB}/${repo}/releases/latest`, { redirect: 'manual', signal: AbortSignal.timeout(15_000) });
     const loc = res.headers.get('location') ?? '';
@@ -316,17 +399,17 @@ async function resolveLatest(id: string, rec: InstallRecord | undefined): Promis
   if (entry) {
     const rel = pickRelease(entry);
     let notes: string[] = [];
-    try { notes = notesFor(await fetchText(rawUrl(entry.repo, rel.ref, entry.path ?? '', 'CHANGELOG.md')), rel.version); } catch { /* ohne Notizen */ }
+    try { notes = notesFor(await repoFile(entry.repo, rel.ref, entry.path ?? '', 'CHANGELOG.md'), rel.version); } catch { /* ohne Notizen */ }
     return { latest: rel.version, ref: rel.ref, repo: entry.repo, path: entry.path ?? '', from: 'katalog', needsNewerUp: rel.sdkVersion > SDK_VERSION, notes };
   }
   const repo = rec?.repo ?? (getGame(id)?.manifest ?? readManifest(path.join(INSTALLED_DIR, id)))?.repo;
   if (!repo) throw new Error('no_repo');
   const sub = rec?.path ?? '';
   const ref = (await latestReleaseTag(repo)) ?? 'HEAD';
-  const m = JSON.parse(await fetchText(rawUrl(repo, ref, sub, 'manifest.json'))) as GameManifest;
+  const m = JSON.parse(await repoFile(repo, ref, sub, 'manifest.json')) as GameManifest;
   if (!m.version) throw new Error('manifest_no_version');
   let notes: string[] = [];
-  try { notes = notesFor(await fetchText(rawUrl(repo, ref, sub, 'CHANGELOG.md')), m.version); } catch { /* ohne Notizen */ }
+  try { notes = notesFor(await repoFile(repo, ref, sub, 'CHANGELOG.md'), m.version); } catch { /* ohne Notizen */ }
   return { latest: m.version, ref, repo, path: sub, from: 'repo', needsNewerUp: Number(m.sdkVersion) > SDK_VERSION, notes };
 }
 
@@ -347,7 +430,8 @@ export async function checkGame(id: string, opts: { catalog?: boolean } = {}) {
     updates.set(id, { latest: r.latest, ref: r.ref, notes: r.notes, needsNewerUp: r.needsNewerUp, checkedAt: Date.now() });
   } catch (e) {
     const msg = (e as Error).message;
-    updates.set(id, { ...updates.get(id), checking: false, checkedAt: Date.now(), error: msg === 'no_repo' ? 'no_repo' : 'offline' });
+    const error = msg === 'no_repo' || msg === 'bad_token' ? msg : msg === 'HTTP 404' ? (githubToken() ? 'not_found' : 'private') : 'offline';
+    updates.set(id, { ...updates.get(id), checking: false, checkedAt: Date.now(), error });
   }
   changed();
 }
@@ -392,12 +476,19 @@ async function fetchGame(repo: string, ref: string, sub: string, expectId?: stri
   fs.mkdirSync(work, { recursive: true });
   try {
     let res: Response;
-    try {
-      res = await fetch(`${WEB}/${repo}/archive/${ref}.zip`, { signal: AbortSignal.timeout(180_000) });
-    } catch {
-      throw new Error('offline');
+    const token = githubToken();
+    if (token) {
+      // über die API (leitet auf einen kurzlebigen Download-Link um – der Schlüssel bleibt bei api.github.com)
+      const r = apiRef(ref);
+      res = await ghApi(token, `/repos/${repo}/zipball${r ? `/${encodeURIComponent(r)}` : ''}`, 'application/vnd.github+json', 180_000);
+    } else {
+      try {
+        res = await fetch(`${WEB}/${repo}/archive/${ref}.zip`, { signal: AbortSignal.timeout(180_000) });
+      } catch {
+        throw new Error('offline');
+      }
     }
-    if (res.status === 404) throw new Error('not_found');
+    if (res.status === 404) throw new Error(token ? 'not_found' : 'private');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length > MAX_DOWNLOAD) throw new Error('too_large');
@@ -453,7 +544,7 @@ function keepOwnContent(oldDir: string, newDir: string) {
 
 function errorKey(e: unknown) {
   const m = (e as Error).message;
-  return ['offline', 'not_found', 'too_large', 'bad_archive', 'no_manifest', 'bad_id', 'wrong_id', 'builtin_id', 'incomplete', 'needs_newer_up', 'exists', 'no_repo', 'bad_repo', 'busy', 'not_installed']
+  return ['offline', 'not_found', 'private', 'bad_token', 'too_large', 'bad_archive', 'no_manifest', 'bad_id', 'wrong_id', 'builtin_id', 'incomplete', 'needs_newer_up', 'exists', 'no_repo', 'bad_repo', 'busy', 'not_installed']
     .includes(m) ? m : 'unknown';
 }
 

@@ -39,6 +39,8 @@ export interface SpieleStatus {
   busy?: { id: string; step: 'checking' | 'downloading' | 'installing' | 'restarting' };
   message?: { kind: 'ok' | 'error' | 'rolledBack'; key: string; vars?: Record<string, string>; at: number };
   restartNeeded?: boolean;
+  /** Zugang zu privaten Repositories (nie der Schlüssel selbst) */
+  github?: 'token' | 'gh' | 'none';
 }
 
 export interface HostData {

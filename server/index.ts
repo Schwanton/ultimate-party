@@ -10,7 +10,7 @@ import { initNetwork, joinBaseUrl, watchJoinBaseUrl } from './network';
 import { getGame, loadGames } from './registry';
 import { setSecret } from './secrets';
 import { checkForUpdate, installUpdate, onUpdateChange, startUpdateChecks, updateStatus } from './update';
-import { checkAllGames, checkGame, dismissMessage, installGame, onSpieleChange, setSpieleHooks, startSpieleChecks, uninstallGame, updatableGames, updateGames, verifyAfterStart } from './spiele';
+import { checkAllGames, checkGame, dismissMessage, installGame, onSpieleChange, setGithubToken, setSpieleHooks, startSpieleChecks, uninstallGame, updatableGames, updateGames, verifyAfterStart } from './spiele';
 import { allRooms, createRoom, getRoom, restoreRoom, type Room } from './room';
 import { buildClient, watchClient } from './build';
 
@@ -393,6 +393,12 @@ function handle(ws: WebSocket, msg: any) {
       if (!isAdmin) return reply(ws, msg, { ok: false, error: 'local_only' });
       void uninstallGame(String(msg.gameId)).then((r) => reply(ws, msg, r));
       return;
+    case 'spiele:token':
+      // GitHub-Schlüssel für private Repositories: nur am UP!-Rechner selbst (der Wert geht nie zurück an Geräte)
+      if (!isHost) return;
+      if (!isAdmin) return reply(ws, msg, { ok: false, error: 'local_only' });
+      setGithubToken(String(msg.value ?? ''));
+      return reply(ws, msg, { ok: true });
     case 'spiele:dismiss':
       if (isHost) dismissMessage();
       return;

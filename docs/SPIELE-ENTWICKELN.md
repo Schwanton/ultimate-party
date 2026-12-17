@@ -254,6 +254,7 @@ Einstellungen (Zahnrad) → **Spiele verwalten**:
 
 - **Mehr Spiele** – der Katalog geprüfter Spiele, mit einem Klick installieren. Installieren geht ohne Neustart.
 - **Aus GitHub installieren** – Repository eingeben (`anna/mein-spiel`, eine GitHub-Adresse oder `anna/mein-spiel@v1.2.0` für eine bestimmte Version).
+- **Private Repositories** – darunter einen GitHub-Schlüssel eintragen, der nur lesen darf (auf github.com unter *Settings → Developer settings → Fine-grained tokens*: nur die gewünschten Repositories, Berechtigung *Contents: Read-only*). Der Schlüssel liegt nur auf dem UP!-Rechner in `.up-data/secrets.json`, geht nur an `api.github.com` und nie an Handys; ändern lässt er sich nur direkt am UP!-Rechner. Ist auf dem Rechner die GitHub-Kommandozeile angemeldet (`gh auth login`), nutzt UP! ohne Schlüssel diese Anmeldung.
 - **Nach Updates suchen** – für ein einzelnes Spiel oder für alle. Der Knopf „Nach Updates suchen“ in den Einstellungen sucht nach Updates für UP! und alle Spiele; außerdem sucht UP! alle 30 Minuten von selbst.
 - **Aktualisieren** – einzeln oder alle auf einmal. Gibt es Updates, erscheint in der Lobby derselbe grüne Hinweis wie für UP!-Updates; „Jetzt aktualisieren“ installiert UP! und alle Spiele in einem Rutsch und startet einmal neu.
 

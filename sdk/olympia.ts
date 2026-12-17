@@ -25,7 +25,7 @@ export const OLYMPIA_TEAMS = [
 
 /** Mitgelieferte Spiele: kürzere Einstellungen für Olympia bzw. nicht geeignet (false) */
 const BUILTIN: Record<string, false | GameOptionValues> = {
-  abgrund: false, // kooperativ
+  abgrund: false, // kooperativ (eigenes Repository, falls installiert)
   schwarmsinn: false, // kooperativ
   kronenduell: false, // nur 2 Spieler
   'tick-tack-boom': false, // kooperativ

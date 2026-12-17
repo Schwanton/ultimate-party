@@ -3,6 +3,7 @@
  * Aufruf: npm test
  */
 
+import fs from 'node:fs';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -187,6 +188,11 @@ const olympiaScenarios: { players: number; settings: Record<string, unknown>; li
 const only = process.argv.slice(2);
 const testOlympia = !only.length || only.includes('olympia');
 if (only.length) scenarios.splice(0, scenarios.length, ...scenarios.filter((s) => only.includes(s.game)));
+// Spiele aus eigenen Repositories (z. B. Der Abgrund) nur testen, wenn sie installiert sind (spiele/<id>/)
+const present = (g: string) => ['games', 'spiele'].some((d) => fs.existsSync(path.join(ROOT, d, g, 'manifest.json')));
+const missing = [...new Set(scenarios.filter((s) => !present(s.game)).map((s) => s.game))];
+if (missing.length) console.log(`Nicht installiert, wird übersprungen: ${missing.join(', ')}`);
+scenarios.splice(0, scenarios.length, ...scenarios.filter((s) => present(s.game)));
 
 const server = spawn(process.execPath, ['--import', 'tsx', path.join(ROOT, 'server/index.ts')], {
   cwd: ROOT,

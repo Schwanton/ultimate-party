@@ -2,6 +2,11 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.74.0
+
+- **Spiele aus privaten GitHub-Repositories:** Unter „Spiele verwalten“ → „Aus GitHub installieren“ kann man jetzt einen GitHub-Schlüssel eintragen (nur direkt am UP!-Rechner). Damit lassen sich auch private Spiele installieren und aktualisieren. Der Schlüssel bleibt auf dem Rechner und wird nie an Handys geschickt
+- **Der Abgrund ist umgezogen:** Er gehört nicht mehr zum Grundspiel, sondern liegt in einem eigenen, privaten Repository. Wo er schon drauf war, bleibt er automatisch als installiertes Spiel erhalten, samt Spielständen und eigenen Kartenpaketen
+
 ## 0.73.4
 
 - **Feste Bausteine:** UP! installiert seine Bausteine jetzt immer in genau den erprobten Versionen und prüft jede Datei. Ein manipulierter Baustein aus dem Internet wird abgelehnt

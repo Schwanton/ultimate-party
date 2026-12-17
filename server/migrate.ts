@@ -9,7 +9,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { GAMES_DIR, ROOT } from './config';
+import { GAMES_DIR, INSTALLED_DIR, ROOT } from './config';
 
 /** alter Ordnername → neuer Ordnername */
 export const RENAMED_GAMES: Record<string, string> = {
@@ -20,6 +20,15 @@ export const RENAMED_GAMES: Record<string, string> = {
   kritzelei: 'vernissage',
   mehrheit: 'mainstream',
   schlagfertig: 'mic-drop',
+};
+
+/**
+ * Mitgelieferte Spiele, die in ein eigenes Repository umgezogen sind (Ordnername → Repository).
+ * Liegt der alte Ordner nach einem ZIP-Update noch in games/, wird er zu einem installierten Spiel
+ * (spiele/<id>/) – so bleibt er spielbar und bekommt Updates aus dem neuen Repository.
+ */
+export const MOVED_GAMES: Record<string, string> = {
+  abgrund: 'Schwanton/up-abgrund',
 };
 
 const DATA = path.join(ROOT, '.up-data');
@@ -149,8 +158,43 @@ function migrateData(data: string) {
   }
 }
 
+/** Umgezogene Spiele aus games/ nach spiele/ verschieben und als installiert eintragen */
+function migrateMoved(games: string, installed: string, data: string, log: (s: string) => void) {
+  for (const [id, repo] of Object.entries(MOVED_GAMES)) {
+    const oldDir = path.join(games, id);
+    const manifest = readJson(path.join(oldDir, 'manifest.json')) as { id?: string; author?: string; version?: string } | undefined;
+    // nur der unveränderte, mitgelieferte Ordner (ein eigenes Spiel gleichen Namens bleibt unangetastet)
+    if (!manifest || manifest.id !== id || manifest.author !== 'UP!') continue;
+    const target = path.join(installed, id);
+    if (fs.existsSync(path.join(target, 'manifest.json'))) {
+      fs.rmSync(oldDir, { recursive: true, force: true });
+      log(`Alter Spielordner „${id}“ entfernt (ist schon aus ${repo} installiert)`);
+      continue;
+    }
+    fs.rmSync(target, { recursive: true, force: true });
+    fs.mkdirSync(installed, { recursive: true });
+    try {
+      fs.renameSync(oldDir, target);
+    } catch {
+      fs.cpSync(oldDir, target, { recursive: true });
+      fs.rmSync(oldDir, { recursive: true, force: true });
+    }
+    const file = path.join(data, 'spiele.json');
+    const records = (readJson(file) as { games?: Record<string, unknown> } | undefined) ?? {};
+    records.games = { ...(records.games ?? {}), [id]: { from: 'repo', repo, path: '', ref: 'HEAD', version: manifest.version ?? '0.0.0', installedAt: Date.now() } };
+    fs.mkdirSync(data, { recursive: true });
+    fs.writeFileSync(file, JSON.stringify(records, null, 2));
+    log(`„${id}“ ist jetzt ein installiertes Spiel (Updates aus ${repo})`);
+  }
+}
+
 /** Beim Start aufrufen, bevor die Spiele geladen werden. Fehler halten UP! nicht auf. */
-export function migrateRenamedGames(log: (s: string) => void = (s) => console.log(`[UP!] ${s}`), dirs = { games: GAMES_DIR, data: DATA }) {
+export function migrateRenamedGames(log: (s: string) => void = (s) => console.log(`[UP!] ${s}`), dirs: { games: string; data: string; installed?: string } = { games: GAMES_DIR, data: DATA, installed: INSTALLED_DIR }) {
+  try {
+    migrateMoved(dirs.games, dirs.installed ?? INSTALLED_DIR, dirs.data, log);
+  } catch (e) {
+    console.error('[UP!] Umgezogene Spiele konnten nicht verschoben werden:', (e as Error).message);
+  }
   try {
     migrateFolders(dirs.games, log);
   } catch (e) {
