@@ -1,0 +1,11 @@
+name: "Idea / Idee"
+description: "A wish or an idea for a game / Ein Wunsch oder eine Spielidee"
+labels: ["idee"]
+body:
+  - type: textarea
+    id: idee
+    attributes:
+      label: "Your idea / Deine Idee"
+      description: "What should UP! do or which game is missing? / Was soll UP! können oder welches Spiel fehlt?"
+    validations:
+      required: true

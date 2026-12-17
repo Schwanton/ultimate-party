@@ -2,6 +2,14 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.74.2
+
+- **Neue Startseite auf GitHub:** Die Beschreibung von UP! gibt es jetzt auf Englisch und Deutsch, mit Bild aller 24 Spiele, direktem Download-Link und einer genauen Anleitung für Mac und Windows (auch für die neuen Sicherheitsfragen von macOS 15 und Windows)
+- **Fehler melden:** Auf GitHub gibt es jetzt einfache Formulare für Fehler und Ideen, auf Deutsch oder Englisch
+- **Tank Trouble:** Beschreibung ohne Vergleich mit einem anderen Spiel
+- Anleitungen für eigene Inhalte und eigene Spiele auf den neuesten Stand gebracht
+- Für Entwickler: „Bilder erzeugen“ liegt jetzt im Ordner „scripts“. Zum Spielen braucht man nur „UP starten“
+
 ## 0.74.1
 
 - **Hilfe, wenn ein Handy nicht reinkommt:** Neben dem QR-Code in der TV-Lobby gibt es jetzt ein kleines „?“. Es erklärt, was zu tun ist, wenn ein Android-Handy mit Chrome oder Samsung Internet die Seite nicht öffnet: Neuere Android-Versionen sperren Browsern das Heim-WLAN, bis man unter Einstellungen → Apps → Chrome → Berechtigungen „Geräte in der Nähe“ erlaubt. Firefox geht als schneller Ausweg
@@ -405,7 +413,7 @@ Chaotic Tower Defense – großes Update nach dem ersten Test:
 ## 0.40.0
 
 - Pause in allen Spielen: Der VIP tippt auf dem Handy oben links auf das ×, dort gibt es jetzt „Pausieren“ und „Spiel beenden“. Am Fernseher geht das über die drei Punkte unten rechts. Während der Pause steht das Spiel komplett still – auch alle Countdowns – und Musik und Geräusche schweigen. Mit „Weiter“ geht es genau dort weiter
-- Tank Trouble: eigene Musik wie bei Wii Play – Marsch-Trommeln, und je mehr Gegnerarten noch fahren (bzw. je enger das Duell wird), desto mehr Instrumente spielen mit. Beim letzten Gegner wird sie schneller
+- Tank Trouble: eigene Musik – Marsch-Trommeln, und je mehr Gegnerarten noch fahren (bzw. je enger das Duell wird), desto mehr Instrumente spielen mit. Beim letzten Gegner wird sie schneller
 - Tank Trouble: neue Geräusche für Motoren, Schüsse, Raketen, Abpraller, Treffer, Minen (Legen, Piepen kurz vor der Explosion, Explosion), gesprengte Klötze, Powerups, Countdown, geschaffte und verlorene Missionen
 - Tank Trouble: Der Feuer-Knopf ist viel größer. Hochkant liegt der Minen-Knopf klein unten zwischen den beiden Sticks
 
@@ -440,7 +448,7 @@ Chaotic Tower Defense – großes Update nach dem ersten Test:
 
 ## 0.37.0
 
-- Neues Spiel: **Tank Trouble** – Panzer von oben wie bei Wii Play, für 1 bis 8 Spieler. Kugeln prallen einmal von der Wand ab (auch eure eigenen treffen euch!), Minen sprengen die pinken Klötze weg, ein Treffer reicht
+- Neues Spiel: **Tank Trouble** – Panzer von oben, für 1 bis 8 Spieler. Kugeln prallen einmal von der Wand ab (auch eure eigenen treffen euch!), Minen sprengen die pinken Klötze weg, ein Treffer reicht
 - Kampagne: Alle zusammen gegen farbige Computer-Panzer durch 10 Missionen – vom ruhigen Wachposten bis zum unsichtbaren Geist und der schwarzen Elite. Jeder hat 3 Leben, nach Mission 5 gibt es eins dazu
 - Duell: Jeder gegen jeden in zufälligen Arenen, mit Powerups (Schild, Rakete, Doppel-Abprall, Turbo, Extra-Mine). Auf Wunsch fahren bis zu 3 Computer-Gegner mit
 - Handy quer halten: links fahren, rechts zielen, Feuer und Mine in der Mitte. Beim Zielen zeigt der Fernseher eine Ziellinie mit dem ersten Abprall

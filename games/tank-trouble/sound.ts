@@ -1,6 +1,6 @@
 /**
  * Tank Trouble – Musik und Geräusche (alles mit dem Synthesizer von @up/ui erzeugt).
- * Musik wie bei Wii Play: Marsch-Trommeln als Grundlage, je mehr los ist, desto mehr Instrumente kommen dazu.
+ * Musik: Marsch-Trommeln als Grundlage, je mehr los ist, desto mehr Instrumente kommen dazu.
  */
 
 import { sfx, type MusicTrack, type SynthApi } from '@up/ui';

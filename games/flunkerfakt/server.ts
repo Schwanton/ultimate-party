@@ -3,9 +3,9 @@
  * Nutzt den SDK-Baustein DeceptionRound.
  */
 
-import { DeceptionRound, INPUT_GRACE, Scores, pick, type GameContext, type GameServerModule } from '@up/sdk';
+import { DeceptionRound, INPUT_GRACE, Scores, pick, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
 
-interface Fact {
+interface Fact extends ContentItem {
   id: string;
   question: string;
   answer: string;

@@ -2,8 +2,8 @@
   "id": "tank-trouble",
   "name": { "de": "Tank Trouble", "en": "Tank Trouble" },
   "description": {
-    "de": "Panzer von oben wie bei Wii Play: Kugeln prallen ab, ein Treffer reicht. Gemeinsam durch 10 Missionen oder jeder gegen jeden.",
-    "en": "Top-down tanks like in Wii Play: bullets bounce, one hit is enough. Team up for 10 missions or go free-for-all."
+    "de": "Panzer von oben: Kugeln prallen ab, ein Treffer reicht. Gemeinsam durch 10 Missionen oder jeder gegen jeden.",
+    "en": "Top-down tanks: bullets bounce, one hit is enough. Team up for 10 missions or go free-for-all."
   },
   "minPlayers": 1,
   "maxPlayers": 8,
@@ -12,7 +12,7 @@
   "color": "#38E1FF",
   "tags": ["action", "team"],
   "sdkVersion": 1,
-  "version": "0.4.0",
+  "version": "0.4.1",
   "author": "UP!",
   "options": [
     {

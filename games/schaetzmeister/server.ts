@@ -5,11 +5,11 @@
  * Entfernung als Faktor; Jahreszahlen relativ dazu, wie lange es her ist. Gleich nah = gleicher Platz.
  */
 
-import { INPUT_GRACE, Scores, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
+import { INPUT_GRACE, Scores, shuffle, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
 import { answerSeconds, revealSeconds, type PlanOptions } from './reveal';
 import { MODES, factor, scoreRound, type ScoringMode } from './scoring';
 
-interface Item {
+interface Item extends ContentItem {
   id: string;
   question: string;
   answer: number | string;

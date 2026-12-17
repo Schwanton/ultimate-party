@@ -3,9 +3,9 @@
  * Nutzt den SDK-Baustein DeceptionRound.
  */
 
-import { DeceptionRound, INPUT_GRACE, Scores, pick, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
+import { DeceptionRound, INPUT_GRACE, Scores, pick, shuffle, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
 
-interface Word {
+interface Word extends ContentItem {
   id: string;
   word: string;
 }

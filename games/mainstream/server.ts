@@ -5,10 +5,10 @@
  * Gleichstand an der Spitze: alle Antworten mit den meisten Stimmen zählen als Mehrheit.
  */
 
-import { Scores, cleanText, drawByStufe, shuffle, stufeOf, type GameContext, type GameServerModule } from '@up/sdk';
+import { Scores, cleanText, drawByStufe, shuffle, stufeOf, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
 import { revealPlan } from './timing';
 
-interface Item {
+interface Item extends ContentItem {
   id: string;
   question: string;
   answers: string[];

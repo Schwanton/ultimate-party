@@ -10,12 +10,12 @@
  * (je Spiel ein neuer, zufälliger Hochstapler; Punkte über alle Spiele, Auszählung ganz am Ende).
  */
 
-import { Scores, pick, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
+import { Scores, pick, shuffle, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
 
 type Category = 'hands' | 'number' | 'point';
 type Outcome = 'caught' | 'wrong' | 'none';
 
-interface Task {
+interface Task extends ContentItem {
   id: string;
   category: Category;
   task: string;

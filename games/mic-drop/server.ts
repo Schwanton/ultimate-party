@@ -6,9 +6,9 @@
  */
 
 import { votersSeconds } from './timing';
-import { INPUT_GRACE, Scores, cleanText, deckByStufe, ownQuestionsPhase, pick, shuffle, splitEvenly, stufeOf, type GameContext, type GameServerModule } from '@up/sdk';
+import { INPUT_GRACE, Scores, cleanText, deckByStufe, ownQuestionsPhase, pick, shuffle, splitEvenly, stufeOf, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
 
-interface Prompt {
+interface Prompt extends ContentItem {
   id: string;
   prompt: string;
   stufe?: string;

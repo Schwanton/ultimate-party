@@ -1,6 +1,6 @@
 #!/bin/bash
-# Erzeugt Spielbilder mit der OpenAI-Bild-API (Doppelklick).
-cd "$(dirname "$0")"
+# Erzeugt Spielbilder mit der OpenAI-Bild-API (Doppelklick). Nur für die Entwicklung, nicht zum Spielen nötig.
+cd "$(dirname "$0")/.."
 if ! command -v node >/dev/null 2>&1; then
   echo "Node.js fehlt – starte zuerst einmal „UP starten“."
   read -r -p "Enter zum Schließen"; exit 1

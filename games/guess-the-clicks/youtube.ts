@@ -146,7 +146,7 @@ export async function randomVideo(key: string, topics: string[], lang: string, e
       if (big.length) usable.splice(0, usable.length, ...big);
     }
     // Die 3 Kandidaten nächst an der Ziel-Größenordnung, daraus zufällig einen
-    const near = usable
+    const near = (usable as any[])
       .map((v: any) => ({ v, d: Math.abs(Math.log10(Number(v.statistics.viewCount) + 1) - targetLog) }))
       .sort((a: any, b: any) => a.d - b.d)
       .slice(0, 3);

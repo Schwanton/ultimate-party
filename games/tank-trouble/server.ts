@@ -1,5 +1,5 @@
 /**
- * Tank Trouble – Panzer in der Draufsicht nach dem Vorbild „Tanks!“ aus Wii Play.
+ * Tank Trouble – Panzer in der Draufsicht.
  * Kampagne: alle zusammen gegen farbige Computer-Panzer, 10 Missionen, jeder 3 Leben (+1 nach Mission 5).
  * Duell: jeder gegen jeden, zufällige Arena, Powerups.
  * Der Server rechnet alles 30× pro Sekunde (engine.ts, ai.ts) und schickt die Positionen über ctx.stream an den TV.

@@ -5,9 +5,9 @@
  * Kopieren mit:  npm run new-game mein-spiel
  */
 
-import { INPUT_GRACE, Scores, type GameContext, type GameServerModule } from '@up/sdk';
+import { INPUT_GRACE, Scores, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
 
-interface Item {
+interface Item extends ContentItem {
   id: string;
   question: string;
   answer: string;

@@ -6,10 +6,10 @@
  * Punkte: richtig geraten 500, als Autor 200 für jeden, der falsch geraten hat. Letzte Runde ×2.
  */
 
-import { INPUT_GRACE, Scores, cleanText, drawByStufe, mixOwnQuestions, ownQuestionsPhase, pick, shuffle, stufeOf, type GameContext, type GameServerModule } from '@up/sdk';
+import { INPUT_GRACE, Scores, cleanText, drawByStufe, mixOwnQuestions, ownQuestionsPhase, pick, shuffle, stufeOf, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
 import { votersSeconds } from './timing';
 
-interface Item {
+interface Item extends ContentItem {
   id: string;
   question: string;
   stufe?: string;

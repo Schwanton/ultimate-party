@@ -29,10 +29,18 @@ npm run check-packs
 
 | Spiel | Pflichtfelder | Optionale Felder |
 | --- | --- | --- |
-| Mic Drop | `prompt` – die Frage | `tags` |
+| Mic Drop | `prompt` – die Frage | `stufe` · `tags` |
 | Flunkerfakt | `question` – Satz mit `___` als Lücke · `answer` – die Wahrheit | `alternatives` (Schreibweisen, die auch als Wahrheit zählen) · `decoys` (2–3 Haus-Lügen, falls zu wenig Spieler) · `source` (Quelle) · `tags` |
 | Vernissage | `word` – was gezeichnet werden soll | `tags` |
+| Montagsmaler | `word` – der Begriff | `level` (1 = leicht, 2 = mittel, 3 = schwer; mehr Punkte für schwere) · `alt` (weitere Schreibweisen, die als richtig zählen) |
+| Mainstream | `question` – die Frage · `answers` – 2 bis 4 Antworten | `stufe` |
+| Wer war's? | `question` – die persönliche Frage | `stufe` |
+| Schätzmeister | `question` – die Schätzfrage · `answer` – die Zahl | `unit` (Einheit, z. B. `m`) · `source` (Quelle) · `note` (Erklärung unter der Auflösung) |
+| Hochstapler | `category` – `hands` (Hand heben), `number` (Finger zeigen) oder `point` (auf jemanden zeigen) · `task` – die Aufgabe | – |
+| Guess the Clicks! | `query` – ein Suchbegriff für YouTube (Thema) | – |
 | Figurendle | `thema` – Kennung des Themas (z. B. `one-piece`) | siehe unten |
+
+**`stufe`** (Mic Drop, Mainstream, Wer war's?): `"familie"` oder `"frech"`. Ohne Angabe gilt ein Eintrag als „normal“. Die Einstellung „Fragen“ (Familie / Normal / Frech) wählt danach aus.
 
 **Flunkerfakt-Beispiel**
 
@@ -76,7 +84,7 @@ Kopiere eine der Vorlagen in eine KI (z. B. Claude), passe Thema und Anzahl an u
 ### Mic Drop
 
 ```
-Erstelle ein Content-Pack für das Partyspiel „Mic Drop“ (wie Quiplash).
+Erstelle ein Content-Pack für das Partyspiel „Mic Drop“ (alle schreiben witzige Antworten, die Gruppe stimmt ab).
 Thema: [z. B. Büroalltag]. Sprache: Deutsch. Anzahl: 40.
 Jeder Prompt ist eine kurze, offene Aufforderung, auf die man witzig antworten kann,
 z. B. „Das schlechteste Motto für eine Hochzeitsfeier“. Keine Fragen, die man mit Ja/Nein beantwortet.
@@ -87,7 +95,7 @@ Familienfreundlich. Gib NUR gültiges JSON in diesem Format aus:
 ### Flunkerfakt
 
 ```
-Erstelle ein Content-Pack für das Partyspiel „Flunkerfakt“ (wie Fibbage).
+Erstelle ein Content-Pack für das Partyspiel „Flunkerfakt“ (Spieler erfinden Lügen zu einem wahren Fakt, die anderen suchen die Wahrheit).
 Thema: [z. B. Tiere]. Sprache: Deutsch. Anzahl: 20.
 Jeder Eintrag ist ein kurioser, aber WAHRER Fakt als Satz mit einer Lücke „___“.
 Die Antwort ist kurz (1–3 Wörter) und überraschend; man soll sie nicht leicht erraten können.
@@ -102,7 +110,7 @@ KI-Fakten bitte stichprobenartig prüfen – KIs liegen manchmal daneben.
 ### Vernissage
 
 ```
-Erstelle ein Content-Pack für das Zeichenspiel „Vernissage“ (wie Drawful).
+Erstelle ein Content-Pack für das Zeichenspiel „Vernissage“ (Spieler zeichnen einen Begriff, die anderen erfinden falsche Titel).
 Thema: [z. B. Urlaub]. Sprache: Deutsch. Anzahl: 50.
 Jeder Begriff ist eine lustige, zeichenbare Szene aus 2–6 Wörtern, z. B. „Kaktus mit Sonnenbrille“.
 Gib NUR gültiges JSON aus: { "name": "[Name]", "author": "KI", "items": [ { "word": "…" } ] }

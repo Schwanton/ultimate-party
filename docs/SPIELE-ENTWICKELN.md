@@ -124,15 +124,20 @@ export default {
 | `ctx.timerAt(zeitpunkt, fn)` | Countdown bis zu einem festen Zeitpunkt – z. B. um einen Timer zu verlängern |
 | `ctx.options` | gewählte Spiel-Einstellungen |
 | `ctx.after(sek, fn)` | kurze Pause, z. B. für Animationen |
+| `ctx.clearTimers()` | alle laufenden Timer und Pausen dieses Spiels abbrechen |
 | `ctx.secret(id)` | geheime Einstellung lesen, z. B. einen API-Schlüssel (im Manifest unter `secrets` deklarieren; der Host trägt ihn in den Einstellungen ein) |
+| `ctx.setSecret(id, wert)` | geheime Einstellung speichern, z. B. wenn der Schlüssel im Spiel eingegeben wird |
 | `ctx.store.get(schlüssel)` / `ctx.store.set(schlüssel, wert)` | dauerhaft speichern, auch über Neustarts hinweg (`.up-data/store/<spiel>.json`), z. B. einen laufenden Run. In Tests wird nichts geschrieben. |
 | `ctx.finish(ranking)` | Spiel beendet; Rangliste wird gemeldet (Olympia-Modus vergibt danach Medaillen) |
+| `ctx.log(...)` | Meldung in der Konsole des Servers, mit Spielname davor |
+
+**Pause:** Der VIP und der TV können jedes Spiel pausieren. Die Plattform hält dann alle Timer aus `ctx.timer`, `ctx.timerAt` und `ctx.after` an und ignoriert Aktionen. Während eines Spiel-Aufrufs liefert `Date.now()` die Spiel-Uhr (ohne Pausen), auf den Geräten `useServerNow()` bzw. `gameNow()` aus `@up/ui`. Dein Spiel muss dafür nichts tun, solange es Zeiten nur so bildet und auf dem Server keine eigenen `setTimeout`/`setInterval` nutzt.
 
 Eigenschaften in Ansichten mit Sonderbedeutung: `input: true` lässt das Handy kurz vibrieren (neue Aufgabe).
 
 ### Hilfsfunktionen aus `@up/sdk`
 
-`shuffle`, `pick`, `splitEvenly`, `cleanText`, `normalizeAnswer`, `isTooClose`, `Scores` und der Baustein **`DeceptionRound`** („Täuschen und Wahrheit finden“) – damit sind Flunkerfakt und Vernissage gebaut. Wer ein ähnliches Spiel baut (z. B. „Wer hat das gesagt?“), bekommt Lügen-Prüfung, Optionen, Abstimmen und Auflösung geschenkt.
+`shuffle`, `pick`, `splitEvenly`, `cleanText`, `normalizeAnswer`, `isTooClose`, `Scores`, für Fragen-Stufen `stufeOf`, `drawByStufe` und `deckByStufe` (Einstellung Familie / Normal / Frech, siehe [Inhalte](INHALTE.md)), für „Eigene Fragen“ `ownQuestionsPhase` und `mixOwnQuestions` (jeder schreibt vorab eine Frage, die anonym untergemischt wird; Beispiel: `games/wer-wars`) und der Baustein **`DeceptionRound`** („Täuschen und Wahrheit finden“) – damit sind Flunkerfakt und Vernissage gebaut. Wer ein ähnliches Spiel baut (z. B. „Wer hat das gesagt?“), bekommt Lügen-Prüfung, Optionen, Abstimmen und Auflösung geschenkt.
 
 ## client.tsx
 
@@ -178,6 +183,9 @@ Der TV ist immer eine **1280 × 720 Bühne**, die automatisch auf jeden Bildschi
 | `Confetti` | Konfetti (mit Jubel-Sound, `silent` schaltet ihn ab) |
 | `sfx` | Sounds: `sfx.play('ding')` – u. a. `pop`, `whoosh`, `ding`, `wrong`, `stamp`, `fanfare`, `cheer`, `drumroll`, `beep`, `go`, `reveal`, `sneaky`. Timer-Ticken, Übergänge und Jubel kommen automatisch; mit `"autoSounds": false` im Manifest abschalten und eigene Sounds mit `sfx.play(name, { always: true })` spielen. Ganz eigene Klänge: `sfx.custom((s) => s.tone(440, 0.1, { type: 'square' }))` (auch `s.noise(…)`); eigene Hintergrundmusik: `sfx.startMusic({ bpm: () => 110, step(s, i) { … } })` und `sfx.stopMusic()` – Beispiel in `games/schwarmsinn/client.tsx`. |
 | `DrawCanvas`, `Drawing` | Zeichnen auf dem Handy, Zeichnung anzeigen |
+| `Joystick` | Daumen-Stick fürs Handy; der Mittelpunkt liegt dort, wo der Daumen zuerst aufsetzt. `onMove(x, y)` liefert Werte von −1 bis 1. Beispiele: `games/sumo`, `games/tank-trouble` |
+| `useServerNow`, `gameNow` | aktuelle Spiel-Uhr (steht während einer Pause still), z. B. für eigene Countdowns |
+| `OwnQuestionsHost`, `OwnQuestionsPhone` | fertige Bildschirme für „Eigene Fragen“ |
 | `useDraft` | Entwürfe automatisch übertragen (siehe unten). `TextAnswer` macht das mit `onDraft` und `deadline` schon von selbst. |
 
 ### Eingaben gehen nie verloren: Entwürfe + Nachfrist
@@ -213,7 +221,7 @@ Farben und Schriften kommen aus `src/ui/theme.css` (CSS-Variablen wie `var(--yel
 ## Testen
 
 - **Entwicklermodus** (`npm run dev`, `/dev`) – TV + Handys + Bots.
-- **Automatisch** – trage dein Spiel in `scripts/simulate.ts` ein und starte `npm test`. Alle Zeiten laufen dort 50× schneller, und Bots spielen komplett durch. Dafür braucht dein Spiel eine `bot()`-Funktion.
+- **Automatisch** – trage dein Spiel in `scripts/simulate.ts` ein und starte `npm test` (alle Spiele) oder `npm test -- mein-spiel` (nur deins). Alle Zeiten laufen dort 50× schneller, und Bots spielen komplett durch. Dafür braucht dein Spiel eine `bot()`-Funktion.
 
 ## Teilen: eigenes Repository
 
