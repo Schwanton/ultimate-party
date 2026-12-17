@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { net, useNet, type SpieleStatus } from '../net';
+import { LOCAL_TV, net, useNet, type SpieleStatus } from '../net';
 import { useT } from '../i18n';
 import { useReloadAfterRestart } from './Update';
 
@@ -22,7 +22,8 @@ export function GameManager({ onClose }: { onClose: () => void }) {
 
   const builtin = host.games.filter((g) => g.source !== 'installed' && !g.hidden).length;
   const checking = sp.installed.some((g) => g.update?.checking);
-  const busy = !!sp.busy;
+  // Am Handy oder einem anderen Gerät: nur ansehen, installieren nur am UP!-Rechner selbst
+  const busy = !!sp.busy || !LOCAL_TV;
   const inLobby = room.phase === 'lobby';
   /** Updates starten UP! neu – bei verbundenen Handys erst nachfragen */
   const runUpdate = (key: string, payload: object) => {
@@ -52,6 +53,7 @@ export function GameManager({ onClose }: { onClose: () => void }) {
             <button className="up-btn ghost small" onClick={() => net.send('spiele:dismiss')}>✕</button>
           </div>
         )}
+        {!LOCAL_TV && <p style={{ fontSize: 16, color: 'var(--orange)', fontWeight: 700 }}>{t('update.localOnly')}</p>}
         {sp.restartNeeded && <p style={{ fontSize: 16, color: 'var(--orange)', fontWeight: 700 }}>{t('spiele.restartNeeded')} {t('update.restartHint')}</p>}
         {sp.busy?.step === 'restarting' && <p style={{ fontSize: 16, fontWeight: 700 }}>{t('update.restarting')} {t('update.wait')}</p>}
 

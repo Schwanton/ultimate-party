@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { net, useNet } from '../net';
+import { LOCAL_TV, net, useNet } from '../net';
 import { useT } from '../i18n';
 import { Avatar, Crown, sfx } from '../ui';
 import { GameManager } from './GameManager';
@@ -186,7 +186,7 @@ function UpdateSection({ t, onManage }: { t: (k: string, v?: Record<string, stri
       <p style={{ fontSize: 16, marginBottom: 8 }}>{t('update.version', { version: u.current })}{status ? <> · <b style={{ color: u.state === 'available' ? 'var(--green)' : undefined }}>{status}</b></> : null}</p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <button className="up-btn ghost small" disabled={u.checking || busy} onClick={() => net.send('update:check')}>{u.checking ? t('update.checking') : t('update.check')}</button>
-        {(u.state === 'available' || u.state === 'error') && (
+        {LOCAL_TV && (u.state === 'available' || u.state === 'error') && (
           <button className="up-btn small" disabled={busy} onClick={install}>{confirm ? t('update.confirmShort') : u.state === 'error' ? t('update.retry') : t('update.install')}</button>
         )}
         <button className="up-btn ghost small" onClick={onManage}>
@@ -194,6 +194,7 @@ function UpdateSection({ t, onManage }: { t: (k: string, v?: Record<string, stri
         </button>
       </div>
       {confirm && <p className="faint" style={{ fontSize: 14, marginTop: 6 }}>{t('update.confirm')}</p>}
+      {!LOCAL_TV && u.state === 'available' && <p className="faint" style={{ fontSize: 14, marginTop: 6 }}>{t('update.localOnly')}</p>}
     </div>
   );
 }

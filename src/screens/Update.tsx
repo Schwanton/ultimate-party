@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { net, useNet } from '../net';
+import { LOCAL_TV, net, useNet } from '../net';
 import { useT } from '../i18n';
 
 /** Wartet nach einem Neustart, bis der Server wieder antwortet (neue Start-Kennung), und lädt dann die Seite neu */
@@ -63,7 +63,7 @@ export function UpdateBanner() {
 
   const color = msg?.kind === 'rolledBack' || msg?.kind === 'error' || u.state === 'error' ? 'var(--orange)' : 'var(--green)';
   const install = () => net.send(u.state === 'error' && !games ? 'update:install' : 'update:all');
-  const canInstall = !busy && (offer || u.state === 'error');
+  const canInstall = LOCAL_TV && !busy && (offer || u.state === 'error');
 
   return (
     <div className="anim-up" role="status" style={{
@@ -77,6 +77,7 @@ export function UpdateBanner() {
         <b className="display" style={{ fontSize: 20 }}>{title}</b>
         {detail && <p style={{ fontSize: 15, marginTop: 2 }}>{detail}</p>}
         {msg && offer && <p style={{ fontSize: 15, marginTop: 2, fontWeight: 700 }}>{t(msg.key, msg.vars)}</p>}
+        {!LOCAL_TV && offer && !busy && <p style={{ fontSize: 15, marginTop: 2 }}>{t('update.localOnly')}</p>}
       </div>
       {canInstall && !confirm && (
         <>

@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.73.3
+
+- **Mehr Sicherheit:** Updates und neue Spiele lassen sich nur noch direkt am Rechner installieren, auf dem UP! läuft. Handys im WLAN und fremde Webseiten kommen an diese Knöpfe nicht mehr heran. Spielen geht wie gewohnt
+
 ## 0.73.2
 
 - **Update-Knopf auch im Entwickler-Ordner:** Ist UP! mit GitHub verbunden, holt der Update-Knopf in der TV-Lobby jetzt selbst die neueste Version und startet UP! neu, statt nur einen Hinweis zu zeigen

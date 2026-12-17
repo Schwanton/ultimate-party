@@ -197,6 +197,9 @@ class Net {
 
 export const net = new Net();
 
+/** TV-Ansicht läuft direkt am UP!-Rechner (localhost) – nur dort lassen sich Updates und Spiele installieren */
+export const LOCAL_TV = typeof location !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
 export function useNet(): NetState {
   return useSyncExternalStore(net.subscribe, net.getState);
 }

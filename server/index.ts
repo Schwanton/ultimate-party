@@ -36,8 +36,39 @@ function log(...args: unknown[]) {
 
 /* ---------------- HTTP ---------------- */
 
+/* ---------------- Schutz ---------------- */
+
+const LOOPBACK_ADDR = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+const LOOPBACK_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
+
+/**
+ * Sitzt dieser Browser direkt an dem Rechner, auf dem UP! läuft (und ruft ihn über „localhost“ auf)?
+ * Nur dann darf er Updates und Spiele installieren – also fremden Code auf diesem Rechner ausführen.
+ * Ein Handy im WLAN oder eine fremde Webseite (DNS-Rebinding) kommt so nicht an diese Knöpfe.
+ */
+function isLocal(req: http.IncomingMessage) {
+  return LOOPBACK_ADDR.has(req.socket.remoteAddress ?? '') && LOOPBACK_HOST.test(req.headers.host ?? '');
+}
+
+/**
+ * Browser dürfen sich nur von UP!s eigener Seite aus verbinden. Sonst könnte jede beliebige Webseite,
+ * die man nebenbei öffnet, im Hintergrund mit UP! sprechen (WebSockets kennen keine Herkunfts-Sperre).
+ * Programme ohne Origin (automatische Tests) sind erlaubt.
+ */
+function sameOrigin(req: http.IncomingMessage) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  try {
+    return new URL(origin).host.toLowerCase() === String(req.headers.host ?? '').toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url ?? '/', 'http://x');
+  // Hochgeladene Dateien nie als etwas anderes deuten (z. B. ein „Foto“ als Webseite)
+  res.setHeader('X-Content-Type-Options', 'nosniff');
 
   // Profilfotos: /photo/<raum>/<spieler>
   const photo = /^\/photo\/([A-Z]{4})\/([\w-]+)$/.exec(url.pathname);
@@ -98,17 +129,19 @@ const server = http.createServer((req, res) => {
 /* ---------------- WebSocket ---------------- */
 
 interface Session {
+  /** Browser am UP!-Rechner selbst (darf installieren) */
+  local?: boolean;
   room?: Room;
   role?: 'host' | 'player';
   playerId?: string;
 }
 
 const sockets = new Map<WebSocket, Session>();
-const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 1_000_000 });
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 1_000_000, verifyClient: ({ req }: { req: http.IncomingMessage }) => sameOrigin(req) });
 wss.on('error', () => { /* Fehler des HTTP-Servers werden unten behandelt */ });
 
-wss.on('connection', (ws) => {
-  sockets.set(ws, {});
+wss.on('connection', (ws, req) => {
+  sockets.set(ws, { local: isLocal(req) });
   (ws as any).isAlive = true;
   ws.on('pong', () => ((ws as any).isAlive = true));
   ws.on('message', (data) => {
@@ -151,6 +184,8 @@ function handle(ws: WebSocket, msg: any) {
   const room = s.room;
   const isHost = s.role === 'host';
   const isVip = s.role === 'player' && room?.vipId === s.playerId;
+  /** Darf Code auf diesem Rechner installieren: TV-Ansicht direkt am UP!-Rechner */
+  const isAdmin = isHost && !!s.local;
 
   // Während Olympia läuft, bestimmt Olympia das Spiel
   const olympiaBusy = !!room?.olympia && room.olympia.phase !== 'setup';
@@ -330,11 +365,11 @@ function handle(ws: WebSocket, msg: any) {
       }
       return;
     case 'update:install':
-      if (room && isHost && room.phase === 'lobby') void installUpdate(shutdown);
+      if (room && isAdmin && room.phase === 'lobby') void installUpdate(shutdown);
       return;
     case 'update:all':
       // Alles auf einmal: erst Spiele (ohne Neustart), dann UP! (startet neu); ohne UP!-Update starten die Spiele neu
-      if (room && isHost && room.phase === 'lobby') void installEverything();
+      if (room && isAdmin && room.phase === 'lobby') void installEverything();
       return;
 
     /* ---- Installierte Spiele (nur Host) ---- */
@@ -343,14 +378,17 @@ function handle(ws: WebSocket, msg: any) {
       return;
     case 'spiele:install':
       if (!room || !isHost || room.phase !== 'lobby') return reply(ws, msg, { ok: false, error: 'busy' });
+      if (!isAdmin) return reply(ws, msg, { ok: false, error: 'local_only' });
       void installGame({ catalogId: msg.catalogId ? String(msg.catalogId) : undefined, repo: msg.repo ? String(msg.repo) : undefined }).then((r) => reply(ws, msg, r));
       return;
     case 'spiele:update':
       if (!room || !isHost || room.phase !== 'lobby') return reply(ws, msg, { ok: false, error: 'busy' });
+      if (!isAdmin) return reply(ws, msg, { ok: false, error: 'local_only' });
       void updateGames(msg.gameId ? [String(msg.gameId)] : undefined).then((r) => reply(ws, msg, r));
       return;
     case 'spiele:uninstall':
       if (!room || !isHost || room.phase !== 'lobby') return reply(ws, msg, { ok: false, error: 'busy' });
+      if (!isAdmin) return reply(ws, msg, { ok: false, error: 'local_only' });
       void uninstallGame(String(msg.gameId)).then((r) => reply(ws, msg, r));
       return;
     case 'spiele:dismiss':
