@@ -353,6 +353,8 @@ function handle(ws: WebSocket, msg: any) {
     case 'secret': {
       const game = getGame(String(msg.gameId));
       if (!room || !isHost || !game?.manifest.secrets?.some((x) => x.id === msg.id)) return;
+      // Schlüssel ändern nur am UP!-Rechner selbst (sonst könnten Gäste im WLAN ihn löschen oder austauschen)
+      if (!isAdmin) return reply(ws, msg, { ok: false, error: 'local_only' });
       setSecret(game.manifest.id, String(msg.id), String(msg.value ?? ''));
       for (const r of allRooms().values()) r.secretChanged(game.manifest.id, String(msg.id));
       return reply(ws, msg, { ok: true });

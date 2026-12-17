@@ -2,6 +2,11 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.73.4
+
+- **Feste Bausteine:** UP! installiert seine Bausteine jetzt immer in genau den erprobten Versionen und prüft jede Datei. Ein manipulierter Baustein aus dem Internet wird abgelehnt
+- **Schlüssel geschützt:** Den YouTube-Schlüssel kann man nur noch direkt am UP!-Rechner ändern, nicht mehr von anderen Geräten im WLAN
+
 ## 0.73.3
 
 - **Mehr Sicherheit:** Updates und neue Spiele lassen sich nur noch direkt am Rechner installieren, auf dem UP! läuft. Handys im WLAN und fremde Webseiten kommen an diese Knöpfe nicht mehr heran. Spielen geht wie gewohnt

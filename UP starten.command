@@ -21,8 +21,10 @@ while true; do
   # Installieren, wenn noch nie installiert, mit anderer Node-Version oder nach einem Update mit neuen Paketen
   if [ ! -f node_modules/.up-node-version ] || [ "$(cat node_modules/.up-node-version)" != "$NODE_MAJOR" ]; then
     echo "Ich installiere die nötigen Bausteine (dauert einmalig ca. 1 Minute) …"
-    rm -rf node_modules package-lock.json
-    npm install --no-audit --no-fund || { echo "Installation fehlgeschlagen. Bist du mit dem Internet verbunden?"; read -r -p "Enter zum Schließen"; exit 1; }
+    rm -rf node_modules
+    # Feste Versionsliste (package-lock.json): genau die erprobten Versionen, jede Datei mit Prüfwert
+    if [ -f package-lock.json ]; then NPM_CMD=ci; else NPM_CMD=install; fi
+    npm $NPM_CMD --no-audit --no-fund || { echo "Installation fehlgeschlagen. Bist du mit dem Internet verbunden?"; read -r -p "Enter zum Schließen"; exit 1; }
     echo "$NODE_MAJOR" > node_modules/.up-node-version
   fi
   rm -f .up-data/restart

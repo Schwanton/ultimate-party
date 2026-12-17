@@ -14,8 +14,8 @@ if exist node_modules\.up-node-version set /p INSTALLED=<node_modules\.up-node-v
 if not "%INSTALLED%"=="%NODE_MAJOR%" (
   echo Ich installiere die noetigen Bausteine ^(dauert einmalig ca. 1 Minute^) ...
   if exist node_modules rmdir /s /q node_modules
-  if exist package-lock.json del package-lock.json
-  call npm install --no-audit --no-fund
+  rem Feste Versionsliste in package-lock.json: genau die erprobten Versionen, jede Datei mit Pruefwert
+  if exist package-lock.json (call npm ci --no-audit --no-fund) else (call npm install --no-audit --no-fund)
   echo %NODE_MAJOR%> node_modules\.up-node-version
 )
 if exist .up-data\restart del .up-data\restart

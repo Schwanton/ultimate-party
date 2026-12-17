@@ -162,10 +162,19 @@ function sync(from: string) {
   }
 }
 
+/** Pakete und feste Versionsliste – ändert sich eins davon, muss neu installiert werden */
+function depsKey(dir: string, pkgJson: { dependencies?: unknown }) {
+  let lock = '';
+  try { lock = fs.readFileSync(path.join(dir, 'package-lock.json'), 'utf8'); } catch { /* keine Liste */ }
+  return JSON.stringify(pkgJson.dependencies) + '\n' + lock;
+}
+
+/** Pakete installieren: mit fester Versionsliste (package-lock.json) genau die erprobten Versionen samt Prüfwerten */
 function npmInstall(): Promise<boolean> {
   return new Promise((resolve) => {
     const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-    const child = spawn(npm, ['install', '--no-audit', '--no-fund'], { cwd: ROOT, stdio: 'inherit', shell: process.platform === 'win32' });
+    const cmd = fs.existsSync(path.join(ROOT, 'package-lock.json')) ? 'ci' : 'install';
+    const child = spawn(npm, [cmd, '--no-audit', '--no-fund'], { cwd: ROOT, stdio: 'inherit', shell: process.platform === 'win32' });
     child.on('exit', (code) => resolve(code === 0));
     child.on('error', () => resolve(false));
   });
@@ -173,10 +182,21 @@ function npmInstall(): Promise<boolean> {
 
 /** Mit GitHub verbundener Ordner: Neuestes per „git pull“ holen (nur wenn es ohne Zusammenführen geht) */
 function gitPull() {
-  const r = spawnSync('git', ['pull', '--ff-only', 'origin', BRANCH], {
+  const git = (args: string[]) => spawnSync('git', args, {
     cwd: ROOT, encoding: 'utf8', timeout: 120_000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
   });
-  if (r.error) throw new Error('Git ist auf diesem Rechner nicht verfügbar');
+  const f = git(['fetch', 'origin', BRANCH]);
+  if (f.error) throw new Error('Git ist auf diesem Rechner nicht verfügbar');
+  if (f.status !== 0) throw new Error('Keine Verbindung zu GitHub – ist der Rechner online?');
+  // Nicht eingecheckte Dateien, die das Update genau so mitbringt (z. B. eine von npm angelegte
+  // package-lock.json), würden das Update blockieren – sie sind identisch und können weg
+  const untracked = (git(['ls-files', '--others', '--exclude-standard', '-z']).stdout ?? '').split('\0').filter(Boolean);
+  for (const file of untracked) {
+    const incoming = git(['rev-parse', '--verify', '-q', `FETCH_HEAD:${file}`]).stdout?.trim();
+    if (!incoming) continue;
+    if (git(['hash-object', '--', file]).stdout?.trim() === incoming) fs.rmSync(path.join(ROOT, file), { force: true });
+  }
+  const r = git(['merge', '--ff-only', 'FETCH_HEAD']);
   if (r.status !== 0) {
     const out = `${r.stderr ?? ''}${r.stdout ?? ''}`;
     if (/could not resolve|unable to access|network/i.test(out)) throw new Error('Keine Verbindung zu GitHub – ist der Rechner online?');
@@ -192,9 +212,10 @@ export async function installUpdate(beforeRestart: () => Promise<void>) {
     let newPkg: { version: string; dependencies?: unknown };
     if (status.git) {
       set({ state: 'downloading', error: undefined });
+      const before = depsKey(ROOT, pkg);
       gitPull();
       newPkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-      if (JSON.stringify(newPkg.dependencies) !== JSON.stringify(pkg.dependencies)) {
+      if (depsKey(ROOT, newPkg) !== before) {
         set({ state: 'installing' });
         fs.rmSync(path.join(ROOT, 'node_modules', '.up-node-version'), { force: true });
         if (!(await npmInstall())) throw new Error('Pakete konnten nicht installiert werden – bitte UP! neu starten');
@@ -221,7 +242,7 @@ export async function installUpdate(beforeRestart: () => Promise<void>) {
     if (!top) throw new Error('Update-Archiv ist unvollständig');
     const fromDir = path.join(out, top);
     newPkg = JSON.parse(fs.readFileSync(path.join(fromDir, 'package.json'), 'utf8'));
-    const depsChanged = JSON.stringify(newPkg.dependencies) !== JSON.stringify(pkg.dependencies);
+    const depsChanged = depsKey(fromDir, newPkg) !== depsKey(ROOT, pkg);
     sync(fromDir);
     if (depsChanged) {
       fs.rmSync(path.join(ROOT, 'node_modules', '.up-node-version'), { force: true });

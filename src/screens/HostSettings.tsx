@@ -133,11 +133,11 @@ function SecretField({ gameId, id, isSet, label, help, url, t }: { gameId: strin
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <span style={{ fontWeight: 700 }}>{label} {isSet ? <span style={{ color: 'var(--green)' }}>✓ {t('settings.secretSet')}</span> : <span style={{ color: 'var(--orange)' }}>{t('settings.secretMissing')}</span>}</span>
       {help && <span className="muted" style={{ fontSize: 14 }}>{help}{url ? ' ' : ''}{url && <a href={url} target="_blank" rel="noreferrer">{t('settings.howTo')}</a>}</span>}
-      <div style={{ display: 'flex', gap: 8 }}>
+      {!LOCAL_TV ? <span className="faint" style={{ fontSize: 14 }}>{t('settings.secretLocalOnly')}</span> : <div style={{ display: 'flex', gap: 8 }}>
         <input className="up-input" type="password" autoComplete="off" placeholder={isSet ? '••••••••' : label} value={value} onChange={(e) => { setValue(e.target.value); setSaved(false); }} style={{ fontSize: 16, minHeight: 48 }} />
         <button className="up-btn small" disabled={!value.trim()} onClick={() => save(value)}>{saved ? '✓' : t('settings.save')}</button>
         {isSet && <button className="up-btn ghost small" onClick={() => save('')}>{t('settings.remove')}</button>}
-      </div>
+      </div>}
     </div>
   );
 }
