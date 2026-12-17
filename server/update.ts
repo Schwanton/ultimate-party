@@ -4,6 +4,7 @@
  * - Version = "version" in package.json. Neue Versionen werden auf GitHub (Branch main) veröffentlicht.
  * - Installieren: ZIP von GitHub laden, entpacken, Dateien überschreiben. Nicht angefasst werden:
  *   .up-data (Einstellungen, API-Schlüssel), node_modules, eigene Content-Packs/Spiele und installierte Spiele (spiele/).
+ * - Mit GitHub verbundener Ordner (.git vorhanden): statt ZIP wird das Neueste per „git pull“ geholt.
  * - Danach Neustart: Das Startskript („UP starten“) startet UP! automatisch neu.
  */
 
@@ -20,7 +21,7 @@ export interface UpdateStatus {
   latest?: string;
   notes?: string[];
   error?: string;
-  /** Git-Checkout: Update per „git pull“ */
+  /** Mit GitHub verbundener Ordner: Update per „git pull“ */
   git?: boolean;
   /** Suche läuft gerade */
   checking?: boolean;
@@ -98,7 +99,7 @@ export async function checkForUpdate() {
     try {
       notes = notesFor(await fetchText(`${RAW}/CHANGELOG.md`), remote.version);
     } catch { /* ohne Notizen */ }
-    set({ state: status.git ? 'manual' : 'available', latest: remote.version, notes, error: undefined, checking: false, checkedAt: Date.now(), checkFailed: false });
+    set({ state: 'available', latest: remote.version, notes, error: undefined, checking: false, checkedAt: Date.now(), checkFailed: false });
   } catch {
     // offline – kein Problem, später erneut versuchen
     set({ checking: false, checkFailed: true });
@@ -170,11 +171,36 @@ function npmInstall(): Promise<boolean> {
   });
 }
 
+/** Mit GitHub verbundener Ordner: Neuestes per „git pull“ holen (nur wenn es ohne Zusammenführen geht) */
+function gitPull() {
+  const r = spawnSync('git', ['pull', '--ff-only', 'origin', BRANCH], {
+    cwd: ROOT, encoding: 'utf8', timeout: 120_000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+  });
+  if (r.error) throw new Error('Git ist auf diesem Rechner nicht verfügbar');
+  if (r.status !== 0) {
+    const out = `${r.stderr ?? ''}${r.stdout ?? ''}`;
+    if (/could not resolve|unable to access|network/i.test(out)) throw new Error('Keine Verbindung zu GitHub – ist der Rechner online?');
+    throw new Error('Der Ordner hat eigene Änderungen, die nicht zum Update passen – bitte Claude Code fragen');
+  }
+}
+
 /** Update installieren. `beforeRestart` schließt den Server sauber. */
 export async function installUpdate(beforeRestart: () => Promise<void>) {
   if (status.state !== 'available') return;
   const tmp = path.join(DATA, 'update');
   try {
+    let newPkg: { version: string; dependencies?: unknown };
+    if (status.git) {
+      set({ state: 'downloading', error: undefined });
+      gitPull();
+      newPkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+      if (JSON.stringify(newPkg.dependencies) !== JSON.stringify(pkg.dependencies)) {
+        set({ state: 'installing' });
+        fs.rmSync(path.join(ROOT, 'node_modules', '.up-node-version'), { force: true });
+        if (!(await npmInstall())) throw new Error('Pakete konnten nicht installiert werden – bitte UP! neu starten');
+      }
+      return await restart(newPkg.version, beforeRestart);
+    }
     set({ state: 'downloading', error: undefined });
     fs.rmSync(tmp, { recursive: true, force: true });
     fs.mkdirSync(tmp, { recursive: true });
@@ -194,7 +220,7 @@ export async function installUpdate(beforeRestart: () => Promise<void>) {
     const top = fs.readdirSync(out).find((d) => fs.existsSync(path.join(out, d, 'package.json')));
     if (!top) throw new Error('Update-Archiv ist unvollständig');
     const fromDir = path.join(out, top);
-    const newPkg = JSON.parse(fs.readFileSync(path.join(fromDir, 'package.json'), 'utf8'));
+    newPkg = JSON.parse(fs.readFileSync(path.join(fromDir, 'package.json'), 'utf8'));
     const depsChanged = JSON.stringify(newPkg.dependencies) !== JSON.stringify(pkg.dependencies);
     sync(fromDir);
     if (depsChanged) {
@@ -202,18 +228,21 @@ export async function installUpdate(beforeRestart: () => Promise<void>) {
       if (!(await npmInstall())) throw new Error('Pakete konnten nicht installiert werden – bitte UP! neu starten');
     }
     fs.rmSync(tmp, { recursive: true, force: true });
-
-    set({ state: 'restarting', latest: newPkg.version });
-    await new Promise((r) => setTimeout(r, 600)); // Hinweis noch an den TV senden
-    await beforeRestart();
-    if (process.env.UP_LAUNCHER === '1') {
-      // Das Startskript sieht diese Datei und startet UP! neu
-      fs.writeFileSync(path.join(DATA, 'restart'), newPkg.version);
-      setTimeout(() => process.exit(0), 300);
-    } else {
-      set({ state: 'manual', error: 'restart' });
-    }
+    await restart(newPkg.version, beforeRestart);
   } catch (e) {
     set({ state: 'error', error: (e as Error).message });
+  }
+}
+
+async function restart(version: string, beforeRestart: () => Promise<void>) {
+  set({ state: 'restarting', latest: version });
+  await new Promise((r) => setTimeout(r, 600)); // Hinweis noch an den TV senden
+  await beforeRestart();
+  if (process.env.UP_LAUNCHER === '1') {
+    // Das Startskript sieht diese Datei und startet UP! neu
+    fs.writeFileSync(path.join(DATA, 'restart'), version);
+    setTimeout(() => process.exit(0), 300);
+  } else {
+    set({ state: 'manual', error: 'restart' });
   }
 }

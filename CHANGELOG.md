@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.73.2
+
+- **Update-Knopf auch im Entwickler-Ordner:** Ist UP! mit GitHub verbunden, holt der Update-Knopf in der TV-Lobby jetzt selbst die neueste Version und startet UP! neu, statt nur einen Hinweis zu zeigen
+
 ## 0.73.1
 
 - Hinter den Kulissen: Anleitung für die Weiterentwicklung mit Claude Code ergänzt. An den Spielen ändert sich nichts
