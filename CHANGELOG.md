@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.74.1
+
+- **Hilfe, wenn ein Handy nicht reinkommt:** Neben dem QR-Code in der TV-Lobby gibt es jetzt ein kleines „?“. Es erklärt, was zu tun ist, wenn ein Android-Handy mit Chrome oder Samsung Internet die Seite nicht öffnet: Neuere Android-Versionen sperren Browsern das Heim-WLAN, bis man unter Einstellungen → Apps → Chrome → Berechtigungen „Geräte in der Nähe“ erlaubt. Firefox geht als schneller Ausweg
+
 ## 0.74.0
 
 - **Spiele aus privaten GitHub-Repositories:** Unter „Spiele verwalten“ → „Aus GitHub installieren“ kann man jetzt einen GitHub-Schlüssel eintragen (nur direkt am UP!-Rechner). Damit lassen sich auch private Spiele installieren und aktualisieren. Der Schlüssel bleibt auf dem Rechner und wird nie an Handys geschickt

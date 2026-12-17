@@ -246,6 +246,7 @@ function HostLobby({ onSettings }: { onSettings: () => void }) {
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [qrBig, setQrBig] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [joinHelp, setJoinHelp] = useState(false);
   // Begrüßung: Wer neu dazukommt, erscheint kurz oben mit etwas Konfetti
   const known = useRef<Set<string> | null>(null);
   const [greet, setGreet] = useState<PlayerInfo | null>(null);
@@ -303,6 +304,7 @@ function HostLobby({ onSettings }: { onSettings: () => void }) {
       {greet && <JoinGreeting key={greet.id} player={greet} text={t('lobby.joined', { name: greet.name })} />}
       {host.notice && <div className="up-error" style={{ fontSize: 18 }}>{t(`error.${host.notice}`)}</div>}
       <UpdateBanner />
+      {joinHelp && <JoinHelp t={t} address={room.joinUrl} onClose={() => setJoinHelp(false)} />}
       {optionsOpen && selected && (
         <div role="dialog" aria-modal="true" aria-label={t('lobby.gameSettings')} onClick={() => setOptionsOpen(false)}
           style={{ position: 'absolute', inset: 0, zIndex: 70, background: 'rgba(10,7,22,.82)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -341,6 +343,8 @@ function HostLobby({ onSettings }: { onSettings: () => void }) {
                 ))}
               </div>
             </div>
+            {!qrBig && <button type="button" onClick={() => setJoinHelp(true)} aria-label={t('join.help')} title={t('join.help')}
+              style={{ position: 'absolute', top: 12, right: 12, width: 30, height: 30, borderRadius: 999, border: 0, padding: 0, background: 'var(--surface-2)', color: 'var(--muted)', fontSize: 17, fontWeight: 800, cursor: 'pointer' }}>?</button>}
             {copied && <span role="status" className="anim-pop" style={{ position: 'absolute', left: '50%', bottom: -14, transform: 'translateX(-50%)', background: 'var(--green)', color: '#110D24', borderRadius: 999, padding: '6px 14px', fontSize: 14, fontWeight: 800, whiteSpace: 'nowrap', zIndex: 5, boxShadow: '0 6px 18px rgba(0,0,0,.4)' }}>✓ {t('lobby.addressCopied')}</span>}
           </section>
 
@@ -592,6 +596,38 @@ function PlayerGrid({ players, vipId, max, freeLabel, compact }: { players: Play
         </div>
       ))}
       {players.length > shown.length && <div className="faint display" style={{ fontSize: 22, alignSelf: 'center', textAlign: 'center' }}>+{players.length - shown.length}</div>}
+    </div>
+  );
+}
+
+/** Hilfe, wenn ein Handy nicht beitreten kann (v. a. Android 17: Browser brauchen die Erlaubnis fürs Heim-WLAN) */
+function JoinHelp({ t, address, onClose }: { t: Translate; address: string; onClose: () => void }) {
+  const step = (n: number, text: string) => (
+    <li style={{ display: 'flex', gap: 12, alignItems: 'flex-start', fontSize: 19, lineHeight: 1.35 }}>
+      <span style={{ flex: 'none', width: 30, height: 30, borderRadius: 999, background: 'var(--yellow)', color: '#110D24', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{n}</span>
+      <span>{text}</span>
+    </li>
+  );
+  return (
+    <div role="dialog" aria-modal="true" aria-label={t('join.helpTitle')} onClick={onClose}
+      style={{ position: 'absolute', inset: 0, zIndex: 70, background: 'rgba(10,7,22,.82)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div className="up-card anim-pop" onClick={(e) => e.stopPropagation()} style={{ width: 760, maxHeight: 640, overflow: 'auto', padding: 32, display: 'flex', flexDirection: 'column', gap: 18, borderRadius: 28 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <h2 style={{ fontSize: 30, fontWeight: 800 }}>{t('join.helpTitle')}</h2>
+          <button className="up-btn small" onClick={onClose}>{t('settings.close')}</button>
+        </div>
+        <div>
+          <h3 style={{ fontSize: 21, fontWeight: 800 }}>{t('join.helpAndroid')}</h3>
+          <p className="muted" style={{ fontSize: 16, marginTop: 4 }}>{t('join.helpAndroidWhy')}</p>
+        </div>
+        <ol style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {step(1, t('join.helpStep1'))}
+          {step(2, t('join.helpStep2'))}
+          {step(3, t('join.helpStep3'))}
+        </ol>
+        <p style={{ fontSize: 17, fontWeight: 700 }}>{t('join.helpFirefox')} <span style={{ color: 'var(--yellow)' }}>{address}</span></p>
+        <p className="muted" style={{ fontSize: 16 }}>{t('join.helpWifi')}</p>
+      </div>
     </div>
   );
 }
