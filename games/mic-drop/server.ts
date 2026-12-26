@@ -16,8 +16,6 @@ interface Prompt extends ContentItem {
 
 const DUEL_LIMIT = 12;
 const LAST_CHANCE = 5;
-/** Sekunden zum Ändern, nachdem alle ihre Antworten abgeschickt haben */
-const EDIT_CHANCE = 8;
 const MAX_LEN = 60;
 const T = { answerDuel: 80, answerSingle: 55, vote: 20, heat: 25, finalVote: 30 };
 /** Sekunden, in denen zuerst nur die Frage zu sehen ist, bevor die Antworten kommen */
@@ -79,8 +77,6 @@ export default {
     let answerDeadline = 0;
     let answerDuration = 0;
     let answering = false;
-    /** Kurze Restzeit zum Ändern, weil alle fertig sind (sonst null) */
-    let lastCall: { deadline: number; duration: number } | null = null;
     /** Wer gerade welche abgeschickte Antwort ändert: Spieler -> Prompt-ID */
     const editing = new Map<string, string>();
 
@@ -156,7 +152,7 @@ export default {
       const open = mine.filter((pid) => !answerOf(id, pid));
       if (!open.length) {
         ctx.setPlayerView(id, {
-          screen: 'answered', deadline, duration, lastCall: !!lastCall,
+          screen: 'answered', deadline, duration,
           answers: mine.map((pid) => ({ promptId: pid, prompt: promptsById.get(pid)!.prompt, text: answerOf(id, pid)!.text })),
         });
         return;
@@ -174,7 +170,6 @@ export default {
     function askAnswers(seconds: number) {
       drafts.clear();
       editing.clear();
-      lastCall = null;
       answering = true;
       const t = ctx.timer(seconds, endAnswers, { grace: INPUT_GRACE });
       phaseTimer = t;
@@ -210,39 +205,15 @@ export default {
       if (answering && editing.delete(id)) answersChanged(id);
     }
 
-    /**
-     * Ansichten auffrischen. Sind alle fertig, bleibt noch eine kurze Restzeit zum Ändern;
-     * öffnet dann jemand seine Antwort, gilt wieder die ursprüngliche Antwortzeit.
-     */
     function answersChanged(id: string) {
-      const allDone = ids.every(answeredAll);
-      if (allDone && !lastCall) {
-        const t = ctx.timer(EDIT_CHANCE, endAnswers);
-        if (t.deadline < answerDeadline) {
-          cancelTimer();
-          phaseTimer = t;
-          lastCall = { deadline: t.deadline, duration: t.duration };
-          ids.forEach((p) => answerPlayerView(p, t.deadline, t.duration));
-          answerHostView(t.deadline, t.duration);
-          return;
-        }
-        t.cancel();
-      } else if (!allDone && lastCall) {
-        cancelTimer();
-        lastCall = null;
-        phaseTimer = ctx.timerAt(answerDeadline, endAnswers, { grace: INPUT_GRACE });
-        ids.forEach((p) => answerPlayerView(p, answerDeadline, answerDuration));
-        answerHostView(answerDeadline, answerDuration);
-        return;
-      }
       answerPlayerView(id, answerDeadline, answerDuration);
       answerHostView(answerDeadline, answerDuration);
+      if (ids.every(answeredAll)) endAnswers();
     }
 
     function endAnswers() {
       cancelTimer();
       answering = false;
-      lastCall = null;
       // Wer beim Ändern von der Zeit überrascht wird: Der letzte Stand zählt, bei leerem Feld die alte Antwort
       for (const [id, pid] of editing) {
         const text = cleanText(drafts.get(`${id}|${pid}`) ?? '', MAX_LEN);
@@ -258,7 +229,7 @@ export default {
         }
       }
       ctx.setAllPlayerViews(() => ({ screen: 'lookAtTv' }));
-      if (duelMode && round < totalRounds) runDuels([...promptsById.keys()], 0);
+      if (duelMode && round < totalRounds) runDuels(duelOrder(), 0);
       else if (duelMode || ids.length <= 6) finalVote(answers.filter((a) => a.text), true);
       else tournament(shuffle(answers.filter((a) => a.text)));
     }
@@ -343,6 +314,20 @@ export default {
     }
 
     /* ---------- Duelle ---------- */
+
+    /** Zufällige Reihenfolge, in der möglichst niemand zweimal direkt nacheinander dran ist (ab 5 Spielern immer möglich) */
+    function duelOrder(): string[] {
+      const authors = (pid: string) => ids.filter((id) => assigned.get(id)?.includes(pid));
+      const repeats = (order: string[]) => order.filter((pid, i) => i > 0 && authors(pid).some((id) => authors(order[i - 1]).includes(id))).length;
+      let best = shuffle([...promptsById.keys()]);
+      let bestRepeats = repeats(best);
+      for (let tries = 0; tries < 300 && bestRepeats > 0; tries++) {
+        const order = shuffle(best);
+        const n = repeats(order);
+        if (n < bestRepeats) [best, bestRepeats] = [order, n];
+      }
+      return best;
+    }
 
     function runDuels(pids: string[], i: number) {
       if (i >= pids.length) return showScores();

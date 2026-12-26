@@ -2,6 +2,11 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.75.1
+
+- **Mic Drop: Duelle in zufälliger Reihenfolge:** Die beiden Fragen einer Person kommen nicht mehr direkt nacheinander dran. Nur in ganz kleinen Runden (3 oder 4 Spieler) lässt sich das nicht ganz vermeiden
+- **Mic Drop: keine Wartezeit mehr:** Sobald alle fertig sind, geht es sofort weiter. Antworten ändern kannst du, solange noch jemand schreibt
+
 ## 0.75.0
 
 - **Mic Drop: Antworten nachträglich ändern:** Hast du alles abgeschickt, siehst du deine Antworten auf dem Handy und kannst jede davon noch ändern, die erste wie die zweite. Sind alle fertig, bleiben 8 Sekunden als letzte Chance. Tippt dann jemand auf „Ändern“, läuft wieder die normale Antwortzeit. Das geht auch im Finale

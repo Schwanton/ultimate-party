@@ -419,7 +419,7 @@ function PhoneAnswered({ view, t, send }: ControllerViewProps) {
     <>
       <PhoneTimer deadline={view.deadline} duration={view.duration} />
       <h1 className="anim-up" style={{ fontSize: 26, lineHeight: 1.2 }}>{t('answered.title')}</h1>
-      <p className="muted" role="status">{view.lastCall ? t('answered.lastCall') : t('answered.text')}</p>
+      <p className="muted" role="status">{t('answered.text')}</p>
       {view.answers.map((a: { promptId: string; prompt: string; text: string }) => (
         <div key={a.promptId} className="up-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <span className="muted" style={{ fontSize: 15, lineHeight: 1.3 }}>{a.prompt}</span>
