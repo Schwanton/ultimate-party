@@ -16,6 +16,8 @@ interface Prompt extends ContentItem {
 
 const DUEL_LIMIT = 12;
 const LAST_CHANCE = 5;
+/** Sekunden zum Ändern, nachdem alle ihre Antworten abgeschickt haben */
+const EDIT_CHANCE = 8;
 const MAX_LEN = 60;
 const T = { answerDuel: 80, answerSingle: 55, vote: 20, heat: 25, finalVote: 30 };
 /** Sekunden, in denen zuerst nur die Frage zu sehen ist, bevor die Antworten kommen */
@@ -76,6 +78,11 @@ export default {
     let roundStart: Record<string, number> = {};
     let answerDeadline = 0;
     let answerDuration = 0;
+    let answering = false;
+    /** Kurze Restzeit zum Ändern, weil alle fertig sind (sonst null) */
+    let lastCall: { deadline: number; duration: number } | null = null;
+    /** Wer gerade welche abgeschickte Antwort ändert: Spieler -> Prompt-ID */
+    const editing = new Map<string, string>();
 
     const members = () => [...players, ...ctx.audience()];
     const isPlayer = (id: string) => ids.includes(id);
@@ -120,7 +127,11 @@ export default {
 
     function answeredAll(id: string) {
       const mine = assigned.get(id) ?? [];
-      return mine.every((pid) => answers.some((a) => a.authorId === id && a.promptId === pid));
+      return !editing.has(id) && mine.every((pid) => !!answerOf(id, pid));
+    }
+
+    function answerOf(id: string, pid: string) {
+      return answers.find((a) => a.authorId === id && a.promptId === pid);
     }
 
     function answerHostView(deadline: number, duration: number) {
@@ -133,9 +144,21 @@ export default {
 
     function answerPlayerView(id: string, deadline: number, duration: number) {
       const mine = assigned.get(id) ?? [];
-      const open = mine.filter((pid) => !answers.some((a) => a.authorId === id && a.promptId === pid));
+      const edit = editing.get(id);
+      if (edit) {
+        const p = promptsById.get(edit)!;
+        ctx.setPlayerView(id, {
+          screen: 'answer', input: true, editing: true, initial: answerOf(id, edit)?.text ?? '', promptId: p.id, prompt: p.prompt,
+          index: mine.indexOf(edit) + 1, count: mine.length, maxLength: MAX_LEN, deadline, duration,
+        });
+        return;
+      }
+      const open = mine.filter((pid) => !answerOf(id, pid));
       if (!open.length) {
-        ctx.setPlayerView(id, { screen: 'answered' });
+        ctx.setPlayerView(id, {
+          screen: 'answered', deadline, duration, lastCall: !!lastCall,
+          answers: mine.map((pid) => ({ promptId: pid, prompt: promptsById.get(pid)!.prompt, text: answerOf(id, pid)!.text })),
+        });
         return;
       }
       const p = promptsById.get(open[0])!;
@@ -150,6 +173,9 @@ export default {
 
     function askAnswers(seconds: number) {
       drafts.clear();
+      editing.clear();
+      lastCall = null;
+      answering = true;
       const t = ctx.timer(seconds, endAnswers, { grace: INPUT_GRACE });
       phaseTimer = t;
       answerHostView(t.deadline, t.duration);
@@ -160,21 +186,74 @@ export default {
     }
 
     function onAnswer(id: string, promptId: string, raw: unknown) {
-      if (!assigned.get(id)?.includes(promptId) || answers.some((a) => a.authorId === id && a.promptId === promptId)) return;
+      if (!answering || !assigned.get(id)?.includes(promptId)) return;
+      const existing = answerOf(id, promptId);
+      if (existing && editing.get(id) !== promptId) return;
       const text = cleanText(raw, MAX_LEN);
       if (!text) return;
-      answers.push({ promptId, authorId: id, text });
+      if (existing) {
+        existing.text = text;
+        editing.delete(id);
+      } else answers.push({ promptId, authorId: id, text });
+      answersChanged(id);
+    }
+
+    /** Abgeschickte Antwort noch einmal öffnen (erst, wenn alle eigenen Antworten da sind) */
+    function onEdit(id: string, promptId: string) {
+      if (!answering || !answeredAll(id) || !assigned.get(id)?.includes(promptId)) return;
+      drafts.delete(`${id}|${promptId}`);
+      editing.set(id, promptId);
+      answersChanged(id);
+    }
+
+    function onEditCancel(id: string) {
+      if (answering && editing.delete(id)) answersChanged(id);
+    }
+
+    /**
+     * Ansichten auffrischen. Sind alle fertig, bleibt noch eine kurze Restzeit zum Ändern;
+     * öffnet dann jemand seine Antwort, gilt wieder die ursprüngliche Antwortzeit.
+     */
+    function answersChanged(id: string) {
+      const allDone = ids.every(answeredAll);
+      if (allDone && !lastCall) {
+        const t = ctx.timer(EDIT_CHANCE, endAnswers);
+        if (t.deadline < answerDeadline) {
+          cancelTimer();
+          phaseTimer = t;
+          lastCall = { deadline: t.deadline, duration: t.duration };
+          ids.forEach((p) => answerPlayerView(p, t.deadline, t.duration));
+          answerHostView(t.deadline, t.duration);
+          return;
+        }
+        t.cancel();
+      } else if (!allDone && lastCall) {
+        cancelTimer();
+        lastCall = null;
+        phaseTimer = ctx.timerAt(answerDeadline, endAnswers, { grace: INPUT_GRACE });
+        ids.forEach((p) => answerPlayerView(p, answerDeadline, answerDuration));
+        answerHostView(answerDeadline, answerDuration);
+        return;
+      }
       answerPlayerView(id, answerDeadline, answerDuration);
       answerHostView(answerDeadline, answerDuration);
-      if (ids.every(answeredAll)) endAnswers();
     }
 
     function endAnswers() {
       cancelTimer();
+      answering = false;
+      lastCall = null;
+      // Wer beim Ändern von der Zeit überrascht wird: Der letzte Stand zählt, bei leerem Feld die alte Antwort
+      for (const [id, pid] of editing) {
+        const text = cleanText(drafts.get(`${id}|${pid}`) ?? '', MAX_LEN);
+        const a = answerOf(id, pid);
+        if (a && text) a.text = text;
+      }
+      editing.clear();
       // fehlende Antworten eintragen
       for (const [id, pids] of assigned) {
         for (const pid of pids) {
-          if (answers.some((a) => a.authorId === id && a.promptId === pid)) continue;
+          if (answerOf(id, pid)) continue;
           answers.push({ promptId: pid, authorId: id, text: cleanText(drafts.get(`${id}|${pid}`) ?? '', MAX_LEN) || null });
         }
       }
@@ -414,9 +493,11 @@ export default {
         if (!action || typeof action !== 'object') return;
         if (own.onAction(id, action)) return;
         if (action.type === 'answer') onAnswer(id, String(action.promptId), action.text);
+        else if (action.type === 'editAnswer') onEdit(id, String(action.promptId));
+        else if (action.type === 'editCancel') onEditCancel(id);
         else if (action.type === 'answerDraft') {
           const pid = String(action.promptId);
-          if (assigned.get(id)?.includes(pid) && !answers.some((a) => a.authorId === id && a.promptId === pid)) drafts.set(`${id}|${pid}`, String(action.text ?? '').slice(0, 200));
+          if (assigned.get(id)?.includes(pid) && (!answerOf(id, pid) || editing.get(id) === pid)) drafts.set(`${id}|${pid}`, String(action.text ?? '').slice(0, 200));
         }
         else if (action.type === 'vote') onVote(id, action.choice);
       },

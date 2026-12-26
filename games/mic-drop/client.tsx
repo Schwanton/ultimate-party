@@ -413,6 +413,24 @@ function PhoneVote({ view, t, send }: ControllerViewProps) {
       );
 }
 
+/** Alles abgeschickt: eigene Antworten ansehen und bei Bedarf noch ändern */
+function PhoneAnswered({ view, t, send }: ControllerViewProps) {
+  return (
+    <>
+      <PhoneTimer deadline={view.deadline} duration={view.duration} />
+      <h1 className="anim-up" style={{ fontSize: 26, lineHeight: 1.2 }}>{t('answered.title')}</h1>
+      <p className="muted" role="status">{view.lastCall ? t('answered.lastCall') : t('answered.text')}</p>
+      {view.answers.map((a: { promptId: string; prompt: string; text: string }) => (
+        <div key={a.promptId} className="up-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <span className="muted" style={{ fontSize: 15, lineHeight: 1.3 }}>{a.prompt}</span>
+          <p className="display" style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.2, overflowWrap: 'anywhere' }}>{a.text}</p>
+          <button type="button" className="up-btn ghost small full" onClick={() => send({ type: 'editAnswer', promptId: a.promptId })}>{t('answered.edit')}</button>
+        </div>
+      ))}
+    </>
+  );
+}
+
 function Controller(props: ControllerViewProps) {
   const { view, t, send, me } = props;
   switch (view.screen) {
@@ -427,12 +445,13 @@ function Controller(props: ControllerViewProps) {
           <PhoneTimer deadline={view.deadline} duration={view.duration} hurryText={t('timer.hurry')} />
           <span className="up-label">{view.count > 1 ? t('answer.of', { n: view.index, count: view.count }) : ''}</span>
           <h1 className="anim-up" key={view.promptId} style={{ fontSize: 26, lineHeight: 1.2 }}>{view.prompt}</h1>
-          <TextAnswer key={`in-${view.promptId}`} button={t('answer.send')} placeholder={t('answer.input')} maxLength={view.maxLength} onSubmit={(text) => send({ type: 'answer', promptId: view.promptId, text })}
+          <TextAnswer key={`in-${view.promptId}-${view.editing ? 'edit' : 'new'}`} initial={view.initial} button={view.editing ? t('answer.save') : t('answer.send')} placeholder={t('answer.input')} maxLength={view.maxLength} onSubmit={(text) => send({ type: 'answer', promptId: view.promptId, text })}
             onDraft={(text) => send({ type: 'answerDraft', draft: true, promptId: view.promptId, text })} deadline={view.deadline} />
+          {view.editing && <button type="button" className="up-btn ghost full" onClick={() => send({ type: 'editCancel' })}>{t('answer.keep')}</button>}
         </>
       );
     case 'answered':
-      return <PhoneWait title={t('answered.title')} text={t('answered.text')} emoji={<Avatar player={me} size={96} />} />;
+      return <PhoneAnswered {...props} />;
     case 'audienceWait':
       return <PhoneWait title={t('game.audience')} text={t('audience.wait')} emoji={<Avatar player={me} size={96} />} />;
     case 'vote':
