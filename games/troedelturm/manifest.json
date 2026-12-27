@@ -1,0 +1,33 @@
+{
+  "id": "troedelturm",
+  "name": { "de": "Trödelturm", "en": "Sheep Stack" },
+  "description": {
+    "de": "Fünf Schafe trödeln zum Stall und tragen sich gegenseitig huckepack. Wette rechtzeitig auf das richtige!",
+    "en": "Five sheep dawdle to the barn, carrying each other piggyback. Bet on the right one in time!"
+  },
+  "minPlayers": 2,
+  "maxPlayers": 8,
+  "audience": true,
+  "minutes": "20-30",
+  "color": "#41BE6C",
+  "tags": ["strategy", "guess"],
+  "sdkVersion": 1,
+  "version": "0.1.0",
+  "author": "UP!",
+  "options": [
+    {
+      "id": "turnTime",
+      "label": { "de": "Bedenkzeit pro Zug", "en": "Time per turn" },
+      "help": {
+        "de": "Ist die Zeit um, läutet automatisch die Glocke.",
+        "en": "When time is up, the bell rings automatically."
+      },
+      "default": 45,
+      "choices": [
+        { "value": 25, "label": { "de": "25 s", "en": "25 s" } },
+        { "value": 45, "label": { "de": "45 s", "en": "45 s" } },
+        { "value": 90, "label": { "de": "90 s", "en": "90 s" } }
+      ]
+    }
+  ]
+}

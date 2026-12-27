@@ -14,7 +14,7 @@
 
 ### What is UP!?
 
-- **24 games** for 1 to 100 players: drawing, bluffing, guessing, action, strategy and co-op.
+- **25 games** for 1 to 100 players: drawing, bluffing, guessing, action, strategy and co-op.
 - **Phones are the controllers.** Players scan a QR code and play in their phone's browser. Nothing to install on the phones.
 - **Runs on your own computer** (Mac or Windows). Show it on the TV via HDMI or screen sharing.
 - **German and English.** Switch the language in the lobby.
@@ -72,6 +72,7 @@ You need one computer (Mac or Windows) and phones on the **same Wi‑Fi** as the
 | **Chaotic Tower Defense** | 2–16 | Everyone builds their own tower maze. Fall too far behind and you're out. |
 | **Star Pact** | 1–12 | Space strategy in fast-forward: conquer stars, forge pacts, betray them. |
 | **Crown Duel** | 2 | Tactical card duel for two, based on *Regicide: Crown Duels* (Badgers from Mars). |
+| **Sheep Stack** | 2–8 + audience | Five sheep dawdle to the barn, carrying each other piggyback. Bet on the right one in time. |
 | **Figurendle** | 1–12 + audience | Guess the secret character; every guess shows how close you are. |
 
 **Olympia mode:** play several games in a row as disciplines, with medals, teams and an award ceremony.
@@ -95,7 +96,7 @@ Found a bug or have an idea? [Open an issue](https://github.com/Schwanton/ultima
 
 ### Was ist UP!?
 
-- **24 Spiele** für 1 bis 100 Spieler: Malen, Bluffen, Raten, Action, Strategie und gemeinsam gegen das Spiel.
+- **25 Spiele** für 1 bis 100 Spieler: Malen, Bluffen, Raten, Action, Strategie und gemeinsam gegen das Spiel.
 - **Das Handy ist der Controller.** QR-Code scannen, im Browser des Handys spielen. Auf den Handys muss nichts installiert werden.
 - **Läuft auf deinem eigenen Rechner** (Mac oder Windows). Aufs TV per HDMI-Kabel oder Bildschirm teilen.
 - **Deutsch und Englisch**, in der Lobby umschaltbar.
@@ -155,6 +156,7 @@ Du brauchst einen Rechner (Mac oder Windows) und Handys im **selben WLAN** wie d
 | **Chaotic Tower Defense** | 2–16 | Jeder baut sein eigenes Labyrinth aus Türmen. Wer zu weit zurückfällt, ist raus. |
 | **Sternenpakt** | 1–12 | Weltraum-Strategie im Zeitraffer: Sterne erobern, Pakte schmieden, verraten. |
 | **Kronenduell** | 2 | Taktisches Kartenduell zu zweit nach den Regeln von *Regicide: Crown Duels* (Badgers from Mars). |
+| **Trödelturm** | 2–8 + Publikum | Fünf Schafe trödeln zum Stall und tragen sich huckepack. Wette rechtzeitig auf das richtige. |
 | **Figurendle** | 1–12 + Publikum | Errate die geheime Figur; jeder Tipp zeigt, wie nah du dran bist. |
 
 **Olympia-Modus:** mehrere Spiele hintereinander als Disziplinen, mit Medaillen, Teams und Siegerehrung.

@@ -73,6 +73,10 @@ const scenarios: { game: string; players: number; options?: Record<string, numbe
   { game: 'abgrund', players: 14 }, // 2 davon Publikum
   { game: 'kronenduell', players: 2 },
   { game: 'kronenduell', players: 4 }, // 2 davon Publikum
+  { game: 'troedelturm', players: 2 },
+  { game: 'troedelturm', players: 5 },
+  { game: 'troedelturm', players: 8 },
+  { game: 'troedelturm', players: 10 }, // 2 davon Publikum
   { game: 'sternenpakt', players: 1 },
   { game: 'sternenpakt', players: 4 },
   { game: 'sternenpakt', players: 12 },

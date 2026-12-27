@@ -2,6 +2,12 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.77.0
+
+- **Neues Spiel: Trödelturm:** Fünf Schafe trödeln zum Stall und tragen sich gegenseitig huckepack. Wer oben steht, liegt vorn. Für 2 bis 8 Spieler, reihum
+- **Pro Zug eine Sache:** Glocke läuten und ein Schaf laufen lassen, einen Etappentipp nehmen, Klee oder Matsch auf die Strecke legen oder geheim auf Sieger oder Letzten wetten
+- **Früh wetten lohnt sich:** Je eher du richtig liegst, desto mehr Kleeblätter gibt es. Die Bedenkzeit pro Zug ist einstellbar
+
 ## 0.76.0
 
 - **Cash Out or Crash Out: neuer Spielbildschirm:** Die Kurve füllt jetzt den ganzen Fernseher und startet ganz links. Der Hintergrund zeigt das Risiko von Grün bis Rot, beim Crash wird alles rot
