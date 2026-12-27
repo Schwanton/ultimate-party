@@ -14,7 +14,7 @@ import { Scores, type GameContext, type GameServerModule } from '@up/sdk';
 import { crashTime as rollCrashTime, crashTimeRisk, floor2, multAt, newSeed } from './curve';
 import { tallyDuration, type TallyData } from './tally';
 
-const T = { intro: 8, ready: 5, afterCrash: 6, afterAllBusted: 2, allOutReveal: 1.5 };
+const T = { intro: 8, ready: 5, afterCrash: 6, afterAllBusted: 2, allOutReveal: 1.5, brokeMin: 1, brokeMax: 4.2 };
 const BASE = 100;
 const BETS = [0, 10, 25, 100];
 const ALL_IN_LIMIT = 3;
@@ -63,20 +63,38 @@ export default {
       cashed = new Map();
       cashedT = new Map();
       bets = new Map();
-      // ohne Geld gibt es nichts zu wählen – dann nicht mahnen
-      picked = new Set(ids.filter((id) => money.get(id) <= 0));
+      // Runde 1: noch niemand hat Geld, also gibt es nichts zu wählen
+      picked = new Set(round === 1 ? ids : []);
       stakes = new Map();
       seed = newSeed();
       crashTime = risk ? crashTimeRisk(seed, Math.random(), minCrash) : rollCrashTime(Math.random(), minCrash);
       startAt = Date.now() + T.ready * 1000;
       hostReady();
       ids.forEach(phoneReady);
+      // Ohne Geld gibt es nichts zu wählen. Damit das niemand am Fernseher ablesen kann,
+      // gelten diese Spieler erst nach einer zufälligen Zeit als bereit – wie alle, die gerade überlegen.
+      if (round > 1) {
+        const r = round;
+        for (const id of ids) {
+          if (money.get(id) > 0) continue;
+          ctx.after(T.brokeMin + Math.random() * (T.brokeMax - T.brokeMin), () => phase === 'ready' && round === r && setPicked(id));
+        }
+      }
       ctx.timer(T.ready, run);
     }
 
+    /** Hat gewählt (oder gilt als bereit): Handy und Fernseher auffrischen */
+    function setPicked(id: string) {
+      const first = !picked.has(id);
+      picked.add(id);
+      phoneReady(id);
+      if (first) hostReady();
+    }
+
     function hostReady() {
-      // wer noch keinen Einsatz angetippt hat (nur Avatare, kein Geld)
-      ctx.setHostView({ screen: 'ready', ...base(), startAt, players: ids, waiting: ids.filter((id) => !picked.has(id)), canBet: ids.some((id) => money.get(id) > 0) });
+      // wer noch keinen Einsatz angetippt hat – Namen nur im sichtbaren Modus, sonst nur die Anzahl
+      const waiting = ids.filter((id) => !picked.has(id));
+      ctx.setHostView({ screen: 'ready', ...base(), startAt, players: ids, waiting: mode === 'open' ? waiting : [], waitingCount: waiting.length, canBet: round > 1 });
     }
 
     function phoneReady(id: string) {
@@ -196,10 +214,7 @@ export default {
         if (action?.type === 'cash') return cashOut(id);
         if (action?.type === 'bet' && phase === 'ready' && ids.includes(id) && BETS.includes(Number(action.pct)) && !(Number(action.pct) === 100 && allInLocked(id))) {
           bets.set(id, Number(action.pct));
-          const first = !picked.has(id);
-          picked.add(id);
-          phoneReady(id);
-          if (first) hostReady();
+          setPicked(id);
         }
       },
       bot(_id, view) {

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ControllerViewProps, GameClientModule, HostViewProps, PlayerInfo, Translate } from '@up/sdk';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { ControllerViewProps, GameClientModule, HostViewProps, Translate } from '@up/sdk';
 import { Avatar, Confetti, HostHeader, PhoneWait, sfx, useServerNow, vibrate } from '@up/ui';
 import { STEP, fallAt, floor2, heatAt, multAt } from './curve';
 import { allBusted, arrivalAt, flowFraction, tallyAt, totalAt, type TallyData, type TallyRound } from './tally';
@@ -20,7 +20,14 @@ function mix(a: string, b: string, f: number) {
 }
 
 /** Risiko-Farbe: 0 = grün … 1 = rot */
-const HEAT_STOPS = ['#2E9E5B', '#E3C23A', '#F08A2E', '#E0393E'];
+const HEAT_STOPS = ['#3DDC84', '#FFD447', '#FF9F43', '#FF3B4E'];
+/** Dieselben Stufen ganz dunkel: Hintergrund des Spielbildschirms */
+const HEAT_DARK = ['#0B2B27', '#2C2410', '#351C10', '#3B0F1C'];
+function heatDark(h: number) {
+  const f = Math.max(0, Math.min(1, h)) * (HEAT_DARK.length - 1);
+  const i = Math.min(HEAT_DARK.length - 2, Math.floor(f));
+  return mix(HEAT_DARK[i], HEAT_DARK[i + 1], f - i);
+}
 function heatColor(h: number) {
   const f = Math.max(0, Math.min(1, h)) * (HEAT_STOPS.length - 1);
   const i = Math.min(HEAT_STOPS.length - 2, Math.floor(f));
@@ -30,19 +37,15 @@ function heatColor(h: number) {
 }
 
 /** Leiste grün → rot mit Zeiger */
-function RiskGauge({ heat, width, label }: { heat: number; width: number; label: string }) {
+function RiskGauge({ heat, width, label, size = 15 }: { heat: number; width: number; label: string; size?: number }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-      <span style={{ fontSize: 15, fontWeight: 800, color: '#fff', textShadow: '0 1px 3px rgba(0,0,0,.6)' }}>{label}</span>
+      <span style={{ fontSize: size, fontWeight: 800, color: '#fff', textShadow: '0 1px 3px rgba(0,0,0,.6)' }}>{label}</span>
       <div style={{ position: 'relative', width, height: 14, borderRadius: 7, background: `linear-gradient(90deg, ${HEAT_STOPS.join(', ')})`, boxShadow: '0 0 0 2px rgba(0,0,0,.35)' }}>
         <div style={{ position: 'absolute', top: -7, left: `${(Math.max(0, Math.min(1, heat)) * 100).toFixed(1)}%`, width: 6, height: 28, marginLeft: -3, borderRadius: 3, background: '#fff', boxShadow: `0 0 0 2px #110D24, 0 0 12px ${heatColor(heat)}`, transition: 'left .25s linear' }} />
       </div>
     </div>
   );
-}
-
-function info(view: any, t: Translate) {
-  return `${t('round', { n: view.round, total: view.total })}${view.mult > 1 ? ' · ' + t('double') : ''}`;
 }
 
 /* ================= TV ================= */
@@ -76,82 +79,167 @@ function Host(props: HostViewProps) {
   return null;
 }
 
+/* ---------- Spielbildschirm: Kurve über den ganzen Fernseher, rechts die Übersicht ---------- */
+
+const NIGHT = '#15102E';
+const SAFE_DARK = HEAT_DARK[0];
+
+/** Vollflächige Bühne (über den üblichen Rand hinaus) mit ruhiger Farbe und sanftem Licht von unten */
+function FullStage({ bg, glow, glowX, glowA, shake, children }: { bg: string; glow: string; glowX: number; glowA: number; shake?: boolean; children: ReactNode }) {
+  const a = Math.round(glowA * 255).toString(16).padStart(2, '0');
+  return (
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: bg }}>
+      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: `radial-gradient(circle 900px at ${glowX.toFixed(0)}px 720px, ${glow}${a}, ${glow}00)` }} />
+      <div style={{ position: 'absolute', inset: 0, animation: shake ? 'upShake .6s ease-out' : undefined }}>{children}</div>
+    </div>
+  );
+}
+
+/** Große Zeile oben links */
+function BigLine({ text, size, sub, subSize = 27, falling }: { text: string; size: number; sub?: string; subSize?: number; falling?: boolean }) {
+  return (
+    <div style={{ position: 'absolute', left: 48, top: 30, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', whiteSpace: 'nowrap' }}>
+      <div className="display" style={{ display: 'flex', alignItems: 'center', gap: 18, fontWeight: 800, fontSize: size, lineHeight: 1, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums' }}>
+        <span>{text}</span>
+        {falling && <svg width="60" height="50" viewBox="0 0 64 54" aria-hidden="true"><path d="M6 6H58L32 48Z" fill="#fff" stroke="#fff" strokeWidth="5" strokeLinejoin="round" /></svg>}
+      </div>
+      {sub && <span style={{ marginTop: 8, fontSize: subSize, lineHeight: 1.25, fontWeight: 700 }}>{sub}</span>}
+    </div>
+  );
+}
+
+/** Eine Zeile in der Spielerliste */
+interface Row { id: string; text: string; color?: string; big?: boolean; gone?: boolean }
+
+/** Übersicht rechts: Runde, Risiko, Anzahl und (im sichtbaren Modus) die Spieler */
+function SidePanel({ view, t, player, heat, count, label, rows, grid, best, dots, note }: {
+  view: any; t: Translate; player: HostViewProps['player']; heat?: number | null; count: number; label: string;
+  /** wenige Spieler: Namen in dieser Reihenfolge */
+  rows?: Row[];
+  /** viele Spieler: nur Bilder */
+  grid?: { ids: string[]; gone?: boolean };
+  best?: { id: string; text: string }[];
+  dots?: { on: number; total: number };
+  note?: string;
+}) {
+  const rowH = rows ? Math.min(52, Math.floor(450 / Math.max(1, rows.length))) : 0;
+  const gridMax = best?.length ? 25 : 40;
+  // feste Reihenfolge im Aufbau, nur die Position ändert sich – so gleiten die Zeilen beim Umsortieren
+  const stable = rows ? [...rows].sort((a, b) => (a.id < b.id ? -1 : 1)) : [];
+  return (
+    <aside style={{ position: 'absolute', right: 32, top: 32, width: 284, maxHeight: 632, overflow: 'hidden', padding: '20px 22px 18px', borderRadius: 24, background: 'rgba(14,10,32,.72)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: 20, lineHeight: '26px', fontWeight: 700, whiteSpace: 'nowrap' }}>
+        <span>{t('round', { n: view.round, total: view.total })}</span>
+        {view.mult > 1 && <span style={{ color: 'var(--yellow)' }}>{t('panel.double')}</span>}
+      </div>
+      {heat != null && <RiskGauge heat={heat} width={164} size={20} label={t('risk.label')} />}
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, whiteSpace: 'nowrap' }}>
+        <span className="display" style={{ fontWeight: 800, fontSize: 46, lineHeight: '44px', fontVariantNumeric: 'tabular-nums' }}>{count}</span>
+        <span style={{ fontSize: 22, lineHeight: '28px', fontWeight: 700 }}>{label}</span>
+      </div>
+      {rows && (
+        <div style={{ position: 'relative', flex: 'none', height: rowH * rows.length }}>
+          {stable.map((r) => {
+            const p = player(r.id);
+            if (!p) return null;
+            return (
+              <div key={r.id} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: rowH, transform: `translateY(${rows.indexOf(r) * rowH}px)`, transition: 'transform .5s cubic-bezier(.3,1,.4,1)', display: 'flex', alignItems: 'center', gap: 12, opacity: r.gone ? 0.72 : 1 }}>
+                <span style={{ display: 'inline-flex', filter: r.gone ? 'grayscale(1)' : undefined }}><Avatar player={p} size={Math.min(42, rowH - 6)} flat /></span>
+                <b style={{ flex: 1, minWidth: 0, fontSize: 21, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</b>
+                {r.text && <b style={{ flex: 'none', fontSize: r.big ? 23 : 20, fontWeight: 800, color: r.color, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{r.text}</b>}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {grid && grid.ids.length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', filter: grid.gone ? 'grayscale(1)' : undefined, opacity: grid.gone ? 0.72 : 1 }}>
+          {grid.ids.slice(0, gridMax).map((id) => { const p = player(id); return p ? <Avatar key={id} player={p} size={41} flat /> : null; })}
+          {grid.ids.length > gridMax && <b style={{ fontSize: 20 }}>+{grid.ids.length - gridMax}</b>}
+        </div>
+      )}
+      {best && best.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <b style={{ fontSize: 20, lineHeight: '26px' }}>{t('panel.best')}</b>
+          {best.map((x) => {
+            const p = player(x.id);
+            return p ? (
+              <div key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 21 }}>
+                <Avatar player={p} size={40} flat />
+                <b style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</b>
+                <b style={{ fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{x.text}</b>
+              </div>
+            ) : null;
+          })}
+        </div>
+      )}
+      {dots && dots.total <= 30 && (
+        <div aria-hidden="true" style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          {Array.from({ length: dots.total }, (_, i) => <span key={i} style={{ width: 32, height: 32, borderRadius: '50%', background: i < dots.on ? '#fff' : 'transparent', border: `3px solid ${i < dots.on ? '#fff' : '#8F88B8'}` }} />)}
+        </div>
+      )}
+      {note && <span style={{ fontSize: 20, lineHeight: '27px' }}>{note}</span>}
+    </aside>
+  );
+}
+
+/** Ab so vielen Spielern: Bilder statt Namen in der Liste, Punkte statt Bilder auf der Kurve */
+const LIST_MAX = 12;
+const MARK_MAX = 10;
+
 function HostReady({ view, t, player }: HostViewProps) {
   const now = useServerNow(100);
   const s = Math.max(0, Math.ceil((view.startAt - now) / 1000));
-  const waiting = (view.waiting ?? []) as string[];
-  const total = ((view.players ?? []) as string[]).length;
+  const ids = view.players as string[];
+  const waiting = view.waiting as string[];
+  const open = view.mode === 'open';
+  const first = !view.canBet;
+  const ready = ids.length - (view.waitingCount ?? 0);
   useEffect(() => {
     if (s > 0) sfx.play('beep', { always: true });
   }, [s]);
+  const free = ((view.free ?? 100) * view.mult).toLocaleString(LOCALE);
   return (
-    <>
-      <HostHeader title={t('title')} color={PINK} info={info(view, t)} />
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
-        {view.mult > 1 && <span className="up-tag anim-pop" style={{ background: 'var(--yellow)', color: '#110D24', fontSize: 28 }}>{t('double')}</span>}
-        <span key={s} className="display anim-pop" style={{ fontSize: 150, fontWeight: 800, lineHeight: 1 }}>{s || '…'}</span>
-        {!view.canBet ? (
-          <p className="muted" style={{ fontSize: 26 }}>{t('ready.text')}</p>
-        ) : waiting.length > 0 ? (
-          <>
-            <span className="display" style={{ fontSize: 54, fontWeight: 800, color: 'var(--yellow)', textShadow: '0 0 30px rgba(255,212,71,.55)', animation: 'upBeat 1s ease-in-out infinite' }}>{t('ready.betBig')}</span>
-            {total > 1 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'center', maxWidth: 1000 }}>
-                <span className="muted" style={{ fontSize: 20, fontWeight: 700 }}>{t('ready.waiting')}</span>
-                {waiting.slice(0, 24).map((id) => {
-                  const p = player(id);
-                  return p ? <span key={id} className="anim-pop" style={{ animation: 'upFloat 1.2s ease-in-out infinite' }}><Avatar player={p} size={44} /></span> : null;
-                })}
-                {waiting.length > 24 && <b>+{waiting.length - 24}</b>}
-              </div>
-            )}
-          </>
-        ) : (
-          <span key="all" className="display anim-pop" style={{ fontSize: 44, fontWeight: 800, color: 'var(--green)' }}>{t('ready.allSet')}</span>
-        )}
-      </div>
-    </>
+    <FullStage bg={NIGHT} glow="#9B7BFF" glowX={480} glowA={0.16}>
+      <BigLine text={t(first ? 'ready.first' : 'ready.pick')} size={88} sub={t('ready.free', { n: free })} />
+      <span key={s} className="display anim-pop" style={{ position: 'absolute', left: 48, width: 860, top: 238, textAlign: 'center', fontWeight: 800, fontSize: 380, lineHeight: 0.95 }}>{s || '…'}</span>
+      <SidePanel view={view} t={t} player={player}
+        count={first ? ids.length : ready} label={first ? t('panel.players') : t('panel.ready', { total: ids.length })}
+        rows={open && ids.length <= LIST_MAX ? ids.map((id) => (first ? { id, text: '' } : waiting.includes(id) ? { id, text: t('panel.picking'), color: 'var(--yellow)' } : { id, text: t('panel.set'), color: '#D6D1EC' })) : undefined}
+        grid={open && ids.length > LIST_MAX ? { ids: first ? ids : waiting } : undefined}
+        dots={!open && !first ? { on: ready, total: ids.length } : undefined}
+        note={first ? t('ready.firstText') : !open ? t('ready.phoneHint') : undefined} />
+    </FullStage>
   );
 }
+
+/* Maße der Kurve: Nulllinie, Höhe, linker Start und rechter Anschlag der Spitze */
+const GROUND = 700, PLOT = 640, LEFT = 124, RIGHT = 880, SPEED = 95;
+type Box = { x: number; y: number; w: number; h: number };
+/** Mögliche Plätze für ein Ausstiegs-Bild relativ zum Punkt auf der Kurve, die besten zuerst (lieber darunter) */
+const MARK_W = 76, MARK_H = 71;
+const MARK_SPOTS: [number, number][] = (() => {
+  const out: [number, number][] = [];
+  for (const dy of [24, 50, 84, 124, 170, 220, 280, 340, -95, -120, -155, -200, -250, -300]) for (const dx of [0, -44, 44, -88, 88, -132, 132, -176, 176]) out.push([dx, dy]);
+  const cost = ([dx, dy]: [number, number]) => Math.abs(dx) * 1.3 + (dy > 0 ? dy - 24 : -75 - dy);
+  return out.sort((a, b) => cost(a) - cost(b));
+})();
 
 function HostGraph({ view, t, player, room }: HostViewProps) {
   const lang = room.lang;
   const crashed = view.screen === 'crash';
-  const boom = crashed && !view.allOut;
+  const allOut = crashed && !!view.allOut;
+  const boom = crashed && !allOut;
   const now = useServerNow(40);
   const seed: number = view.seed;
+  const ids = view.players as string[];
   const cashed = view.cashed as { id: string; m: number; t: number }[];
   const lastT = view.lastT ?? Math.max(0, ...cashed.map((c) => c.t));
-  // tNow: bis wohin die Linie durchgezogen ist
-  const tNow = !crashed ? Math.max(0, (now - view.startAt) / 1000) : view.allOut ? lastT : view.crashTime;
+  // tNow: bis wohin die Linie durchgezogen ist, tEnd: bis wohin man etwas sieht
+  const tNow = !crashed ? Math.max(0, (now - view.startAt) / 1000) : allOut ? lastT : view.crashTime;
   const tEnd = crashed ? view.crashTime : tNow;
   const m = multAt(seed, tNow);
   const fall = crashed ? 0 : fallAt(seed, tNow);
-
-  // Skalen: x = Zeit, y = Kurs ab 0 (beim Crash fällt die Linie auf 0)
-  const samples = (to: number, from = 0) => {
-    const out: [number, number][] = [];
-    for (let s = from; s < to; s += STEP) out.push([s, multAt(seed, s)]);
-    out.push([to, multAt(seed, to)]);
-    return out;
-  };
-  const shown = samples(tEnd);
-  const maxVal = Math.max(...shown.map((p) => p[1]));
-  const tMax = Math.max(10, tEnd * 1.12);
-  const yMax = Math.max(2, maxVal * 1.18);
-  const W = 860, H = 470, PAD = 48;
-  const X = (sec: number) => PAD + (sec / tMax) * (W - PAD - 24);
-  const Y = (x: number) => H - PAD - (x / yMax) * (H - PAD - 24);
-  const line = (pts: [number, number][]) => pts.map(([sec, v], i) => `${i ? 'L' : 'M'}${X(sec).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
-  const solid = samples(tNow);
-  const ticks = [0.5, 1, 2, 3, 5, 10, 20, 50, 100].filter((v) => v < yMax * 0.97);
-  const sorted = [...cashed].sort((a, b) => b.m - a.m);
-  const inIds = (view.players as string[]).filter((id) => !cashed.some((c) => c.id === id));
-  const many = view.players.length > 12;
-  // Risiko-Farbe im Hintergrund (beim Absturz: wie sie zuletzt war)
-  const heat = view.risk ? heatAt(seed, crashed ? view.crashTime : tNow) : null;
-  const heatC = heat != null ? heatColor(heat) : null;
-  const color = boom ? FALL : mix(multColor(m).startsWith('#') ? multColor(m) : '#FFFFFF', FALL, Math.min(1, fall * 1.4));
 
   // Klänge: Spannung, die immer weiter steigt – Herzschlag wird schneller, nach und nach kommen
   // Hi-Hat, Bass und eine hohe Melodie dazu. Fällt der Kurs: tiefes, schiefes Dröhnen.
@@ -188,7 +276,7 @@ function HostGraph({ view, t, player, room }: HostViewProps) {
   }, [now, crashed, tNow, fall]);
   const lastCount = useRef(cashed.length);
   useEffect(() => {
-    if (cashed.length > lastCount.current) sfx.custom((s) => [1319, 1760].forEach((f, i) => s.tone(f, 0.12, { type: 'triangle', vol: 0.12, at: i * 0.06 })));
+    if (cashed.length > lastCount.current) outSound();
     lastCount.current = cashed.length;
   }, [cashed.length]);
   useEffect(() => {
@@ -200,182 +288,162 @@ function HostGraph({ view, t, player, room }: HostViewProps) {
     });
   }, [crashed, view.allOut]);
 
+  // Kamera: Die Spitze startet ganz links und läuft nach rechts, danach zoomt das Bild heraus.
+  const speed = Math.min(SPEED, (RIGHT - LEFT) / Math.max(0.01, tEnd));
+  const X = (sec: number) => LEFT + sec * speed;
+  let peak = { t: 0, m: 1 };
+  let yMax = 2;
+  for (let s = 0; ; s += STEP) {
+    const sec = Math.min(s, tEnd);
+    const v = multAt(seed, sec);
+    if (v > peak.m) peak = { t: sec, m: v };
+    // Oben links steht die große Zahl: Liegt ein Hoch dort, wird mehr Platz nach oben gelassen
+    yMax = Math.max(yMax, v * (1.25 + (sec <= tNow ? 0.16 * Math.max(0, Math.min(1, (800 - X(sec)) / 180)) : 0)));
+    if (s >= tEnd) break;
+  }
+  const Y = (v: number) => GROUND - (v / yMax) * PLOT;
+  const points = (from: number, to: number) => {
+    const out: [number, number][] = [[X(from), Y(multAt(seed, from))]];
+    for (let s = (Math.floor(from / STEP) + 1) * STEP; s < to; s += STEP) out.push([X(s), Y(multAt(seed, s))]);
+    out.push([X(to), Y(multAt(seed, to))]);
+    return out;
+  };
+  const line = (pts: [number, number][]) => 'M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
+  const solid = line(points(0, tNow));
   const tipX = X(tNow), tipY = Y(m);
-  // Höchststand bis jetzt (am Ende: bis zum Absturz, auch auf dem grauen Teil)
-  const peak = (() => {
-    const to = crashed ? view.crashTime : tNow;
-    let best = { t: 0, m: multAt(seed, 0) };
-    for (let s = 0; s <= to; s += STEP) {
-      const v = multAt(seed, s);
-      if (v > best.m) best = { t: s, m: v };
-    }
-    const e = multAt(seed, to);
-    return e > best.m ? { t: to, m: e } : best;
-  })();
 
+  // Farbe zeigt nur das Risiko; ohne Risiko-Farbe bleibt alles ruhig violett mit gelber Linie
+  const heat = view.risk ? heatAt(seed, tNow) : null;
+  const lineC = boom ? '#FFFFFF' : allOut ? HEAT_STOPS[0] : heat != null ? heatColor(heat) : '#FFD447';
+  const bg = boom ? '#8E1730' : allOut ? SAFE_DARK : heat != null ? heatDark(heat) : NIGHT;
+  const glow = boom ? '#FF4F62' : allOut ? HEAT_STOPS[0] : heat != null ? heatColor(heat) : '#9B7BFF';
+
+  const showPeak = !allOut && peak.m > 1.05 && m < peak.m * 0.97;
+  const steps = [0.5, 1, 2, 3, 5, 10, 20, 50, 100];
+  const ticks = steps.filter((v) => {
+    const y = Y(v);
+    if (y < 226 || GROUND - y < 38 || (v < yMax / 9 && v !== 1)) return false;
+    // nicht zu eng und nicht hinter dem Raumcode unten links
+    if (v === 0.5 && (Y(0.5) - Y(1) < 42 || y > 575)) return false;
+    return !showPeak || Math.abs(y - Y(peak.m)) > 34;
+  });
+
+  // Ausgestiegene: Bild und Wert neben ihrem Punkt, ohne Linie, Zahl oder andere zu verdecken
+  const spots = useRef<{ seed: number; at: Map<string, [number, number]> }>({ seed, at: new Map() });
+  if (spots.current.seed !== seed) spots.current = { seed, at: new Map() };
+  const marks: { id: string; m: number; px: number; py: number; x: number; y: number }[] = [];
+  if (ids.length <= MARK_MAX) {
+    const boxes: Box[] = [
+      { x: 30, y: 16, w: 620, h: 204 }, { x: 954, y: 0, w: 326, h: 720 }, { x: 0, y: 596, w: 84, h: 124 }, { x: tipX - 26, y: tipY - 26, w: 52, h: 52 },
+      ...ticks.map((v) => ({ x: 60, y: Y(v) - 12, w: 56, h: 24 })),
+    ];
+    if (showPeak) boxes.push({ x: 700, y: Y(peak.m) - 34, w: 240, h: 40 });
+    const lineY = (x: number) => Y(multAt(seed, Math.max(0, Math.min(tEnd, (x - LEFT) / speed))));
+    const maxX = X(tEnd);
+    for (const c of [...cashed].sort((a, b) => a.t - b.t)) {
+      const px = X(c.t), py = Y(c.m);
+      const fits = ([dx, dy]: [number, number]) => {
+        const x = px - MARK_W / 2 + dx, y = py + dy;
+        if (x < 8 || y < 14 || y + MARK_H > 706) return false;
+        if (boxes.some((q) => x < q.x + q.w + 4 && x + MARK_W + 4 > q.x && y < q.y + q.h + 4 && y + MARK_H + 4 > q.y)) return false;
+        for (let k = Math.max(LEFT, x); k <= Math.min(maxX, x + MARK_W); k += 8) {
+          const ly = lineY(k);
+          if (dy > 0 ? ly > y - 12 : ly < y + MARK_H + 10) return false;
+        }
+        return true;
+      };
+      const kept = spots.current.at.get(c.id);
+      const spot = kept && fits(kept) ? kept : MARK_SPOTS.find(fits) ?? kept ?? [0, 24];
+      spots.current.at.set(c.id, spot);
+      const x = px - MARK_W / 2 + spot[0], y = Math.min(py + spot[1], 706 - MARK_H);
+      boxes.push({ x, y, w: MARK_W, h: MARK_H });
+      marks.push({ id: c.id, m: c.m, px, py, x, y });
+    }
+  }
+
+  // Übersicht rechts
+  const open = view.mode === 'open';
+  const secret = view.mode === 'secret';
+  const outs = [...cashed].sort((a, b) => b.m - a.m);
+  const inIds = ids.filter((id) => !cashed.some((c) => c.id === id));
+  const few = ids.length <= LIST_MAX;
+  // „Jemand ist ausgestiegen!“ im halbgeheimen Modus
+  const [ping, setPing] = useState(0);
+  const lastOut = useRef<number>(view.outCount ?? 0);
+  useEffect(() => {
+    const n = view.outCount ?? 0;
+    if (view.mode === 'half' && !crashed && n > lastOut.current) {
+      setPing((x) => x + 1);
+      outSound();
+    }
+    lastOut.current = n;
+  }, [view.outCount, view.mode, crashed]);
+
+  const inCount = open ? inIds.length : crashed ? view.bustedCount : view.inCount;
   return (
     <>
-      {crashed && view.allOut && <Confetti silent />}
-      <HostHeader title={t('title')} color={PINK} info={info(view, t)} />
-      <div style={{ flex: 1, display: 'flex', gap: 20, minHeight: 0, animation: boom ? 'upShake .6s ease-out' : undefined }}>
-        <div style={{ position: 'relative', width: W, height: H, background: '#15102E', borderRadius: 26, overflow: 'hidden' }}>
-          {/* Risiko-Farbe: Tönung und Leuchten am Rand */}
-          {heatC && (
-            <div aria-hidden="true" style={{
-              position: 'absolute', inset: 0, pointerEvents: 'none', transition: 'background .3s linear, box-shadow .3s linear',
-              background: `linear-gradient(180deg, ${heatC}55 0%, ${heatC}22 55%, ${heatC}10 100%)`,
-              boxShadow: `inset 0 0 70px 10px ${heatC}88`, opacity: crashed ? 0.45 : 1,
-            }} />
+      {allOut && <Confetti silent />}
+      <FullStage bg={bg} glow={glow} glowX={tipX} glowA={boom ? 0.5 : 0.24} shake={boom}>
+        <svg width={1280} height={720} style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
+          <defs>
+            <linearGradient id="cr-area" gradientUnits="userSpaceOnUse" x1="0" y1={Y(peak.m)} x2="0" y2="720"><stop offset="0" stopColor={lineC} stopOpacity=".42" /><stop offset="1" stopColor={lineC} stopOpacity="0" /></linearGradient>
+          </defs>
+          {ticks.map((v) => (
+            <g key={v}>
+              <line x1={LEFT} x2={1280} y1={Y(v)} y2={Y(v)} stroke="#fff" strokeOpacity=".12" strokeWidth={1.5} />
+              <text x={LEFT - 12} y={Y(v) + 7} textAnchor="end" fontSize={20} fontWeight={700} fill="#D6D1EC" fontFamily="DM Sans, sans-serif">{String(v).replace('.', lang === 'de' ? ',' : '.')}×</text>
+            </g>
+          ))}
+          <path d={`${solid}L${tipX.toFixed(1)} 720L${LEFT} 720Z`} fill="url(#cr-area)" />
+          {showPeak && (
+            <>
+              <line x1={X(peak.t) + 14} x2={936} y1={Y(peak.m)} y2={Y(peak.m)} stroke="#fff" strokeOpacity=".6" strokeWidth={2} strokeDasharray="3 9" strokeLinecap="round" />
+              <text x={936} y={Y(peak.m) - 13} textAnchor="end" fontSize={20} fontWeight={700} fill="#fff" fontFamily="DM Sans, sans-serif">{t('graph.peak', { m: fmt(peak.m, lang) })}</text>
+            </>
           )}
-          <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
-            <defs>
-              <linearGradient id="cr-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={color} stopOpacity=".35" /><stop offset="1" stopColor="#15102E" stopOpacity="0" /></linearGradient>
-            </defs>
-            {ticks.map((v) => (
-              <g key={v}>
-                <line x1={PAD} x2={W - 24} y1={Y(v)} y2={Y(v)} stroke={v === 1 ? '#4A4378' : '#262048'} strokeDasharray={v === 1 ? '6 6' : undefined} strokeWidth={v === 1 ? 2 : 1} />
-                <text x={PAD - 8} y={Y(v) + 5} textAnchor="end" fontSize={14} fontWeight={700} fill="#8F88B8" fontFamily="DM Sans, sans-serif">{String(v).replace('.', lang === 'de' ? ',' : '.')}×</text>
-              </g>
-            ))}
-            <path d={`${line(solid)} L${tipX} ${H - PAD} L${X(0)} ${H - PAD} Z`} fill="url(#cr-fill)" />
-            {/* Höchststand: gestrichelte Linie mit Wert */}
-            {peak.m > 1.005 && (
-              <g opacity={0.9}>
-                <line x1={PAD} x2={W - 24} y1={Y(peak.m)} y2={Y(peak.m)} stroke="#FFD447" strokeWidth={2} strokeDasharray="8 7" />
-                <circle cx={X(peak.t)} cy={Y(peak.m)} r={6} fill="#FFD447" />
-                <text x={W - 30} y={Y(peak.m) - 8} textAnchor="end" fontSize={17} fontWeight={800} fill="#FFD447" stroke="#15102E" strokeWidth={6} paintOrder="stroke" fontFamily="DM Sans, sans-serif">{t('graph.peak', { m: fmt(peak.m, lang) })}</text>
-              </g>
-            )}
-            <path d={line(solid)} fill="none" stroke={color} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 ${8 + fall * 10}px ${color})` }} />
-            {crashed && view.allOut && (
-              <>
-                <path d={line(samples(view.crashTime, tNow))} fill="none" stroke="#8F88B8" strokeWidth={4} strokeDasharray="8 8" />
-                <line x1={X(view.crashTime)} x2={X(view.crashTime)} y1={Y(view.crashAt)} y2={Y(0)} stroke="#8F88B8" strokeWidth={4} strokeDasharray="8 8" />
-              </>
-            )}
-            {boom ? (
-              <>
-                {/* Absturz: senkrecht auf 0 */}
-                <line x1={tipX} x2={tipX} y1={tipY} y2={Y(0)} stroke={FALL} strokeWidth={6} strokeLinecap="round" style={{ filter: `drop-shadow(0 0 14px ${FALL})`, strokeDasharray: 600, animation: 'crDrop .35s ease-in both' }} />
-                <g transform={`translate(${tipX} ${Y(0) - 6})`}>
-                  <polygon points="0,-44 12,-14 42,-20 20,4 34,34 4,20 -18,42 -16,10 -44,0 -14,-12" fill="#FF9F43" style={{ filter: 'drop-shadow(0 0 20px #FF3B4E)', animation: 'upPop .4s ease-out .3s both' }} />
-                  <circle r={14} fill="#FFD447" style={{ animation: 'upPop .4s ease-out .3s both' }} />
-                </g>
-              </>
-            ) : !crashed ? (
-              <circle cx={tipX} cy={tipY} r={11} fill="#fff" style={{ filter: `drop-shadow(0 0 14px ${color})` }} />
-            ) : (
-              <circle cx={X(view.crashTime)} cy={Y(0)} r={9} fill="#8F88B8" />
-            )}
-          </svg>
-          {/* Ausgestiegene auf der Kurve */}
-          {!many && cashed.map((c) => {
-            const p = player(c.id);
-            if (!p) return null;
-            return (
-              <div key={c.id} className="anim-pop" style={{ position: 'absolute', left: X(c.t), top: Y(c.m), transform: 'translate(-50%, -115%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-                <Avatar player={p} size={36} />
-                <span style={{ background: '#110D24', borderRadius: 8, padding: '0 6px', fontSize: 13, fontWeight: 800, color: multColor(c.m) }}>{fmt(c.m, lang)}</span>
+          {marks.map((k) => <line key={k.id} x1={k.px} y1={k.py} x2={k.x + MARK_W / 2} y2={k.y > k.py ? k.y : k.y + MARK_H} stroke="#fff" strokeOpacity=".5" strokeWidth={2} />)}
+          {allOut && <path d={`${line(points(tNow, tEnd))}L${X(tEnd).toFixed(1)} 720`} fill="none" stroke="#B8B2D9" strokeWidth={5} strokeDasharray="4 13" strokeLinecap="round" strokeLinejoin="round" />}
+          <path d={solid} fill="none" stroke={lineC} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
+          {/* Absturz: senkrecht aus dem Bild */}
+          {boom && <line x1={tipX} x2={tipX} y1={tipY} y2={740} stroke={lineC} strokeWidth={9} strokeLinecap="round" strokeDasharray={600} style={{ animation: 'crDrop .35s ease-in both' }} />}
+          {cashed.map((c) => <circle key={c.id} cx={X(c.t)} cy={Y(c.m)} r={6.5} fill="#fff" stroke="#110D24" strokeWidth={3} />)}
+          {!crashed && <circle cx={tipX} cy={tipY} r={16} fill="#fff" stroke={lineC} strokeWidth={6} />}
+        </svg>
+        {marks.map((k) => {
+          const p = player(k.id);
+          return p ? (
+            <div key={k.id} style={{ position: 'absolute', left: k.x, top: k.y, width: MARK_W }}>
+              <div className="anim-pop" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                <Avatar player={p} size={44} flat />
+                <b style={{ marginTop: 1, fontSize: 20, lineHeight: '25px', fontWeight: 800, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', textShadow: '0 0 6px #110D24, 0 0 6px #110D24' }}>{fmt(k.m, lang)}</b>
               </div>
-            );
-          })}
-          <div style={{ position: 'absolute', left: PAD + 16, top: 18, display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span className="display" style={{ fontSize: 84 + fall * 14, fontWeight: 800, lineHeight: 1, color: boom ? FALL : color, fontVariantNumeric: 'tabular-nums', textShadow: '0 6px 0 rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', gap: 10 }}>
-              {boom ? t('crash.at', { m: fmt(view.crashAt, lang) }) : fmt(m, lang)}
-              {!crashed && fall > 0.2 && <span style={{ fontSize: 54, animation: 'upBeat .4s ease-in-out infinite' }}>▼</span>}
-            </span>
-            {!crashed && <span className="muted" style={{ fontSize: 20, fontWeight: 700 }}>{t('run.points', { n: Math.floor((view.free ?? 100) * m * view.mult) })}</span>}
-            {crashed && view.allOut && <span style={{ fontSize: 22, fontWeight: 700 }}>{t('crash.allOut', { m: fmt(view.crashAt, lang) })}</span>}
+            </div>
+          ) : null;
+        })}
+        {boom ? <BigLine text={t('crash.title')} size={148} sub={t('crash.by', { m: fmt(view.crashAt, lang) })} subSize={46} />
+          : allOut ? <BigLine text={t('crash.outTitle')} size={104} sub={t('crash.outText', { m: fmt(view.crashAt, lang) })} />
+            : <BigLine text={fmt(m, lang)} size={148} falling={fall > 0.2} sub={t('run.points', { n: Math.floor((view.free ?? 100) * m * view.mult).toLocaleString(LOCALE) })} />}
+        {ping > 0 && !crashed && (
+          <div key={ping} role="status" style={{ position: 'absolute', left: 48, width: 860, top: 632, display: 'flex', justifyContent: 'center', animation: 'upFade 1s ease-in 2.2s reverse forwards' }}>
+            <b style={{ padding: '8px 20px', borderRadius: 14, background: '#fff', color: '#110D24', fontSize: 24, fontWeight: 800, animation: 'upPop .4s ease-out both' }}>{t('anon.someone')}</b>
           </div>
-          {heat != null && !crashed && (
-            <div style={{ position: 'absolute', right: 30, bottom: PAD + 14, background: 'rgba(17,13,36,.7)', borderRadius: 14, padding: '10px 14px' }}>
-              <RiskGauge heat={heat} width={200} label={t('risk.label')} />
-            </div>
-          )}
-        </div>
-
-        {view.mode !== 'open' ? <AnonSide view={view} t={t} crashed={crashed} fall={fall} /> : (
-        <aside style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <section className="up-card" style={{ padding: 14, borderRadius: 22 }}>
-            <h2 style={{ fontSize: 18, marginBottom: 8 }}>{crashed ? t('side.busted', { n: view.busted.length }) : t('side.in', { n: inIds.length })}</h2>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {(crashed ? (view.busted as string[]) : inIds).slice(0, 30).map((id) => {
-                const p = player(id);
-                return p ? <span key={id} style={{ position: 'relative', filter: crashed ? 'grayscale(1)' : undefined, opacity: crashed ? 0.6 : 1, animation: crashed ? undefined : `upFloat ${fall > 0.2 ? '.5s' : '1.6s'} ease-in-out infinite` }}><Avatar player={p} size={many ? 28 : 40} />{crashed && <span style={{ position: 'absolute', right: -4, bottom: -4, fontSize: 16, color: '#FF3B4E', fontWeight: 900 }}>✖</span>}</span> : null;
-              })}
-              {(crashed ? view.busted.length : inIds.length) > 30 && <b>+{(crashed ? view.busted.length : inIds.length) - 30}</b>}
-            </div>
-          </section>
-          <section className="up-card" style={{ padding: 14, borderRadius: 22, flex: 1, minHeight: 0, overflow: 'hidden' }}>
-            <h2 style={{ fontSize: 18, marginBottom: 8 }}>{t('side.out')}</h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {sorted.slice(0, 8).map((c) => {
-                const p: PlayerInfo | undefined = player(c.id);
-                return p ? (
-                  <div key={c.id} className="anim-up" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Avatar player={p} size={30} />
-                    <b style={{ flex: 1, fontSize: 16, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</b>
-                    <b className="display" style={{ fontSize: 17, color: multColor(c.m) }}>{fmt(c.m, lang)}</b>
-                  </div>
-                ) : null;
-              })}
-              {sorted.length > 8 && <span className="faint">+{sorted.length - 8}</span>}
-            </div>
-          </section>
-        </aside>
         )}
-      </div>
+        <SidePanel view={view} t={t} player={player} heat={crashed ? null : heat}
+          count={secret || allOut ? ids.length : inCount} label={t(secret ? 'panel.players' : allOut ? 'panel.saved' : boom ? 'panel.busted' : 'panel.in')}
+          rows={open && few ? [
+            ...inIds.map((id) => ({ id, text: boom ? t('panel.gone') : '', color: '#FF9AA5', gone: boom })),
+            ...outs.map((c) => ({ id: c.id, text: fmt(c.m, lang), big: true })),
+          ] : undefined}
+          grid={open && !few ? { ids: allOut ? ids : inIds, gone: boom } : undefined}
+          best={open && !few ? outs.slice(0, 3).map((c) => ({ id: c.id, text: fmt(c.m, lang) })) : undefined}
+          dots={view.mode === 'half' ? { on: allOut ? ids.length : inCount, total: ids.length } : undefined}
+          note={view.mode === 'half' && boom ? t('anon.who') : undefined} />
+      </FullStage>
     </>
   );
 }
 
-/** Halbgeheim: nur Anzahlen; geheim: gar nichts */
-function AnonSide({ view, t, crashed, fall }: { view: any; t: Translate; crashed: boolean; fall: number }) {
-  const half = view.mode === 'half';
-  const [ping, setPing] = useState(0);
-  const lastOut = useRef(view.outCount ?? 0);
-  useEffect(() => {
-    if (!half || crashed) return;
-    if ((view.outCount ?? 0) > lastOut.current) {
-      setPing((n) => n + 1);
-      sfx.custom((s) => [1319, 1760].forEach((f, i) => s.tone(f, 0.12, { type: 'triangle', vol: 0.12, at: i * 0.06 })));
-    }
-    lastOut.current = view.outCount ?? 0;
-  }, [view.outCount, half, crashed]);
-  const total = (view.players as string[]).length;
-  return (
-    <aside style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <section className="up-card" style={{ padding: 18, borderRadius: 22, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center' }}>
-        {half ? (
-          crashed ? (
-            <>
-              <span className="display" style={{ fontSize: 80, fontWeight: 800, lineHeight: 1, color: view.bustedCount ? '#FF3B4E' : 'var(--green)' }}>{view.bustedCount}</span>
-              <b style={{ fontSize: 20 }}>{t('anon.busted', { n: view.bustedCount, total })}</b>
-              <span className="muted" style={{ fontSize: 16 }}>{t('anon.who')}</span>
-            </>
-          ) : (
-            <>
-              <span className="muted" style={{ fontSize: 18, fontWeight: 700 }}>{t('anon.in')}</span>
-              <span key={view.inCount} className="display" style={{ fontSize: 96, fontWeight: 800, lineHeight: 1, animation: `upPop .4s ease-out, upFloat ${fall > 0.2 ? '.5s' : '1.6s'} ease-in-out .4s infinite` }}>{view.inCount}</span>
-              <span className="muted" style={{ fontSize: 16 }}>{t('anon.of', { total })}</span>
-            </>
-          )
-        ) : (
-          <>
-            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#8F88B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.6C3.8 8.3 2 12 2 12s3.5 6 10 6c1.7 0 3.2-.4 4.5-1" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg>
-            <b style={{ fontSize: 22 }}>{t('anon.secret')}</b>
-            <span className="muted" style={{ fontSize: 16 }}>{t('anon.secretText')}</span>
-          </>
-        )}
-      </section>
-      {half && !crashed && ping > 0 && (
-        <div key={ping} role="status" className="display" style={{ alignSelf: 'center', background: 'var(--green)', color: '#110D24', fontWeight: 800, fontSize: 22, padding: '10px 18px', borderRadius: 16, boxShadow: '0 5px 0 var(--green-d)', animation: 'upPop .4s ease-out both, upFade 1s ease-in 2.2s reverse forwards' }}>
-          {t('anon.someone')}
-        </div>
-      )}
-    </aside>
-  );
-}
+const outSound = () => sfx.custom((s) => [1319, 1760].forEach((f, i) => s.tone(f, 0.12, { type: 'triangle', vol: 0.12, at: i * 0.06 })));
 
 /* ---------------- Auszählung am Ende ---------------- */
 
@@ -771,7 +839,7 @@ function BetPicker({ view, t, send, now }: { view: any; t: Translate; send: (a: 
       {view.mult > 1 && <span className="up-tag" style={{ alignSelf: 'flex-start', background: 'var(--yellow)', color: '#110D24' }}>{t('double')}</span>}
       <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
         <h2 style={{ fontSize: 24, color: remind ? 'var(--yellow)' : undefined }}>{remind ? t('bet.pickNow') : t('bet.title')}</h2>
-        <p className="muted" style={{ fontSize: 15 }}>{t('bet.text', { n: free.toLocaleString(LOCALE) })}</p>
+        <p className="muted" style={{ fontSize: 15 }}>{t(view.money > 0 ? 'bet.text' : 'bet.noMoney', { n: free.toLocaleString(LOCALE) })}</p>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
         {opts.filter((o) => o.pct > 0).map((o) => btn(o))}

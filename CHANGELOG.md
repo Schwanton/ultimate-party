@@ -2,6 +2,12 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.76.0
+
+- **Cash Out or Crash Out: neuer Spielbildschirm:** Die Kurve füllt jetzt den ganzen Fernseher und startet ganz links. Der Hintergrund zeigt das Risiko von Grün bis Rot, beim Crash wird alles rot
+- **Cash Out or Crash Out: Übersicht rechts:** Runde, Risiko und alle Spieler stehen in einem Feld am rechten Rand. Wer noch drin ist, steht oben, darunter die Ausgestiegenen vom höchsten zum niedrigsten Kurs. Bei mehr als 12 Spielern gibt es Bilder und die drei besten Ausstiege
+- **Cash Out or Crash Out: niemand verrät mehr, dass er pleite ist:** Wer kein Geld hat, gilt vor der Runde erst nach ein paar zufälligen Sekunden als bereit. In „Halbgeheim“ und „Geheim“ zeigt der Fernseher vor der Runde nur noch, wie viele bereit sind
+
 ## 0.75.1
 
 - **Mic Drop: Duelle in zufälliger Reihenfolge:** Die beiden Fragen einer Person kommen nicht mehr direkt nacheinander dran. Nur in ganz kleinen Runden (3 oder 4 Spieler) lässt sich das nicht ganz vermeiden
