@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.92.1
+
+- **Montagsmaler, fair auch wenn jemand geht:** Wer nicht mehr dabei ist, zählt nicht mehr als „nicht erraten“. Wer malt, bekommt dadurch wieder die vollen Punkte
+
 ## 0.92.0
 
 - **Tank Trouble liegt besser in der Hand:** Der Feuer-Knopf in der Mitte ist weg. Der rechte Daumen zielt und schießt jetzt mit demselben Stick: ziehen, zielen, loslassen. Kurz tippen schießt noch einmal in dieselbe Richtung

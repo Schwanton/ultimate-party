@@ -133,6 +133,8 @@ export default {
       return members.filter((id) => id !== drawer);
     }
     const hasSolved = (id: string) => solved.some((s) => s.id === id);
+    /** Wer zählt als Ratende*r? Wer weg ist, zählt nicht mit – außer das Wort war schon erraten. */
+    const present = (ids: string[]) => ids.filter((id) => connected(id) || hasSolved(id));
     const canGuess = (id: string) => guessers().includes(id) && !hasSolved(id) && !(teamMode && (teamWon || stolenBy != null));
 
     /* ---------------- Wörter ---------------- */
@@ -254,7 +256,7 @@ export default {
       const max = LEVEL_POINTS[word?.level ?? 2] ?? 800;
       let drawerPoints = 0;
       if (!teamMode) {
-        const eligible = members.filter((id) => id !== drawer).length || 1;
+        const eligible = present(members.filter((id) => id !== drawer)).length || 1;
         drawerPoints = cheat ? 0 : round10(max * 0.8 * (solved.length / eligible));
         if (drawerPoints) scores.add(drawer, drawerPoints);
       }
@@ -264,7 +266,7 @@ export default {
       });
       // Statistik: schnellster Treffer je Person, Bilder, die niemand erkannt hat
       for (const s of solved) fastest.set(s.id, Math.min(fastest.get(s.id) ?? Infinity, s.ms));
-      if (!solved.length && !cheat && strokes.length) unsolved.set(drawer, Math.max(unsolved.get(drawer) ?? 0, guessers().length));
+      if (!solved.length && !cheat && strokes.length) unsolved.set(drawer, Math.max(unsolved.get(drawer) ?? 0, present(guessers()).length));
       phase = 'reveal';
       revealView = { drawerPoints, cheat };
       broadcast();
@@ -392,7 +394,7 @@ export default {
         case 'reveal':
           return {
             screen: 'reveal', ...common(), word: word?.word, strokes, drawerId: drawer, drawingTeam,
-            solved, missed: (teamMode ? [] : members.filter((id) => id !== drawer && !hasSolved(id))),
+            solved, missed: (teamMode ? [] : members.filter((id) => id !== drawer && connected(id) && !hasSolved(id))),
             drawerPoints: revealView.drawerPoints, cheat: revealView.cheat, stolenBy, teamWon, emotes,
           };
         case 'scores':
@@ -422,7 +424,7 @@ export default {
           const timing = { deadline: timer?.deadline, duration: timer?.duration };
           const shared = { ...base, ...timing, phase, round, strokes, drawerId: drawer, drawingTeam, stolenBy, teamWon };
           if (id === drawer) {
-            return { screen: 'draw', ...shared, input: phase === 'draw', word: word?.word, solved: solved.length, total: guessers().length || members.length - 1 };
+            return { screen: 'draw', ...shared, input: phase === 'draw', word: word?.word, solved: solved.length, total: present(guessers()).length || members.length - 1 };
           }
           if (hasSolved(id) || (teamMode && (teamWon || stolenBy != null))) {
             const mine = solved.find((s) => s.id === id);
