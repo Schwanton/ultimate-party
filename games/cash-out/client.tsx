@@ -322,7 +322,9 @@ function HostGraph({ view, t, player, room }: HostViewProps) {
   const showPeak = peak.m > 1.005;
   const peakY = Y(peak.m);
   const top = boom ? 254 : 226; // Unterkante der großen Schrift oben links
-  const peakFrom = peakY < top ? 670 : LEFT; // nicht durch die große Zahl oben links
+  // Volle Breite; nur auf Höhe der zweiten Zeile oben links beginnt sie erst rechts neben der Schrift.
+  // Spitzen unter dieser Schrift liegen durch die Kamera immer tiefer, die Linie erreicht sie also stets.
+  const peakFrom = allOut ? LEFT : boom ? (peakY < 242 ? 400 : LEFT) : peakY < 222 ? 600 : LEFT;
   const peakLift = Math.max(13, 28 - Math.max(0, tipY - peakY)); // Schrift über dem Punkt an der Spitze
   const steps = [0.5, 1, 2, 3, 5, 10, 20, 50, 100];
   const ticks = steps.filter((v) => {

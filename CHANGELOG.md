@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.79.1
+
+- **Cash Out or Crash Out:** Die Linie mit dem Höchststand reicht jetzt immer bis zur Spitze der Kurve
+
 ## 0.79.0
 
 - **Neue Siegerehrung in allen Spielen mit Treppchen:** Die Plätze erscheinen von hinten, dann kommen Platz 3, Platz 2, ein Trommelwirbel und der Sieger. Alle Punkte sind jetzt gut lesbar, auch ab Platz 4. Bei Gleichstand teilt ihr euch eine Stufe
