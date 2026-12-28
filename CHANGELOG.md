@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.94.2
+
+- **Montagsmaler, gutes Malen lohnt sich:** Wer malt, bekommt jetzt mehr Punkte, je schneller die anderen das Bild erkennen. Erkennen es alle erst kurz vor Schluss, gibt es weniger. Die Punkte fürs Raten bleiben gleich
+
 ## 0.94.1
 
 - **Montagsmaler, faire Teams auch bei ungerader Zahl:** Das kleinere Team hat jetzt mehr Zeit zum Malen, zum Beispiel 107 statt 80 Sekunden bei 3 gegen 2. Der Fernseher und die Handys zeigen es vor der Runde an

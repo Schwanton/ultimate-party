@@ -31,6 +31,13 @@ const MAX_STROKES = 500;
 const MAX_POINTS = 40000;
 const LEVEL_POINTS: Record<number, number> = { 1: 600, 2: 800, 3: 1000 };
 const FIRST_BONUS = 100;
+/**
+ * Punkte fürs Malen: Jeder Treffer zählt umso mehr, je mehr Zeit noch übrig war (Rest 0 bis 1),
+ * geteilt durch die Zahl der Ratenden. Leichte Wörter zählen etwas weniger, schwere etwas mehr,
+ * damit keine Stufe klar im Vorteil ist.
+ */
+const DRAWER_LEVEL: Record<number, number> = { 1: 0.95, 2: 1, 3: 1.05 };
+const drawerHit = (level: number, rest: number) => (LEVEL_POINTS[level] ?? 800) * (DRAWER_LEVEL[level] ?? 1) * (0.3 + 0.85 * rest);
 /** Team-Modus: Höchstens so viel mehr Malzeit bekommt das kleinere Team (Anteil) */
 const MAX_EXTRA_TIME = 0.5;
 const T = { intro: 8, pick: 12, steal: 15, reveal: 7, scores: 7 };
@@ -91,6 +98,8 @@ export default {
     let roundTime = drawTime;
     /** Wer hat's erraten (Reihenfolge), mit Zeit und Punkten */
     let solved: { id: string; ms: number; points: number }[] = [];
+    /** Restzeit (0 bis 1) bei jedem Treffer, für die Punkte fürs Malen */
+    let hitRests: number[] = [];
     let stolenBy: number | null = null;
     let teamWon = false;
     let reporters = new Set<string>();
@@ -220,6 +229,7 @@ export default {
       live = null;
       revealed = [];
       solved = [];
+      hitRests = [];
       stolenBy = null;
       teamWon = false;
       reporters = new Set();
@@ -279,11 +289,10 @@ export default {
       timer?.cancel();
       hintTimers.forEach((h) => h.cancel());
       const cheat = cheated();
-      const max = LEVEL_POINTS[word?.level ?? 2] ?? 800;
       let drawerPoints = 0;
       if (!teamMode) {
         const eligible = present(members.filter((id) => id !== drawer)).length || 1;
-        drawerPoints = cheat ? 0 : round10(max * 0.8 * (solved.length / eligible));
+        drawerPoints = cheat ? 0 : round10(hitRests.reduce((sum, rest) => sum + drawerHit(word?.level ?? 2, rest), 0) / eligible);
         if (drawerPoints) scores.add(drawer, drawerPoints);
       }
       gallery.push({
@@ -368,6 +377,7 @@ export default {
           const frac = Math.max(0, (timer!.deadline - now) / timer!.duration);
           const pts = round10(max * (0.35 + 0.65 * frac)) + (solved.length === 0 ? FIRST_BONUS : 0);
           solved.push({ id, ms, points: pts });
+          hitRests.push(frac);
           scores.add(id, pts);
         }
         toast = { n: ++feedN, id };
@@ -448,7 +458,7 @@ export default {
           if (id === drawer) {
             return {
               screen: 'pick', ...base, input: true, deadline: timer?.deadline, duration: timer?.duration,
-              words: choices.map((w, i) => ({ i, word: w.word, level: w.level ?? 2, points: LEVEL_POINTS[w.level ?? 2] })),
+              words: choices.map((w, i) => ({ i, word: w.word, level: w.level ?? 2, points: teamMode ? LEVEL_POINTS[w.level ?? 2] : round10(drawerHit(w.level ?? 2, 1)) })),
             };
           }
           return { screen: 'waitPick', ...base, drawerId: drawer, drawingTeam, longer: roundTime > drawTime ? roundTime : 0 };
