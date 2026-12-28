@@ -9,6 +9,12 @@ Quelle: UP! – Ultimate Party.
 Die Spielregeln von Kronenduell folgen dem Kartenspiel „Regicide: Crown Duels“ von Badgers from Mars.
 Grafiken, Symbole und Texte in UP! sind eigene Umsetzungen; der Name „Regicide“ gehört den jeweiligen Rechteinhabern.
 
+## Wollkenkratzer
+
+Bilder und Texte sind eigene Arbeiten für UP! (Zeichnungen: `scripts/wollkenkratzer/`).
+Die Schrift „Lilita One“ (`games/wollkenkratzer/schriften/`) von Juan Montoreano steht unter der
+[SIL Open Font License 1.1](https://openfontlicense.org).
+
 ## Werwolf – Geräusche
 
 Die Klänge in `games/werwolf/klaenge/` stammen von [Freesound](https://freesound.org) und stehen unter

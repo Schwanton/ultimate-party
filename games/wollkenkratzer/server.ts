@@ -1,10 +1,16 @@
 /**
- * Trödelturm: Schafrennen mit Stapeln und Wetten, reihum gespielt.
+ * Wollkenkratzer: Schafrennen mit Stapeln und Wetten, reihum gespielt.
  * Pro Zug genau eine Aktion: Glocke läuten, Etappentipp nehmen, Klee/Matsch legen oder Rennwette abgeben.
  */
 
 import type { GameContext, GameServerModule } from '@up/sdk';
-import { applyTile, createState, fieldOf, finished, person, placeBet, placeTile, ranking, scoreBets, scoreLeg, SHEEP, takeTip, tileFields, TIP_VALUES, waiting, walk } from './rules';
+import { applyTile, createState, fieldOf, FIELDS, finished, groupOf, person, placeBet, placeTile, ranking, scoreBets, scoreLeg, SHEEP, takeTip, tileFields, TIP_VALUES, waiting, walk, type TileKind } from './rules';
+
+type Move =
+  | { kind: 'roll'; by: string; sheep: number; steps: number; from: number; to: number; tile?: TileKind }
+  | { kind: 'tip'; by: string; sheep: number; value: number }
+  | { kind: 'place'; by: string; tile: TileKind; field: number }
+  | { kind: 'bet'; by: string; on: 'win' | 'lose' };
 
 const rand = (n: number) => Math.floor(Math.random() * n);
 
@@ -16,15 +22,34 @@ export default {
     let leg = 1;
     let acting = false; // true = Spieler am Zug darf handeln
     let timer: { cancel(): void } | null = null;
+    /** Schafe, die beim Aufbau schon auf der Strecke stehen */
+    const placed = new Set<number>();
+    /** Gruppe, die gerade Feld für Feld hüpft (Feld 0 = Startbogen) */
+    let moving: { group: number[]; field: number } | null = null;
+    /** Letzte Züge, älteste zuerst: einer pro Person */
+    let log: Move[] = [];
+
+    function remember(move: Move) {
+      log = [...log.filter((m) => m.by !== move.by), move];
+    }
+
+    /** Wo ein Schaf gerade zu sehen ist. Hüpfende Gruppen landen auf allem, was auf dem Feld steht. */
+    function spot(i: number) {
+      if (moving?.group.includes(i)) {
+        const { group, field } = moving;
+        const below = (s.stacks[field] ?? []).filter((x) => placed.has(x) && !group.includes(x)).length;
+        return { field, level: below + group.indexOf(i) };
+      }
+      if (!placed.has(i)) return { field: -1, level: 0 };
+      const field = fieldOf(s, i);
+      return { field, level: s.stacks[field].indexOf(i) };
+    }
 
     /** Alles, was offen auf dem Tisch liegt */
     function table() {
       return {
-        leg,
-        sheep: Array.from({ length: SHEEP }, (_, i) => {
-          const field = fieldOf(s, i);
-          return { field, level: s.stacks[field].indexOf(i) };
-        }),
+        leg, log,
+        sheep: Array.from({ length: SHEEP }, (_, i) => spot(i)),
         tiles: s.tiles,
         rolled: [...s.rolled],
         tipsLeft: s.taken.map((n) => TIP_VALUES.slice(n)),
@@ -72,25 +97,67 @@ export default {
       startTurn();
     }
 
+    /** Gruppe hüpft Feld für Feld, danach geht es mit done weiter */
+    function hop(group: number[], from: number, to: number, note: object, done: () => void) {
+      const field = moving ? moving.field + 1 : from + 1;
+      const home = field > FIELDS;
+      moving = { group, field };
+      show({ ...note, slow: home });
+      ctx.after(home ? 1.4 : 0.5, () => {
+        if (field < to) return hop(group, from, to, note, done);
+        moving = null;
+        done();
+      });
+    }
+
+    /** Spielaufbau: Die Schafe laufen eins nach dem anderen durch den Startbogen ein */
+    function enter(k: number) {
+      if (k >= SHEEP) {
+        show({ kind: 'ready' });
+        return void ctx.after(2, startTurn);
+      }
+      const sheep = s.order[k];
+      const steps = fieldOf(s, sheep);
+      moving = { group: [sheep], field: 0 };
+      show({ kind: 'enter', sheep, steps });
+      ctx.after(1.9, () => hop([sheep], 0, steps, { kind: 'enter', sheep, steps }, () => {
+        placed.add(sheep);
+        enter(k + 1);
+      }));
+    }
+
+    /** Glocke läuten: Glocke schwingt, die Laterne wählt einen Würfel, der Würfel fällt, das Schaf hüpft */
     function ring(id: string) {
       endAction();
-      const left = waiting(s);
-      const sheep = left[rand(left.length)];
+      const dice = waiting(s);
+      const sheep = dice[rand(dice.length)];
       const steps = 1 + rand(3);
+      const from = fieldOf(s, sheep);
       person(s, id).bells++;
       show({ kind: 'ring', by: id });
-      ctx.after(1.1, () => {
-        show({ kind: 'roll', by: id, sheep, steps });
-        ctx.after(1.5, () => {
-          const tile = walk(s, sheep, steps);
-          show({ kind: 'roll', by: id, sheep, steps });
-          ctx.after(1.7, () => {
-            if (!tile) return afterRing();
-            applyTile(s, tile);
-            show({ kind: 'tile', owner: tile.owner, tile: tile.kind, sheep });
-            ctx.after(2.2, afterRing);
-          });
+      ctx.after(1.4, () => {
+        show({ kind: 'draw', by: id, dice, sheep });
+        ctx.after(dice.length > 1 ? 3.4 : 1.6, () => {
+          show({ kind: 'throw', by: id, sheep, steps });
+          ctx.after(3.2, () => hop(groupOf(s, sheep), from, from + steps, { kind: 'roll', by: id, sheep, steps }, () => land(id, sheep, steps, from)));
         });
+      });
+    }
+
+    function land(id: string, sheep: number, steps: number, from: number) {
+      const tile = walk(s, sheep, steps);
+      const move = { kind: 'roll' as const, by: id, sheep, steps, from };
+      if (!tile) {
+        remember({ ...move, to: from + steps });
+        show({ kind: 'roll', by: id, sheep, steps });
+        return void ctx.after(finished(s) ? 2.2 : 1.1, afterRing);
+      }
+      show({ kind: 'tile', owner: tile.owner, tile: tile.kind, sheep });
+      ctx.after(1, () => {
+        applyTile(s, tile);
+        remember({ ...move, to: fieldOf(s, sheep), tile: tile.kind });
+        show({ kind: 'tile', owner: tile.owner, tile: tile.kind, sheep });
+        ctx.after(1.8, afterRing);
       });
     }
 
@@ -128,7 +195,7 @@ export default {
       start() {
         ctx.setHostView({ screen: 'intro', table: table() });
         phones(() => ({ screen: 'intro' }));
-        ctx.after(12, startTurn);
+        ctx.after(12, () => enter(0));
       },
       onAudienceJoin(id) {
         ctx.setPlayerView(id, { screen: 'audience' });
@@ -137,7 +204,7 @@ export default {
         if (!acting || id !== ids[turn] || !action) return;
         const sheep = Number(action.sheep);
         const valid = Number.isInteger(sheep) && sheep >= 0 && sheep < SHEEP;
-        let note: object | null = null;
+        let note: Move | null = null;
         if (action.type === 'ring') return ring(id);
         if (action.type === 'tip' && valid) {
           const tip = takeTip(s, id, sheep);
@@ -149,6 +216,7 @@ export default {
         }
         if (!note) return;
         endAction();
+        remember(note);
         show(note);
         ctx.after(2, next);
       },

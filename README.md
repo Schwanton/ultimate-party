@@ -72,7 +72,7 @@ You need one computer (Mac or Windows) and phones on the **same Wi‑Fi** as the
 | **Chaotic Tower Defense** | 2–16 | Everyone builds their own tower maze. Fall too far behind and you're out. |
 | **Star Pact** | 1–12 | Space strategy in fast-forward: conquer stars, forge pacts, betray them. |
 | **Crown Duel** | 2 | Tactical card duel for two, based on *Regicide: Crown Duels* (Badgers from Mars). |
-| **Sheep Stack** | 2–8 + audience | Five sheep dawdle to the barn, carrying each other piggyback. Bet on the right one in time. |
+| **Woolscraper** | 2–8 + audience | Five sheep race to the barn and pile up into a wobbly tower of wool. Bet on the right one in time. |
 | **Figurendle** | 1–12 + audience | Guess the secret character; every guess shows how close you are. |
 
 **Olympia mode:** play several games in a row as disciplines, with medals, teams and an award ceremony.
@@ -156,7 +156,7 @@ Du brauchst einen Rechner (Mac oder Windows) und Handys im **selben WLAN** wie d
 | **Chaotic Tower Defense** | 2–16 | Jeder baut sein eigenes Labyrinth aus Türmen. Wer zu weit zurückfällt, ist raus. |
 | **Sternenpakt** | 1–12 | Weltraum-Strategie im Zeitraffer: Sterne erobern, Pakte schmieden, verraten. |
 | **Kronenduell** | 2 | Taktisches Kartenduell zu zweit nach den Regeln von *Regicide: Crown Duels* (Badgers from Mars). |
-| **Trödelturm** | 2–8 + Publikum | Fünf Schafe trödeln zum Stall und tragen sich huckepack. Wette rechtzeitig auf das richtige. |
+| **Wollkenkratzer** | 2–8 + Publikum | Fünf Schafe laufen zum Stall und stapeln sich zum wackeligen Wollturm. Wette rechtzeitig auf das richtige. |
 | **Figurendle** | 1–12 + Publikum | Errate die geheime Figur; jeder Tipp zeigt, wie nah du dran bist. |
 
 **Olympia-Modus:** mehrere Spiele hintereinander als Disziplinen, mit Medaillen, Teams und Siegerehrung.

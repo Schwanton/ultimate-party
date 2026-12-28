@@ -1,4 +1,4 @@
-/** Trödelturm: Spielregeln ohne Netzwerk (auch für Tests). */
+/** Wollkenkratzer: Spielregeln ohne Netzwerk (auch für Tests). */
 
 export const SHEEP = 5;
 export const FIELDS = 16;
@@ -23,6 +23,8 @@ export interface State {
   people: Person[];
   win: Card[];
   lose: Card[];
+  /** Reihenfolge, in der die Schafe zu Beginn auf die Strecke kommen */
+  order: number[];
 }
 
 type Rnd = () => number;
@@ -38,7 +40,7 @@ export function createState(ids: string[], rnd: Rnd = Math.random): State {
   return {
     stacks, tiles: [], rolled: Array(SHEEP).fill(null), taken: Array(SHEEP).fill(0),
     people: ids.map((id) => ({ id, money: START_MONEY, tips: [], bells: 0, hand: [...Array(SHEEP).keys()] })),
-    win: [], lose: [],
+    win: [], lose: [], order,
   };
 }
 
@@ -56,6 +58,12 @@ export function ranking(s: State): number[] {
 
 /** Welche Schafe dürfen noch laufen? */
 export const waiting = (s: State) => s.rolled.flatMap((r, i) => (r === null ? [i] : []));
+
+/** Das Schaf und alle, die auf ihm stehen (von unten nach oben) */
+export function groupOf(s: State, sheep: number): number[] {
+  const st = s.stacks[fieldOf(s, sheep)];
+  return st.slice(st.indexOf(sheep));
+}
 
 /** Schaf läuft samt allen, die auf ihm stehen. Liefert das Feld-Plättchen, auf das es trifft (noch nicht ausgeführt). */
 export function walk(s: State, sheep: number, steps: number): Tile | null {

@@ -2,6 +2,14 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.78.0
+
+- **Aus Trödelturm wird Wollkenkratzer:** neuer Name und ein komplett neuer Look. Das Rennen läuft jetzt nachts auf dem Dorffest, und die fünf Schafe Rosi, Bert, Gerti, Goldie und Wolke haben jedes einen eigenen Charakter
+- **Spannende Glocke:** Erst schwingt die Glocke, dann wandert ein Laternenlicht über die Würfel und wählt einen aus. Danach wird er geworfen, und das Schaf hüpft Feld für Feld
+- **Animierter Start:** Zu Beginn kommen die Schafe nacheinander auf die Strecke
+- **Was ist passiert?** Am Fernseher steht unter jedem Namen der letzte Zug, auf dem Handy gibt es die Liste „Letzte Züge“
+- **Handy als Wettbude:** große Glocke zum Läuten, Tippscheine zum Abreißen und oben immer der aktuelle Rennstand
+
 ## 0.77.0
 
 - **Neues Spiel: Trödelturm:** Fünf Schafe trödeln zum Stall und tragen sich gegenseitig huckepack. Wer oben steht, liegt vorn. Für 2 bis 8 Spieler, reihum
