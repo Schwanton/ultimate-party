@@ -2,6 +2,13 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.85.0
+
+- **Neuer Update-Hinweis:** Ein kleiner grüner Knopf oben in der TV-Lobby statt des großen Balkens. Er verdeckt nichts mehr
+- **Fenster „Was ist neu?“:** Jede Neuerung steht übersichtlich in einer eigenen Zeile. Habt ihr Versionen übersprungen, seht ihr auch, was dort neu war
+- **Fortschritt beim Aktualisieren:** Ihr seht, ob UP! gerade herunterlädt, installiert oder neu startet. Danach bestätigt eine kurze Meldung die neue Version
+- **„Nochmal versuchen“ funktioniert:** Nach einem fehlgeschlagenen Update sucht der Knopf jetzt wirklich neu
+
 ## 0.84.0
 
 - **Mic Drop: neuer Fragenkatalog.** 160 neue oder umgeschriebene Fragen, die schwachen sind raus. Statt sprechender Toaster gibt es jetzt mehr peinliche Situationen, in die ihr euch hineindenken könnt
