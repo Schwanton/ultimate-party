@@ -1,0 +1,21 @@
+{
+  "steigt": {"de": "Der Kurs steigt und steigt.", "en": "The price climbs and climbs.", "sec": 1.86},
+  "kracht": {"de": "Bis er plötzlich auf null kracht.", "en": "Until it suddenly crashes to zero.", "sec": 2.44},
+  "raus": {"de": "Vorher müsst ihr raus sein.", "en": "You have to be out before that.", "sec": 1.62},
+  "gratis": {"de": "Jede Runde liegen Gratis-Punkte in deinem Topf.", "en": "Every round there are free points in your pot.", "sec": 2.8},
+  "doppelt": {"de": "Steigt der Kurs auf zwei, ist dein Topf doppelt so viel wert.", "en": "When the price reaches two, your pot is worth twice as much.", "sec": 3.56},
+  "aussteigen": {"de": "Tippst du auf Aussteigen, gehören dir die Punkte.", "en": "Tap Cash Out and the points are yours.", "sec": 2.88},
+  "weg": {"de": "Bist du beim Crash noch drin, ist dein Topf weg.", "en": "If you're still in when it crashes, your pot is gone.", "sec": 3.14},
+  "dazulegen": {"de": "Ab Runde zwei kannst du vor dem Start eigene Punkte dazulegen.", "en": "From round two on, you can add points of your own before the start.", "sec": 5.16},
+  "dreimal": {"de": "Hundert Prozent setzen darfst du nur dreimal.", "en": "You may only bet one hundred percent three times.", "sec": 2.6},
+  "immer": {"de": "In der letzten Runde geht es immer.", "en": "In the last round you always can.", "sec": 2.2},
+  "einsatz": {"de": "Dein Einsatz wächst mit. Kracht es, ist er auch weg.", "en": "Your bet grows too. If it crashes, that's gone as well.", "sec": 3.86},
+  "sicher": {"de": "Was du nicht einsetzt, ist sicher.", "en": "Whatever you don't bet is safe.", "sec": 2.7},
+  "fallen": {"de": "Der Kurs kann zwischendurch auch fallen.", "en": "The price can also drop along the way.", "sec": 2.5},
+  "farbe": {"de": "Achtet auf die Farbe: Bei Grün kracht es seltener, bei Rot öfter.", "en": "Watch the colour: green crashes less often, red more often.", "sec": 3.68},
+  "zufall": {"de": "Wann es kracht, ist reiner Zufall.", "en": "When it crashes is pure chance.", "sec": 2.46},
+  "letzte": {"de": "Die letzte Runde zählt doppelt.", "en": "The last round counts double.", "sec": 2.06},
+  "geheim": {"de": "Wer wie viel hat, bleibt bis zur Auszählung geheim.", "en": "Who has how much stays secret until the final count.", "sec": 3.5},
+  "gewinnt": {"de": "Wer dann am meisten hat, gewinnt.", "en": "Whoever has the most then wins.", "sec": 2.38},
+  "schluss": {"de": "Also: nicht zu früh, nicht zu spät. Ganz einfach, oder?", "en": "So: not too early, not too late. Easy, right?", "sec": 4.32}
+}
