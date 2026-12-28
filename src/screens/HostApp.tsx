@@ -7,7 +7,7 @@ import { clientGame } from '../registry';
 import { Avatar, Crown, FullscreenButton, useKeepAwake, Logo, QrCode, Stage, isLight, sfx, shade, toggleFullscreen, useServerNow } from '../ui';
 import { HostSettings } from './HostSettings';
 import { GameOptionsForm, optionsSummary } from './GameOptions';
-import { UpdateBanner } from './Update';
+import { UpdateButton, useUpdateOffer } from './Update';
 import { GameCover, GameLibrary, HeartCount, fitOf, gameDesc, gameName, gameTags, playersLabel } from './GameLibrary';
 import { HostVoteBoard, PickModeSwitch, PickedBadge, SlotReel, VoteOptions, pickModeOf, useRoll } from './PickMode';
 import { OlympiaGameBadge, OlympiaHost, OlympiaSetup, olympiaRunning } from './Olympia';
@@ -248,6 +248,7 @@ function HostLobby({ onSettings }: { onSettings: () => void }) {
   const room = s.room!;
   const host = s.host!;
   const t = useT(room.lang);
+  const updateOffer = useUpdateOffer();
   const players = room.players;
   const active = players.filter((p) => p.connected || p.isBot);
   const vip = players.find((p) => p.id === room.vipId);
@@ -294,8 +295,8 @@ function HostLobby({ onSettings }: { onSettings: () => void }) {
         <PartyButton room={room} t={t} />
         <span style={{ flex: 1 }} />
         {!room.olympia && (<>
-          {/* Neben dem Rückblick-Knopf ist für die Beschriftung kein Platz mehr */}
-          {!room.party && <span className="up-label" style={{ fontSize: 13, whiteSpace: 'nowrap' }}>{t('pick.label')}</span>}
+          {/* Neben Rückblick- oder Update-Knopf ist für die Beschriftung kein Platz mehr */}
+          {!room.party && !updateOffer && <span className="up-label" style={{ fontSize: 13, whiteSpace: 'nowrap' }}>{t('pick.label')}</span>}
           <PickModeSwitch mode={pickModeOf(room)} t={t} big />
           {pickModeOf(room) === 'random' && <button className="up-btn ghost small" style={{ whiteSpace: 'nowrap' }} onClick={() => net.send('random')}>{t(room.party ? 'pick.again' : 'pick.reroll')}</button>}
           {pickModeOf(room) === 'vote' && room.vote?.result && <button className="up-btn ghost small" style={{ whiteSpace: 'nowrap' }} onClick={() => net.send('vote:start')}>{t(room.party ? 'pick.again' : 'pick.newVote')}</button>}
@@ -304,14 +305,21 @@ function HostLobby({ onSettings }: { onSettings: () => void }) {
           <span style={{ width: 8 }} />
         </>)}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ display: 'flex', background: 'var(--surface)', borderRadius: 999, padding: 4 }}>
-            {(['de', 'en'] as Lang[]).map((l) => (
-              <button key={l} aria-pressed={room.lang === l} onClick={() => setLang(l)}
-                style={{ border: 0, minHeight: 44, padding: '8px 16px', borderRadius: 999, fontWeight: 700, fontSize: 15, background: room.lang === l ? '#fff' : 'transparent', color: room.lang === l ? '#110D24' : 'var(--muted)' }}>
-                {l.toUpperCase()}
-              </button>
-            ))}
-          </div>
+          <UpdateButton compact={!!room.party && !room.olympia} />
+          {updateOffer && room.party && !room.olympia ? (
+            /* Mit Rückblick- und Update-Knopf ist es eng: Sprache als ein Knopf zum Umschalten */
+            <button aria-label={room.lang === 'de' ? 'Switch to English' : 'Auf Deutsch umstellen'} onClick={() => setLang(room.lang === 'de' ? 'en' : 'de')}
+              style={{ width: 52, height: 52, border: 0, borderRadius: 16, fontWeight: 700, fontSize: 15, background: 'var(--surface)', color: 'var(--muted)' }}>{room.lang.toUpperCase()}</button>
+          ) : (
+            <div style={{ display: 'flex', background: 'var(--surface)', borderRadius: 999, padding: 4 }}>
+              {(['de', 'en'] as Lang[]).map((l) => (
+                <button key={l} aria-pressed={room.lang === l} onClick={() => setLang(l)}
+                  style={{ border: 0, minHeight: 44, padding: '8px 16px', borderRadius: 999, fontWeight: 700, fontSize: 15, background: room.lang === l ? '#fff' : 'transparent', color: room.lang === l ? '#110D24' : 'var(--muted)' }}>
+                  {l.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          )}
           <FullscreenButton enter={t('fullscreen.enter')} exit={t('fullscreen.exit')} />
           <button aria-label={t('settings.title')} title={t('settings.title')} onClick={onSettings}
             style={{ width: 52, height: 52, border: 0, borderRadius: 16, background: 'var(--surface)', color: 'var(--muted)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -322,7 +330,6 @@ function HostLobby({ onSettings }: { onSettings: () => void }) {
 
       {greet && <JoinGreeting key={greet.id} player={greet} text={t('lobby.joined', { name: greet.name })} />}
       {host.notice && <div className="up-error" style={{ fontSize: 18 }}>{t(`error.${host.notice}`)}</div>}
-      <UpdateBanner />
       {joinHelp && <JoinHelp t={t} address={room.joinUrl} onClose={() => setJoinHelp(false)} />}
       {optionsOpen && selected && (
         <div role="dialog" aria-modal="true" aria-label={t('lobby.gameSettings')} onClick={() => setOptionsOpen(false)}

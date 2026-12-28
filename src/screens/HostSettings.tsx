@@ -174,12 +174,11 @@ function UpdateSection({ t, onManage }: { t: (k: string, v?: Record<string, stri
   if (u.checking) status = t('update.checking');
   else if (busy) status = t(u.state === 'downloading' ? 'update.downloading' : u.state === 'installing' ? 'update.installing' : 'update.restarting');
   else if (u.state === 'available') status = t('update.available', { version: u.latest ?? '' });
-  else if (u.state === 'manual' && u.git) status = `${t('update.available', { version: u.latest ?? '' })} – ${t('update.git')}`;
   else if (u.state === 'manual') status = t('update.restartManually');
   else if (u.state === 'error') status = `${t('update.failed')}: ${u.error ?? ''}`;
   else if (u.checkFailed) status = t('update.offline');
   else if (u.checkedAt) status = t('update.upToDate');
-  const install = () => (players > 0 && !confirm ? setConfirm(true) : (setConfirm(false), net.send('update:install')));
+  const install = () => (players > 0 && !confirm && u.state !== 'error' ? setConfirm(true) : (setConfirm(false), net.send(u.state === 'error' ? 'update:check' : 'update:install')));
   return (
     <div>
       <div className="up-label" style={{ marginBottom: 6 }}>{t('update.title')}</div>

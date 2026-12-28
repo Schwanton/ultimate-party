@@ -19,7 +19,8 @@ export interface UpdateStatus {
   state: UpdateState;
   current: string;
   latest?: string;
-  notes?: string[];
+  /** Alle neuen Versionen seit der installierten, neueste zuerst (aus CHANGELOG.md) */
+  changes?: { version: string; notes: string[] }[];
   error?: string;
   /** Mit GitHub verbundener Ordner: Update per „git pull“ */
   git?: boolean;
@@ -75,6 +76,18 @@ export async function fetchText(url: string) {
   return res.text();
 }
 
+/** Alle Versionen nach `from` bis einschließlich `to` – wer Updates überspringt, sieht so nichts zu wenig */
+export function changesSince(changelog: string, from: string, to: string) {
+  const out: { version: string; notes: string[] }[] = [];
+  for (const section of changelog.split(/^## /m).slice(1)) {
+    const version = /^\d+(\.\d+)*/.exec(section)?.[0];
+    if (!version || !newer(version, from) || newer(version, to)) continue;
+    const notes = [...section.matchAll(/^\s*[-*]\s+(.*)$/gm)].map((m) => m[1].trim());
+    if (notes.length) out.push({ version, notes });
+  }
+  return out.slice(0, 15);
+}
+
 /** Änderungen der neuen Version aus CHANGELOG.md (Abschnitt „## <version>“) */
 export function notesFor(changelog: string, version: string): string[] {
   const lines = changelog.split('\n');
@@ -95,11 +108,11 @@ export async function checkForUpdate() {
   try {
     const remote = JSON.parse(await fetchText(`${RAW}/package.json`));
     if (!remote.version || !newer(remote.version, CURRENT)) return set({ state: 'idle', latest: remote.version, checking: false, checkedAt: Date.now(), checkFailed: false });
-    let notes: string[] = [];
+    let changes: UpdateStatus['changes'] = [];
     try {
-      notes = notesFor(await fetchText(`${RAW}/CHANGELOG.md`), remote.version);
+      changes = changesSince(await fetchText(`${RAW}/CHANGELOG.md`), CURRENT, remote.version);
     } catch { /* ohne Notizen */ }
-    set({ state: 'available', latest: remote.version, notes, error: undefined, checking: false, checkedAt: Date.now(), checkFailed: false });
+    set({ state: 'available', latest: remote.version, changes, error: undefined, checking: false, checkedAt: Date.now(), checkFailed: false });
   } catch {
     // offline – kein Problem, später erneut versuchen
     set({ checking: false, checkFailed: true });
