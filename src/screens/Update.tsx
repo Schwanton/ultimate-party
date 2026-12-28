@@ -20,7 +20,7 @@ export function useReloadAfterRestart(restarting: boolean, boot: string | undefi
 }
 
 /** Was gerade ansteht: UP!-Update und Updates für installierte Spiele */
-function useUpdateInfo() {
+export function useUpdateInfo() {
   const s = useNet();
   const u = s.host?.update;
   const sp = s.host?.spiele;
@@ -112,10 +112,10 @@ function UpdateToast() {
 
 /* ---------------- Fenster „Was ist neu?“ ---------------- */
 
-interface Note { game?: GameManifest; title: string; text: string }
+export interface Note { game?: GameManifest; title: string; text: string }
 
 /** „**Mic Drop: neuer Fragenkatalog.** 160 neue …“ → Spiel, Überschrift und Text */
-function parseNote(raw: string, games: GameManifest[]): Note {
+export function parseNote(raw: string, games: GameManifest[]): Note {
   const plain = (x: string) => x.replace(/\*\*|`/g, '').trim();
   const m = /^\*\*(.+?)\*\*\s*(.*)$/.exec(raw);
   if (!m) return { title: '', text: plain(raw) };
@@ -173,7 +173,7 @@ const labelOf = (n: Note, lang: string) => {
   return name && name !== n.title ? name : undefined;
 };
 
-function UpdateDialog({ info, t, onClose }: { info: ReturnType<typeof useUpdateInfo>; t: Translate; onClose: () => void }) {
+export function UpdateDialog({ info, t, onClose }: { info: ReturnType<typeof useUpdateInfo>; t: Translate; onClose: () => void }) {
   const { s, gameUpdates, gameBusy, restarting, upBusy, needsRestart, failed, offer } = info;
   const u = info.u!;
   const lang = s.room?.lang ?? 'de';

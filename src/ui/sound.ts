@@ -31,6 +31,7 @@ class Sfx {
   private ctx: AudioContext | null = null;
   private fxGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
+  private voiceGain: GainNode | null = null;
   private noiseBuf: AudioBuffer | null = null;
   private listeners = new Set<Listener>();
   private musicTimer: ReturnType<typeof setInterval> | null = null;
@@ -40,6 +41,8 @@ class Sfx {
   auto = true;
   fxVolume = load('up:fx', 0.8);
   musicVolume = load('up:music', 0.35);
+  /** Erzählerstimme (beginnt so laut wie die Effekte, an denen sie früher hing) */
+  voiceVolume = load('up:voice', load('up:fx', 0.8));
 
   /** Auf dem Gerät aktivieren (nur der TV ruft das auf) */
   enabledOnDevice = false;
@@ -65,6 +68,9 @@ class Sfx {
         this.ctx = new AC();
         this.fxGain = this.ctx.createGain();
         this.musicGain = this.ctx.createGain();
+        this.voiceGain = this.ctx.createGain();
+        this.voiceGain.gain.value = this.paused ? 0 : this.voiceVolume;
+        this.voiceGain.connect(this.ctx.destination);
         this.fxGain.gain.value = this.paused ? 0 : this.fxVolume;
         this.musicGain.gain.value = this.paused ? 0 : this.musicVolume;
         this.fxGain.connect(this.ctx.destination);
@@ -86,25 +92,42 @@ class Sfx {
     this.paused = true;
     if (this.fxGain) this.fxGain.gain.value = 0;
     if (this.musicGain) this.musicGain.gain.value = 0;
+    if (this.voiceGain) this.voiceGain.gain.value = 0;
   }
   resumeAll() {
     if (!this.paused) return;
     this.paused = false;
     if (this.fxGain) this.fxGain.gain.value = this.fxVolume;
     if (this.musicGain) this.musicGain.gain.value = this.musicVolume;
+    if (this.voiceGain) this.voiceGain.gain.value = this.voiceVolume;
   }
   get isPaused() {
     return this.paused;
   }
 
-  setVolumes(fx: number, music: number) {
+  setVolumes(fx: number, music: number, voice = this.voiceVolume) {
     this.fxVolume = fx;
     this.musicVolume = music;
+    this.voiceVolume = voice;
     save('up:fx', fx);
     save('up:music', music);
+    save('up:voice', voice);
     if (this.fxGain && !this.paused) this.fxGain.gain.value = fx;
     if (this.musicGain && !this.paused) this.musicGain.gain.value = music;
+    if (this.voiceGain && !this.paused) this.voiceGain.gain.value = voice;
     this.emit();
+  }
+
+  private previewTimer: ReturnType<typeof setTimeout> | undefined;
+  private previewVoice: AudioBuffer | null = null;
+  /** Kurze Hörprobe, nachdem ein Regler bewegt wurde */
+  preview(what: 'fx' | 'voice') {
+    clearTimeout(this.previewTimer);
+    this.previewTimer = setTimeout(async () => {
+      if (what === 'fx') return this.play('ding', { always: true });
+      this.previewVoice ??= await this.loadSample('/game/hochstapler/klaenge/film-diskutiert.mp3');
+      if (this.previewVoice) this.playVoice(this.previewVoice);
+    }, 250);
   }
 
   subscribe = (l: Listener) => {
@@ -183,8 +206,8 @@ class Sfx {
     }
   }
 
-  /** Geladene Sound-Datei abspielen (nur auf dem TV, stumm in der Pause). vol = 0–1 */
-  playSample(buffer: AudioBuffer, vol = 1) {
+  /** Geladene Sound-Datei abspielen (nur auf dem TV, stumm in der Pause). vol = 0–1, voice = gesprochener Satz (eigener Regler) */
+  playSample(buffer: AudioBuffer, vol = 1, opts: { voice?: boolean } = {}) {
     if (!this.enabledOnDevice || this.paused) return;
     this.unlock();
     if (!this.ctx || this.ctx.state !== 'running') return;
@@ -193,7 +216,7 @@ class Sfx {
       src.buffer = buffer;
       const g = this.ctx.createGain();
       g.gain.value = vol;
-      src.connect(g).connect(this.fxGain!);
+      src.connect(g).connect(opts.voice ? this.voiceGain! : this.fxGain!);
       src.start();
     } catch { /* egal */ }
   }
@@ -209,7 +232,7 @@ class Sfx {
     try {
       const src = this.ctx.createBufferSource();
       src.buffer = buffer;
-      src.connect(this.fxGain!);
+      src.connect(this.voiceGain!);
       src.start(0, Math.max(0, offset));
       return () => { try { src.stop(); } catch { /* schon zu Ende */ } };
     } catch {

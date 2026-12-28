@@ -2,6 +2,15 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.88.0
+
+- **Neue Einstellungen:** Statt einer langen Liste gibt es fünf übersichtliche Bereiche: Party, Spieler, Ton, Spiele & Fragen und System. Die Sprache stellt ihr jetzt auch dort um
+- **Einstellungen am Handy:** Der VIP öffnet sie über das Zahnrad oben rechts und ändert Party, Spieler und den Ton des Fernsehers bequem vom Sofa aus
+- **Fragen für alle Spiele auf einmal:** Familie, Normal oder Frech gilt gemeinsam für Mainstream, Mic Drop und Wer war's? Neu: Bei Normal kommen auch freche Fragen vor, bei Frech viel mehr davon
+- **Spiele ausblenden:** Ausgeschaltete Spiele fehlen in Auswahl, Abstimmung, Zufall und Olympia
+- **Eigener Regler für die Erzählerstimme:** Sie hängt nicht mehr an den Effekten
+- UP! merkt sich eure Einstellungen für die nächste Party. Mit „Alles zurücksetzen“ beginnt ihr wieder von vorn, Schlüssel und Partys bleiben erhalten
+
 ## 0.87.0
 
 - **Neuer Erklär-Film: Wollkenkratzer.** Die fünf Schafe laufen ein Beispielrennen und zeigen, wie das Stapeln funktioniert, welche vier Züge ihr habt und was am Ende einer Etappe passiert. Der VIP kann den Film überspringen oder von vorn starten

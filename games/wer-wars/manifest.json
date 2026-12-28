@@ -13,7 +13,7 @@
   "tags": ["social", "words"],
   "sdkVersion": 1,
   "contentFields": ["question"],
-  "version": "1.4.0",
+  "version": "1.4.1",
   "author": "UP!",
   "options": [
     { "id": "rounds", "label": { "de": "Runden", "en": "Rounds" }, "default": 3, "min": 1, "max": 6 },
@@ -27,7 +27,7 @@
     },
     {
       "id": "stufe", "label": { "de": "Fragen", "en": "Questions" }, "default": "normal",
-      "help": { "de": "Familie: harmlose Fragen, auch für Kinder. Frech: auch Fragen über Dates, Partys und Peinliches – nichts Derbes.", "en": "Family: harmless questions, fine for kids. Cheeky: also questions about dates, parties and embarrassing moments – nothing crude." },
+      "help": { "de": "Familie: nur harmlose Fragen, auch für Kinder. Normal: gemischt, auch mit frechen. Frech: viel mehr Fragen über Dates, Partys und Peinliches – nichts Derbes.", "en": "Family: only harmless questions, fine for kids. Normal: a mix, including cheeky ones. Cheeky: many more questions about dates, parties and embarrassing moments – nothing crude." },
       "choices": [
         { "value": "familie", "label": { "de": "Familie", "en": "Family" } },
         { "value": "normal", "label": { "de": "Normal", "en": "Normal" } },

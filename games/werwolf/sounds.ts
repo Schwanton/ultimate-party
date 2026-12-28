@@ -66,8 +66,8 @@ export function speak(key: string) {
     });
     cache.set(name, hit);
   }
-  if (hit instanceof Promise) void hit.then((b) => b && sfx.playSample(b, 1));
-  else if (hit) sfx.playSample(hit, 1);
+  if (hit instanceof Promise) void hit.then((b) => b && sfx.playSample(b, 1, { voice: true }));
+  else if (hit) sfx.playSample(hit, 1, { voice: true });
 }
 
 export function play(name: string, vol = 1) {

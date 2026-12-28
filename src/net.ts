@@ -1,7 +1,7 @@
 /** Verbindung zum UP!-Server (WebSocket) mit automatischem Wiederverbinden. */
 
 import { useSyncExternalStore } from 'react';
-import { ANIMALS, type Animal, type GameManifest, type PlayerInfo, type RoomSnapshot } from '@up/sdk';
+import { ANIMALS, type Animal, type GameManifest, type PlayerInfo, type RoomSnapshot, type SoundLevels } from '@up/sdk';
 
 export interface PackInfo {
   key: string;
@@ -50,7 +50,7 @@ export interface HostData {
   decks?: { game: string; total: number; left: number }[];
   notice: string | null;
   results: { gameId: string; ranking: { playerId: string; score: number }[] }[];
-  update?: { state: string; current: string; latest?: string; changes?: { version: string; notes: string[] }[]; error?: string; git?: boolean; checking?: boolean; checkedAt?: number; checkFailed?: boolean };
+  update?: { state: string; current: string; recent?: { version: string; notes: string[] }[]; latest?: string; changes?: { version: string; notes: string[] }[]; error?: string; git?: boolean; checking?: boolean; checkedAt?: number; checkFailed?: boolean };
   spiele?: SpieleStatus;
   /** Kennung des Server-Starts */
   boot?: string;
@@ -79,6 +79,8 @@ class Net {
   private pending = new Map<number, (msg: any) => void>();
   private nextId = 1;
   private retry = 0;
+  /** Der VIP hat die Lautstärke vom Handy aus geändert (nur am TV) */
+  onSound: ((sound: SoundLevels) => void) | null = null;
   private started = false;
   private serverVersion: string | null = null;
   private serverBoot: string | null = null;
@@ -157,6 +159,9 @@ class Net {
         return;
       case 'reload':
         location.reload();
+        return;
+      case 'sound':
+        this.onSound?.(msg.sound);
         return;
       case 'kicked':
         this.set({ kicked: true });

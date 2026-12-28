@@ -5,7 +5,8 @@ import { net, useNet, loadSession, saveSession } from '../net';
 import { guessLang, useT } from '../i18n';
 import { clientGame } from '../registry';
 import { Avatar, Crown, FullscreenButton, useKeepAwake, Logo, QrCode, Stage, isLight, sfx, shade, toggleFullscreen, useServerNow } from '../ui';
-import { HostSettings } from './HostSettings';
+import { HostSettings, useSettingsAlert } from './HostSettings';
+import { offeredGames } from './SettingsParts';
 import { GameOptionsForm, optionsSummary } from './GameOptions';
 import { UpdateButton, useUpdateOffer } from './Update';
 import { GameCover, GameLibrary, HeartCount, fitOf, gameDesc, gameName, gameTags, playersLabel } from './GameLibrary';
@@ -59,6 +60,12 @@ export function HostApp() {
 
   const room = s.room;
   const lang = room?.lang ?? guessLang();
+  useTvSound();
+  // Sprache auf diesem Gerät merken (auch wenn der VIP sie am Handy umstellt)
+  useEffect(() => {
+    if (!room?.lang) return;
+    try { localStorage.setItem('up:lang', room.lang); } catch { /* egal */ }
+  }, [room?.lang]);
   const t = useT(lang, room?.phase === 'game' ? room.gameId : null);
 
   if (!room || !s.host) {
@@ -95,7 +102,7 @@ export function HostApp() {
     return (
       <Stage>
         {s.status !== 'open' && <ConnectionBanner text={t('status.reconnecting')} />}
-        <OlympiaHost room={room} games={s.host.games.filter((g) => !g.hidden || room.dev)} t={t} />
+        <OlympiaHost room={room} games={offeredGames(s.host.games, room)} t={t} />
         <CornerJoin code={room.code} url={`${room.joinUrl}/?r=${room.code}`} />
       </Stage>
     );
@@ -127,6 +134,34 @@ export function HostApp() {
       {settingsOpen && <HostSettings onClose={() => setSettingsOpen(false)} />}
     </Stage>
   );
+}
+
+/** Lautstärken mit dem Raum abgleichen, damit der VIP sie auch am Handy sehen und ändern kann */
+function useTvSound() {
+  const s = useNet();
+  const ready = s.status === 'open' && !!s.room && !!s.host;
+  useEffect(() => {
+    if (!ready) return;
+    const current = () => ({ fx: sfx.fxVolume, music: sfx.musicVolume, voice: sfx.voiceVolume });
+    let last = JSON.stringify(current());
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    net.send('sound', { sound: current() });
+    net.onSound = (v) => {
+      last = JSON.stringify(v); // kommt vom Server, muss nicht zurückgemeldet werden
+      const fx = v.fx !== sfx.fxVolume, voice = v.voice !== sfx.voiceVolume;
+      sfx.setVolumes(v.fx, v.music, v.voice);
+      if (fx || voice) sfx.preview(fx ? 'fx' : 'voice');
+    };
+    const off = sfx.subscribe(() => {
+      if (timer || JSON.stringify(current()) === last) return;
+      timer = setTimeout(() => {
+        timer = undefined;
+        last = JSON.stringify(current());
+        net.send('sound', { sound: current() });
+      }, 150);
+    });
+    return () => { off(); clearTimeout(timer); net.onSound = null; };
+  }, [ready, s.room?.code]);
 }
 
 /** Sounds und Musik auf dem TV: Lobby-Musik, Beitritts-Klang, Übergänge zwischen Bildschirmen. */
@@ -253,7 +288,8 @@ function HostLobby({ onSettings }: { onSettings: () => void }) {
   const players = room.players;
   const active = players.filter((p) => p.connected || p.isBot);
   const vip = players.find((p) => p.id === room.vipId);
-  const games = host.games.filter((g) => !g.hidden || room.dev);
+  const games = offeredGames(host.games, room);
+  const alert = useSettingsAlert();
   const selected = games.find((g) => g.id === room.selectedGameId);
   // Zufall: kurz rattert eine Walze durch die Spiele
   const rolling = useRoll(room, games);
@@ -283,11 +319,6 @@ function HostLobby({ onSettings }: { onSettings: () => void }) {
     return () => clearTimeout(id);
   }, [greet]);
 
-  const setLang = (lang: Lang) => {
-    try { localStorage.setItem('up:lang', lang); } catch { /* egal */ }
-    net.send('settings', { patch: { lang } });
-  };
-
   return (
     <>
       <LobbyBackdrop game={room.olympia || rolling ? undefined : selected} />
@@ -307,24 +338,11 @@ function HostLobby({ onSettings }: { onSettings: () => void }) {
         </>)}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <UpdateButton compact={!!room.party && !room.olympia} />
-          {updateOffer && room.party && !room.olympia ? (
-            /* Mit Rückblick- und Update-Knopf ist es eng: Sprache als ein Knopf zum Umschalten */
-            <button aria-label={room.lang === 'de' ? 'Switch to English' : 'Auf Deutsch umstellen'} onClick={() => setLang(room.lang === 'de' ? 'en' : 'de')}
-              style={{ width: 52, height: 52, border: 0, borderRadius: 16, fontWeight: 700, fontSize: 15, background: 'var(--surface)', color: 'var(--muted)' }}>{room.lang.toUpperCase()}</button>
-          ) : (
-            <div style={{ display: 'flex', background: 'var(--surface)', borderRadius: 999, padding: 4 }}>
-              {(['de', 'en'] as Lang[]).map((l) => (
-                <button key={l} aria-pressed={room.lang === l} onClick={() => setLang(l)}
-                  style={{ border: 0, minHeight: 44, padding: '8px 16px', borderRadius: 999, fontWeight: 700, fontSize: 15, background: room.lang === l ? '#fff' : 'transparent', color: room.lang === l ? '#110D24' : 'var(--muted)' }}>
-                  {l.toUpperCase()}
-                </button>
-              ))}
-            </div>
-          )}
           <FullscreenButton enter={t('fullscreen.enter')} exit={t('fullscreen.exit')} />
-          <button aria-label={t('settings.title')} title={t('settings.title')} onClick={onSettings}
-            style={{ width: 52, height: 52, border: 0, borderRadius: 16, background: 'var(--surface)', color: 'var(--muted)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <button aria-label={alert ? `${t('settings.title')}: ${t(alert.key)}` : t('settings.title')} title={t(alert?.key ?? 'settings.title')} onClick={onSettings}
+            style={{ position: 'relative', width: 52, height: 52, border: 0, borderRadius: 16, background: 'var(--surface)', color: 'var(--muted)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
+            {alert && <span aria-hidden="true" style={{ position: 'absolute', right: -3, top: -3, width: 14, height: 14, borderRadius: '50%', background: alert.color, boxShadow: '0 0 0 3px var(--bg)' }} />}
           </button>
         </div>
       </header>

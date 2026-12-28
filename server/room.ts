@@ -5,7 +5,7 @@ import type { WebSocket } from 'ws';
 import {
   ANIMALS, type Avatar, type GameContext, type GameServer, type Lang, type PlayerInfo,
   resolveOptions, type GameManifest, type GameVote, type OlympiaSettings, type OlympiaState, type RankingEntry, type RoomSettings,
-  type RoomSnapshot, type TimerHandle,
+  type RoomSnapshot, type SoundLevels, type TimerHandle,
 } from '../sdk/types';
 import { shuffle } from '../sdk/util';
 import {
@@ -22,7 +22,7 @@ import { storeGet, storeSet } from './store';
 import { deckStatus, drawnSet, markDrawn, refill, resetDeck, unmarkDrawn } from './decks';
 import { updateStatus } from './update';
 import { spieleStatus } from './spiele';
-import { rememberRoom, rememberedRoom } from './roomstore';
+import { lastSettings, rememberRoom, rememberedRoom } from './roomstore';
 import { Party, type PartyMember } from './party';
 import { joinBaseUrl } from './network';
 
@@ -98,11 +98,15 @@ export interface ServerMessage {
 /** Dauer des Startmoments vor jedem Spiel (ms) */
 const INTRO_MS = 3000;
 
+const defaultSettings = (): RoomSettings => ({ allowPhotos: true, disabledPacks: [], timeFactor: 1, gameOptions: {} });
+
 export class Room {
   readonly code: string;
   readonly hostToken: string;
   lang: Lang;
-  settings: RoomSettings = { allowPhotos: true, disabledPacks: [], timeFactor: 1, gameOptions: {} };
+  settings: RoomSettings = defaultSettings();
+  /** Lautstärken des Fernsehers (meldet er selbst) */
+  sound: SoundLevels | null = null;
   players = new Map<string, PlayerState>();
   hosts = new Set<WebSocket>();
   vipId: string | null = null;
@@ -148,9 +152,7 @@ export class Room {
     this.lang = lang;
     this.hostToken = hostToken;
     // erstes Spiel nach angezeigtem Namen vorauswählen (wie in der Spieleliste), nicht nach Ordnername
-    const name = (m: { name: Record<string, string>; id: string }) => m.name[lang] ?? m.name.en ?? m.id;
-    this.selectedGameId = allGames().map((g) => g.manifest).filter((m) => !m.hidden)
-      .sort((a, b) => name(a).localeCompare(name(b), lang))[0]?.id ?? null;
+    this.selectedGameId = this.firstGame();
   }
 
   /* ---------------- Mitglieder ---------------- */
@@ -376,6 +378,14 @@ export class Room {
 
   /* ---------------- Einstellungen ---------------- */
 
+  /** Gemerkte Einstellungen übernehmen (neuer Raum oder nach einem Neustart) */
+  useSettings(saved: object | undefined) {
+    if (!saved) return;
+    this.settings = { ...this.settings, ...saved };
+    this.applyStufe();
+    if (this.selectedGameId && this.settings.hiddenGames?.includes(this.selectedGameId)) this.selectedGameId = this.firstGame();
+  }
+
   /** Raum merken, damit er nach einem Neustart (z. B. Update) mit gleichem Code weiterläuft */
   remember() {
     rememberRoom(this.code, { token: this.hostToken, lang: this.lang, settings: this.settings });
@@ -397,7 +407,85 @@ export class Room {
     if (Array.isArray(patch.disabledPacks)) this.settings.disabledPacks = patch.disabledPacks.filter((k) => typeof k === 'string');
     if (patch.films === 'always' || patch.films === 'first') this.settings.films = patch.films;
     if (typeof patch.timeFactor === 'number' && patch.timeFactor >= 0.5 && patch.timeFactor <= 3) this.settings.timeFactor = patch.timeFactor;
+    if (patch.stufe === 'familie' || patch.stufe === 'normal' || patch.stufe === 'frech') {
+      this.settings.stufe = patch.stufe;
+      this.applyStufe(true);
+    }
     this.remember();
+    this.touch();
+  }
+
+  /** Fragen-Stufe in alle Spiele eintragen, die eine haben (force = auch dort, wo schon etwas anderes gewählt ist) */
+  applyStufe(force = false) {
+    const stufe = this.settings.stufe;
+    if (!stufe) return;
+    const next = { ...this.settings.gameOptions };
+    for (const { manifest: m } of allGames()) {
+      if (!m.options?.some((o) => o.id === 'stufe') || (!force && next[m.id]?.stufe !== undefined)) continue;
+      next[m.id] = resolveOptions(m.options, { ...next[m.id], stufe });
+    }
+    this.settings.gameOptions = next;
+  }
+
+  /** Spiele, die gerade zur Wahl stehen (ohne die in den Einstellungen ausgeblendeten) */
+  private offered(): GameManifest[] {
+    const hidden = this.settings.hiddenGames ?? [];
+    const all = allGames().map((g) => g.manifest).filter((m) => !m.hidden || DEV);
+    const shown = all.filter((m) => !hidden.includes(m.id));
+    return shown.length ? shown : all;
+  }
+
+  /** Spiel aus- oder wieder einblenden. Das letzte sichtbare Spiel bleibt immer da. */
+  setGameHidden(gameId: string, hide: boolean) {
+    if (this.phase !== 'lobby' || this.intro || !getGame(gameId)) return;
+    const hidden = (this.settings.hiddenGames ?? []).filter((id) => id !== gameId);
+    if (hide) {
+      if (!this.offered().some((m) => !m.hidden && m.id !== gameId)) return;
+      hidden.push(gameId);
+    }
+    this.settings.hiddenGames = hidden;
+    if (hide) {
+      if (this.settings.olympia?.list?.includes(gameId)) this.settings.olympia = { ...this.settings.olympia, list: this.settings.olympia.list.filter((id) => id !== gameId) };
+      const wasSelected = this.selectedGameId === gameId;
+      if (wasSelected) this.selectedGameId = this.firstGame();
+      if (this.vote && !this.vote.result) {
+        // Laufende Abstimmung nur neu starten, wenn das Spiel zur Wahl stand
+        if (this.vote.candidates.includes(gameId)) this.startVote();
+      } else if (wasSelected) {
+        this.clearVote();
+        this.roll = null;
+        if (this.settings.pickMode === 'random') this.rollGame();
+        else if (this.settings.pickMode === 'vote') this.startVote();
+      }
+    }
+    this.remember();
+    this.touch();
+  }
+
+  /** Erstes Spiel nach angezeigtem Namen (wie in der Spieleliste) */
+  private firstGame(): string | null {
+    const name = (m: GameManifest) => m.name[this.lang] ?? m.name.en ?? m.id;
+    return this.offered().filter((m) => !m.hidden).sort((a, b) => name(a).localeCompare(name(b), this.lang))[0]?.id ?? null;
+  }
+
+  /** Alle Einstellungen auf Standard. Sprache, Schlüssel, Kartenstapel und Partys bleiben. */
+  resetSettings() {
+    if (this.phase !== 'lobby' || this.intro || (this.olympia && this.olympia.phase !== 'setup')) return;
+    this.settings = defaultSettings();
+    this.clearVote();
+    this.roll = null;
+    this.remember();
+    this.touch();
+  }
+
+  /** Der Fernseher meldet seine Lautstärken, der VIP ändert sie vom Handy aus */
+  setSound(value: unknown, fromVip: boolean) {
+    const v = value as Partial<SoundLevels> | null;
+    const level = (x: unknown, old: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : old);
+    const old = this.sound;
+    if (!v || (fromVip && !old)) return;
+    this.sound = { fx: level(v.fx, old?.fx ?? 0.8), music: level(v.music, old?.music ?? 0.35), voice: level(v.voice, old?.voice ?? 0.8) };
+    if (fromVip) for (const ws of this.hosts) send(ws, JSON.stringify({ t: 'sound', sound: this.sound }));
     this.touch();
   }
 
@@ -431,7 +519,7 @@ export class Room {
   /** Spiele, die zur aktuellen Spielerzahl passen (sonst alle), ohne das zuletzt gespielte */
   private pickPool() {
     const n = this.eligible().length;
-    const all = allGames().map((g) => g.manifest).filter((m) => !m.hidden || DEV);
+    const all = this.offered();
     const fitting = all.filter((m) => n >= m.minPlayers && n <= m.maxPlayers);
     const pool = (fitting.length ? fitting : all).filter((m) => m.id !== this.lastPlayedId);
     return (pool.length ? pool : all).map((m) => m.id);
@@ -468,7 +556,7 @@ export class Room {
     this.clearVote();
     this.roll = null;
     const pool = this.settings.voteAll
-      ? allGames().map((g) => g.manifest).filter((m) => !m.hidden || DEV).sort((a, b) => (a.name[this.lang] ?? a.name.en).localeCompare(b.name[this.lang] ?? b.name.en, this.lang)).map((m) => m.id)
+      ? this.offered().sort((a, b) => (a.name[this.lang] ?? a.name.en).localeCompare(b.name[this.lang] ?? b.name.en, this.lang)).map((m) => m.id)
       : shuffle(this.pickPool()).slice(0, 4);
     const maxVotes = Math.min(this.settings.votesPerPlayer === 3 ? 3 : 1, pool.length);
     const duration = this.settings.voteAll ? 60_000 : 45_000;
@@ -526,7 +614,7 @@ export class Room {
     const pool = this.pickPool().filter((id) => id !== this.selectedGameId);
     const options = pool.length ? pool : this.pickPool();
     const picked = options[Math.floor(Math.random() * options.length)];
-    const all = allGames().map((g) => g.manifest).filter((m) => !m.hidden || DEV).map((m) => m.id);
+    const all = this.offered().map((m) => m.id);
     const reel = Array.from({ length: 11 }, () => all[Math.floor(Math.random() * all.length)]);
     reel.push(picked);
     this.selectedGameId = picked;
@@ -661,7 +749,7 @@ export class Room {
   /** Spiele, die als Disziplin taugen und zur Spielerzahl passen */
   olympiaPool(): string[] {
     const n = this.eligible().length;
-    return allGames().map((g) => g.manifest)
+    return this.offered()
       .filter((m) => !m.hidden && olympiaAllowed(m) && n >= m.minPlayers && n <= m.maxPlayers)
       .map((m) => m.id);
   }
@@ -669,7 +757,7 @@ export class Room {
   /** Liste auf die gewünschte Anzahl bringen (fehlende per Zufall auffüllen) */
   private fillOlympiaList(cur: OlympiaSettings, count: number): string[] {
     const pool = this.olympiaPool();
-    const list = cur.list.filter((id) => getGame(id) && olympiaAllowed(getGame(id)!.manifest)).slice(0, count);
+    const list = cur.list.filter((id) => getGame(id) && olympiaAllowed(getGame(id)!.manifest) && !this.settings.hiddenGames?.includes(id)).slice(0, count);
     for (const id of shuffle(pool.filter((g) => !list.includes(g)))) {
       if (list.length >= count) break;
       list.push(id);
@@ -1457,6 +1545,7 @@ export class Room {
       finale: this.game?.finale ?? null,
       film: this.game?.film ? { startAt: this.game.film.startAt, plan: this.game.film.plan, data: this.game.film.data } : null,
       settings: this.settings,
+      sound: this.hosts.size ? this.sound : null,
       joinUrl: this.joinUrl,
       dev: DEV,
       vote: this.vote,
@@ -1544,6 +1633,7 @@ export function createRoom(lang: Lang): Room {
     code = Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');
   } while (rooms.has(code));
   const room = new Room(code, lang);
+  room.useSettings(lastSettings());
   rooms.set(code, room);
   room.remember();
   return room;
@@ -1560,7 +1650,7 @@ export function restoreRoom(code: unknown, token: unknown): Room | undefined {
   const saved = rememberedRoom(c);
   if (saved && saved.token !== token) return undefined;
   const room = new Room(c, saved?.lang === 'en' ? 'en' : 'de', token);
-  if (saved?.settings) room.settings = { ...room.settings, ...saved.settings };
+  room.useSettings(saved?.settings);
   if (saved) room.party = Party.load(c);
   room.restored = true;
   rooms.set(c, room);

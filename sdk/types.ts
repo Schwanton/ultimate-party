@@ -312,6 +312,8 @@ export interface RoomSnapshot {
   /** laufender Erklär-Film (null = keiner) */
   film?: FilmState | null;
   settings: RoomSettings;
+  /** Lautstärken, die der Fernseher zuletzt gemeldet hat (null = noch keiner da) */
+  sound?: SoundLevels | null;
   joinUrl: string;
   dev: boolean;
   /** laufende oder gerade beendete Abstimmung über das nächste Spiel */
@@ -445,8 +447,20 @@ export interface RoomSettings {
   votesPerPlayer?: number;
   /** Erklär-Filme: immer (Standard) oder nur beim ersten Mal pro Party */
   films?: FilmMode;
+  /** Fragen-Stufe für alle Spiele, die eine haben (Einstellung mit der id „stufe“) */
+  stufe?: 'familie' | 'normal' | 'frech';
+  /** ausgeblendete Spiele: fehlen in Auswahl, Abstimmung, Zufall und Olympia */
+  hiddenGames?: string[];
   /** Einstellungen des Olympia-Modus */
   olympia?: OlympiaSettings;
+}
+
+/** Lautstärken des Fernsehers (0–1) */
+export interface SoundLevels {
+  fx: number;
+  music: number;
+  /** Erzählerstimme */
+  voice: number;
 }
 
 export interface HostViewProps<V = any> {

@@ -14,6 +14,7 @@ import { GameOptionsForm, optionsSummary } from './GameOptions';
 import { GameCover, IconClock, IconPerson, InfoChip, fitOf, gameDesc, gameName, gameTags, playersShort, useTagFilter } from './GameLibrary';
 import { PhoneVote, PickModeSwitch, VoteOptions, pickModeOf, votesFor } from './PickMode';
 import { OlympiaPhoneSetup } from './Olympia';
+import { offeredGames, IconGear } from './SettingsParts';
 import { PartyBar } from './Rueckblick';
 
 export function listGames(dev: boolean) {
@@ -68,7 +69,7 @@ type Hearts = ReturnType<typeof useHearts>;
 
 /* ---------------- Lobby ---------------- */
 
-export function PhoneLobby({ onEditAvatar, onParty }: { onEditAvatar: () => void; onParty: () => void }) {
+export function PhoneLobby({ onEditAvatar, onParty, onSettings }: { onEditAvatar: () => void; onParty: () => void; onSettings: () => void }) {
   const s = useNet();
   const room = s.room!;
   const me = s.me!;
@@ -77,7 +78,7 @@ export function PhoneLobby({ onEditAvatar, onParty }: { onEditAvatar: () => void
   const vip = room.players.find((p) => p.id === room.vipId);
   const [error, setError] = useState<string | null>(null);
   const active = room.players.filter((p) => p.connected || p.isBot).length;
-  const all = listGames(room.dev);
+  const all = offeredGames(listGames(true), room);
   const { tag, setTag, present, shown } = useTagFilter(all, room.lang);
   const [onlyFit, setOnlyFit] = useState(false);
   const [onlyMine, setOnlyMine] = useState(false);
@@ -116,12 +117,18 @@ export function PhoneLobby({ onEditAvatar, onParty }: { onEditAvatar: () => void
       <header style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <Logo size={24} />
         <span style={{ flex: 1 }} />
-        <span className="up-chip" style={{ background: 'rgba(28,23,56,.8)' }}>{t('lobby.room')} <b>{room.code}</b></span>
+        <span className="up-chip" style={{ background: 'rgba(28,23,56,.8)' }}>{!isVip && t('lobby.room')} <b>{room.code}</b></span>
         <button aria-label={t('phone.showQr')} title={t('phone.showQr')} onClick={() => setQrOpen(true)}
           style={{ width: 44, height: 44, flex: 'none', border: 0, borderRadius: 14, background: 'rgba(28,23,56,.8)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <IconQr />
         </button>
         <FullscreenButton enter={t('fullscreen.enter')} exit={t('fullscreen.exit')} size={44} />
+        {isVip && (
+          <button aria-label={t('settings.title')} title={t('settings.title')} onClick={onSettings}
+            style={{ width: 44, height: 44, flex: 'none', border: 0, borderRadius: 14, background: 'rgba(28,23,56,.8)', color: 'var(--yellow)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <IconGear size={22} />
+          </button>
+        )}
       </header>
 
       {/* Kompakte Profil-Karte */}

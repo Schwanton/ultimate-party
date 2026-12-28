@@ -8,6 +8,8 @@ import { OlympiaPhone, olympiaRunning } from './Olympia';
 import { useFinaleRunning } from './finale';
 import { FilmPhone } from './Film';
 import { PhoneIntro, PhoneLobby, listGames } from './PhoneLobby';
+import { PhoneSettings } from './PhoneSettings';
+import { offeredGames } from './SettingsParts';
 import { PhoneParty, PhoneShow } from './Rueckblick';
 import { useShowRunning } from './RueckblickShow';
 import { PauseIcon, PhonePause, PlayIcon } from './Pause';
@@ -144,6 +146,8 @@ function InRoom() {
   const [picking, setPicking] = useState(false);
   // Rückblick: öffnet jeder nur für sich; geht zu, sobald ein Spiel startet, und auf, wenn die Party beendet wird
   const [partyOpen, setPartyOpen] = useState(false);
+  // Einstellungen am Handy: nur für den VIP, gehen zu, wenn ein Spiel startet oder die Krone weitergeht
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const busy = room.phase === 'game' || !!room.intro || !!room.olympia;
   useEffect(() => { if (busy) setPartyOpen(false); }, [busy]);
   const ended = room.party?.ended;
@@ -154,6 +158,8 @@ function InRoom() {
   }, [ended]);
   const player = (id: string) => room.players.find((p) => p.id === id);
   const isVip = room.vipId === me.id;
+  const noSettings = !isVip || room.phase === 'game' || !!room.intro || olympiaRunning(room);
+  useEffect(() => { if (noSettings) setSettingsOpen(false); }, [noSettings]);
   const send = useCallback((action: any) => {
     if (action?.draft === true) lastDraft = { action, at: Date.now() };
     else if (action && typeof action === 'object') lastDraft = null; // echte Eingabe ersetzt den Entwurf
@@ -200,13 +206,15 @@ function InRoom() {
   } else if (room.intro) {
     content = <PhoneIntro room={room} me={me} t={t} />;
   } else if (olympiaRunning(room)) {
-    content = <OlympiaPhone room={room} me={me} games={listGames(room.dev)} t={t} />;
+    content = <OlympiaPhone room={room} me={me} games={offeredGames(listGames(true), room)} t={t} />;
   } else if (picking) {
     content = <AvatarPicker onDone={() => setPicking(false)} />;
+  } else if (settingsOpen && !noSettings) {
+    content = <PhoneSettings onClose={() => setSettingsOpen(false)} />;
   } else if (partyOpen && room.party && !busy) {
     content = <PhoneParty room={room} party={room.party} me={me} games={listGames(true)} t={t} onClose={() => setPartyOpen(false)} />;
   } else {
-    content = <PhoneLobby onEditAvatar={() => setPicking(true)} onParty={() => setPartyOpen(true)} />;
+    content = <PhoneLobby onEditAvatar={() => setPicking(true)} onParty={() => setPartyOpen(true)} onSettings={() => setSettingsOpen(true)} />;
   }
 
   return (

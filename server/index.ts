@@ -385,8 +385,21 @@ function handle(ws: WebSocket, msg: any) {
       return;
 
     /* ---- Nur Host ---- */
-    case 'settings':
-      if (room && isHost) room.updateSettings(msg.patch ?? {});
+    case 'settings': {
+      if (!room || !(isHost || isVip) || !msg.patch || typeof msg.patch !== 'object') return;
+      // Am Handy darf der VIP nur, was dort auch angeboten wird
+      const { lang, allowPhotos, timeFactor, films, stufe } = msg.patch;
+      room.updateSettings(isHost ? msg.patch : { lang, allowPhotos, timeFactor, films, stufe });
+      return;
+    }
+    case 'settings:reset':
+      if (room && isHost) room.resetSettings();
+      return;
+    case 'game:hide':
+      if (room && isHost) room.setGameHidden(String(msg.gameId), !!msg.hide);
+      return;
+    case 'sound':
+      if (room && (isHost || isVip)) room.setSound(msg.sound, !isHost);
       return;
     case 'secret': {
       const game = getGame(String(msg.gameId));
@@ -441,7 +454,8 @@ function handle(ws: WebSocket, msg: any) {
       if (isHost) dismissMessage();
       return;
     case 'kick':
-      if (room && isHost) room.kick(String(msg.playerId));
+      // Der VIP darf andere entfernen, nicht sich selbst
+      if (room && (isHost || (isVip && msg.playerId !== s.playerId))) room.kick(String(msg.playerId));
       return;
     case 'vip':
       // TV oder der/die aktuelle VIP selbst (Weitergeben am Handy)
@@ -475,7 +489,10 @@ async function reloadGames() {
     await buildClient();
     reloadBrowsers();
   }
-  for (const r of allRooms().values()) r.touch();
+  for (const r of allRooms().values()) {
+    r.applyStufe(); // neue Spiele übernehmen die gewählte Fragen-Stufe
+    r.touch();
+  }
 }
 
 /** „Alles aktualisieren“ in der Lobby */

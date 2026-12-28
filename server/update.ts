@@ -26,6 +26,8 @@ export interface UpdateStatus {
   git?: boolean;
   /** Suche läuft gerade */
   checking?: boolean;
+  /** Die letzten installierten Versionen mit je einer Neuerung */
+  recent?: { version: string; notes: string[] }[];
   /** Zeitpunkt der letzten erfolgreichen Suche */
   checkedAt?: number;
   /** Letzte Suche fehlgeschlagen (z. B. offline) */
@@ -44,7 +46,16 @@ const ZIP = process.env.UP_UPDATE_ZIP ?? `https://codeload.github.com/${REPO}/zi
 const MANAGED = ['server', 'src', 'sdk', 'scripts', 'docs'];
 const KEEP = new Set(['.up-data', 'node_modules', '.git', '.up-build', 'spiele']);
 
-let status: UpdateStatus = { state: 'idle', current: CURRENT, git: fs.existsSync(path.join(ROOT, '.git')) };
+/** Die letzten drei Versionen mit ihren wichtigsten Neuerungen (für Einstellungen → System) */
+const recent = (() => {
+  try {
+    return changesSince(fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8'), '0', CURRENT).slice(0, 3).map((c) => ({ version: c.version, notes: c.notes.slice(0, 1) }));
+  } catch {
+    return [];
+  }
+})();
+
+let status: UpdateStatus = { recent, state: 'idle', current: CURRENT, git: fs.existsSync(path.join(ROOT, '.git')) };
 const listeners = new Set<() => void>();
 
 export function updateStatus() {

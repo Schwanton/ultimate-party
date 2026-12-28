@@ -42,6 +42,13 @@ export function rememberRoom(code: string, data: RememberedRoom) {
   } catch { /* egal */ }
 }
 
+/** Einstellungen des zuletzt benutzten Raums – damit ein neuer Raum so beginnt, wie der letzte war */
+export function lastSettings(): object | undefined {
+  if (TIME_SCALE !== 1) return undefined; // Tests beginnen immer mit den Standardwerten
+  const last = Object.values(load()).sort((a, b) => (b.at ?? 0) - (a.at ?? 0))[0]?.settings;
+  return last ? structuredClone(last) : undefined;
+}
+
 export function rememberedRoom(code: string): RememberedRoom | undefined {
   return load()[code];
 }

@@ -46,7 +46,7 @@ export default {
     const scores = new Scores(ids);
     const stufe = stufeOf(ctx.options.stufe);
     const withName = (p: Prompt) => p.prompt.includes(NAME_TAG);
-    const prompts = ctx.content<Prompt>().filter((p) => !withName(p) && (stufe === 'familie' ? p.stufe === 'familie' : stufe === 'normal' ? p.stufe !== 'frech' : true));
+    const prompts = ctx.content<Prompt>().filter((p) => !withName(p) && (stufe !== 'familie' || p.stufe === 'familie'));
     let promptIndex = 0;
     const deck = deckByStufe<Prompt>(ctx, stufe, (p) => !withName(p));
     /** Fragen mit Namen (Einstellung): eigener Stapel, die erste kommt zufällig unter den ersten drei Fragen */

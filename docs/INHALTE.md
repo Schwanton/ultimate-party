@@ -40,7 +40,7 @@ npm run check-packs
 | Guess the Clicks! | `query` – ein Suchbegriff für YouTube (Thema) | – |
 | Figurendle | `thema` – Kennung des Themas (z. B. `one-piece`) | siehe unten |
 
-**`stufe`** (Mic Drop, Mainstream, Wer war's?): `"familie"` oder `"frech"`. Ohne Angabe gilt ein Eintrag als „normal“. Die Einstellung „Fragen“ (Familie / Normal / Frech) wählt danach aus.
+**`stufe`** (Mic Drop, Mainstream, Wer war's?): `"familie"` oder `"frech"`. Ohne Angabe gilt ein Eintrag als „normal“. Die Einstellung „Fragen“ wählt danach aus: Familie nimmt nur `familie`, Normal mischt alles, Frech nimmt etwa zur Hälfte `frech`.
 
 **Flunkerfakt-Beispiel**
 
