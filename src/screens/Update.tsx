@@ -100,7 +100,7 @@ function UpdateToast() {
   }, [good, at]);
   if (!msg && !done) return null;
   return (
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 100, zIndex: 65, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 176, zIndex: 65, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
       <div role="status" className="anim-up" style={{ pointerEvents: 'auto', maxWidth: 800, display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px 12px 20px', borderRadius: 20, background: 'var(--surface)', boxShadow: `0 0 0 2px ${good ? 'var(--green)' : 'var(--orange)'}, 0 12px 30px rgba(0,0,0,.5)`, fontSize: 18, fontWeight: 700 }}>
         <span aria-hidden="true" style={{ color: good ? 'var(--green)' : 'var(--orange)', fontSize: 22, fontWeight: 800 }}>{good ? '✓' : '!'}</span>
         <span style={{ paddingRight: 6 }}>{msg ? t(msg.key, msg.vars) : t('update.done', { version: current ?? '' })}</span>
