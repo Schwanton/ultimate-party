@@ -48,3 +48,8 @@ Die Erzählerstimme (`games/hochstapler/klaenge/film-*.mp3`) wurde für UP! mit 
 ## Chaotic Tower Defense – Grafiken
 
 Die Grafiken von Chaotic Tower Defense (`games/chaotic-td/bilder/*.webp`) wurden für UP! mit der OpenAI-Bild-KI (gpt-image-2.5-flare) erzeugt; Beschreibungen: UP!.
+
+## Schriften der Plattform
+
+„Bricolage Grotesque“ (Mathieu Triay) und „DM Sans“ (Colophon Foundry, Jonny Pinhorn, Indian Type Foundry) in
+`src/schriften/` stehen unter der [SIL Open Font License 1.1](https://openfontlicense.org).

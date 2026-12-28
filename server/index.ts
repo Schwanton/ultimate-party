@@ -245,6 +245,7 @@ function handle(ws: WebSocket, msg: any) {
       const r = getRoom(msg.code);
       const p = r?.resume(String(msg.token ?? ''), ws);
       if (!r) return reply(ws, msg, { ok: false, error: 'room_not_found' });
+      if (!p && r.kickedTokens.has(String(msg.token ?? ''))) return reply(ws, msg, { ok: false, error: 'kicked' });
       // Raum wurde nach einem Neustart wiederhergestellt: Handy darf automatisch neu beitreten
       if (!p) return reply(ws, msg, { ok: false, error: r.restored ? 'room_restarted' : 'session_expired' });
       Object.assign(s, { room: r, role: 'player', playerId: p.info.id });

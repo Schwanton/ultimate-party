@@ -100,8 +100,18 @@ class Net {
     this.started = true;
     this.connect();
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && (!this.ws || this.ws.readyState > 1)) this.connect();
+      if (document.visibilityState !== 'visible') return;
+      if (!this.ws || this.ws.readyState > 1) this.connect();
+      else if (this.ws.readyState === 1) void this.probe(this.ws);
     });
+  }
+
+  /** Nach dem Entsperren sieht eine tote Verbindung oft noch offen aus: kurz anklopfen, sonst neu verbinden */
+  private async probe(ws: WebSocket) {
+    const res = await Promise.race([this.request('ping'), new Promise((r) => setTimeout(() => r(null), 2500))]);
+    if (res || this.ws !== ws || ws.readyState !== 1) return;
+    this.connect();
+    ws.close();
   }
 
   private connect() {
@@ -130,7 +140,8 @@ class Net {
       this.pending.forEach((cb) => cb({ ok: false, error: 'disconnected' }));
       this.pending.clear();
       const delay = Math.min(5000, 400 * 2 ** this.retry++);
-      setTimeout(() => this.connect(), delay);
+      // nicht doppelt verbinden, falls das Entsperren schon eine neue Verbindung aufgebaut hat
+      setTimeout(() => { if (this.ws === ws) this.connect(); }, delay);
     };
   }
 

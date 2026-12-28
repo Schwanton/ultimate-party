@@ -24,8 +24,15 @@ async function tryResume(): Promise<boolean> {
   const code = params.get('r')?.toUpperCase();
   if (!saved || (code && saved.code !== code)) return false;
   let res = await net.request('resume', saved);
-  // UP! wurde neu gestartet (z. B. Update): mit gleichem Namen und Bild automatisch wieder beitreten
-  if (!res.ok && (res.error === 'room_not_found' || res.error === 'room_restarted') && saved.name) {
+  // Vom TV entfernt, während das Handy gesperrt war: nicht von selbst zurückkommen
+  if (res.error === 'kicked') {
+    saveSession('player', null);
+    net.set({ kicked: true });
+    return false;
+  }
+  // Länger gesperrt und deshalb aus der Lobby verschwunden, oder UP! wurde neu gestartet (z. B. Update):
+  // mit gleichem Namen und Bild automatisch wieder beitreten
+  if (!res.ok && (res.error === 'session_expired' || res.error === 'room_not_found' || res.error === 'room_restarted') && saved.name) {
     const look = loadLook();
     const avatar = look.animal ? { kind: 'animal', animal: look.animal } : saved.avatar;
     for (let i = 0; i < 8; i++) {

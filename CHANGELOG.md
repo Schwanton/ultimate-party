@@ -2,6 +2,12 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.90.0
+
+- **Automatisch wieder dabei:** War euer Handy länger gesperrt, seid ihr nach dem Entsperren von selbst zurück im Raum, mit Namen und Bild. Läuft gerade ein Spiel, schaut ihr zu und seid beim nächsten dabei
+- **Die Krone kommt zurück:** Ist der VIP kurz weg, übernimmt jemand anderes als Vertretung, auch mitten im Spiel. Kommt der VIP zurück, bekommt er die Krone wieder. Gebt ihr sie bewusst weiter, bleibt sie bei der neuen Person
+- **Schneller da, auch bei schlechtem Internet:** Die Schriften gehören jetzt zu UP! und müssen nicht mehr aus dem Internet geladen werden
+
 ## 0.89.0
 
 - **Neuer Erklär-Film: Cash Out or Crash Out.** Alma, Otto und Emil spielen vor, wie ihr rechtzeitig aussteigt, was mit eurem Einsatz passiert und was die Farben bedeuten. Ein Sparschwein hilft mit

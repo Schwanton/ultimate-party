@@ -14,6 +14,8 @@ export interface RememberedRoom {
   token: string;
   lang: string;
   settings: object;
+  /** wem die Krone gehört (siehe Room.vipOwner) */
+  vipOwner?: { name: string; device?: string; at: number };
   at?: number;
 }
 

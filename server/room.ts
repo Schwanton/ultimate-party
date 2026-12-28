@@ -32,6 +32,10 @@ export const PALETTE = [
 ];
 const MAX_MEMBERS = 150;
 const LOBBY_DROP_MS = 45_000;
+/** So lange ohne Verbindung, dann bekommt jemand anderes die Krone als Vertretung */
+const VIP_AWAY_MS = 10_000;
+/** So lange bleibt die Krone für jemanden reserviert, der weg ist (danach gilt es als neue Party) */
+const VIP_KEEP_MS = 6 * 3600_000;
 const BOT_NAMES = ['Ada', 'Bruno', 'Cleo', 'Dario', 'Elif', 'Finn', 'Greta', 'Hugo', 'Ida', 'Juri', 'Kim', 'Lio', 'Mila', 'Nils', 'Oda', 'Pia'];
 
 interface PlayerState {
@@ -110,6 +114,13 @@ export class Room {
   players = new Map<string, PlayerState>();
   hosts = new Set<WebSocket>();
   vipId: string | null = null;
+  /**
+   * Wem die Krone gehört: zuerst beigetreten oder zuletzt bewusst dazu gemacht. Ist diese Person weg, hat
+   * jemand anderes die Krone nur als Vertretung (vipId). `gone` = seit wann sie weg ist (null = da).
+   */
+  private vipOwner: { id: string | null; name: string; device?: string; gone: number | null } | null = null;
+  /** Entfernte Spieler: Ihr Handy tritt nicht von selbst wieder bei */
+  readonly kickedTokens = new Set<string>();
   phase: 'lobby' | 'game' = 'lobby';
   selectedGameId: string | null = null;
   game: RunningGame | null = null;
@@ -194,6 +205,7 @@ export class Room {
     if (typeof device === 'string' && /^[\w-]{8,64}$/.test(device)) state.device = device;
     if (ws) state.sockets.add(ws);
     this.players.set(id, state);
+    if (!isBot) this.reclaimVip(state);
     if (!isBot) this.party?.link(state, this.isConnected);
     this.updateVip();
     this.olympiaAddPlayer(id);
@@ -315,7 +327,9 @@ export class Room {
     for (const ws of p.sockets) {
       try { ws.send(JSON.stringify({ t: 'kicked' })); ws.close(); } catch { /* egal */ }
     }
+    this.kickedTokens.add(p.token);
     this.players.delete(id);
+    if (this.vipOwner?.id === id) this.vipOwner = null;
     this.updateVip();
     this.touch();
   }
@@ -327,11 +341,12 @@ export class Room {
     }
   }
 
-  /** Host macht einen anderen (verbundenen, echten) Spieler zum VIP. */
+  /** TV oder VIP gibt die Krone bewusst weiter: Ab jetzt gehört sie dieser Person. */
   setVip(id: string) {
     const p = this.players.get(id);
     if (!p || p.info.isBot || !p.info.connected) return;
     this.vipId = id;
+    this.ownVip(p);
     this.touch();
   }
 
@@ -341,7 +356,44 @@ export class Room {
     this.touch();
   }
 
+  private ownVip(p: PlayerState) {
+    this.vipOwner = { id: p.info.id, name: p.info.name, device: p.device, gone: null };
+    this.remember();
+  }
+
+  /** Nach einem Neustart: Die Krone wartet auf dieselbe Person */
+  restoreVip(o: { name: string; device?: string; at: number }) {
+    if (Date.now() - o.at <= VIP_KEEP_MS) this.vipOwner = { id: null, name: o.name, device: o.device, gone: o.at };
+  }
+
+  /** Wer nach dem Entfernen aus der Lobby oder einem Neustart neu beitritt, bekommt seine Krone zurück */
+  private reclaimVip(p: PlayerState) {
+    const o = this.vipOwner;
+    if (!o || (o.id && this.players.get(o.id)?.info.connected)) return;
+    if (o.gone !== null && Date.now() - o.gone > VIP_KEEP_MS) return;
+    // Handy wiedererkennen; ohne Kennung (privater Modus) zählt der Name
+    if (o.device ? o.device === p.device : o.name.toLowerCase() === p.info.name.toLowerCase()) this.ownVip(p);
+  }
+
   private updateVip() {
+    let o = this.vipOwner;
+    const owner = o?.id ? this.players.get(o.id) : undefined;
+    if (o && owner?.info.connected) {
+      o.gone = null;
+      this.vipId = owner.info.id;
+      return;
+    }
+    if (o) {
+      o.gone ??= owner?.lastSeen ?? Date.now();
+      if (Date.now() - o.gone > VIP_KEEP_MS) this.vipOwner = o = null;
+    }
+    this.pickVip();
+    const vip = this.vipId ? this.players.get(this.vipId) : undefined;
+    if (!o && vip) this.ownVip(vip);
+  }
+
+  /** Vertretung bestimmen: Wer die Krone gerade hat, behält sie, sonst die Person, die am längsten dabei ist */
+  private pickVip() {
     if (this.vipId && this.players.get(this.vipId)?.info.connected) return;
     const candidates = [...this.players.values()].filter((p) => !p.info.isBot && p.info.connected).sort((a, b) => a.order - b.order);
     this.vipId = candidates[0]?.info.id ?? null;
@@ -354,6 +406,13 @@ export class Room {
       this.partyTv = null;
       this.filmsSeen.clear();
       this.touch();
+    }
+    // VIP länger weg (auch mitten im Spiel): Vertretung bestimmen, damit niemand festhängt
+    const vip = this.vipId ? this.players.get(this.vipId) : undefined;
+    if (vip && !vip.info.connected && Date.now() - vip.lastSeen > VIP_AWAY_MS) {
+      const before = this.vipId;
+      this.updateVip();
+      if (this.vipId !== before) this.touch();
     }
     if (this.phase !== 'lobby') return;
     // Während Olympia niemanden entfernen – sonst fehlen Namen im Medaillenspiegel
@@ -388,7 +447,8 @@ export class Room {
 
   /** Raum merken, damit er nach einem Neustart (z. B. Update) mit gleichem Code weiterläuft */
   remember() {
-    rememberRoom(this.code, { token: this.hostToken, lang: this.lang, settings: this.settings });
+    const o = this.vipOwner ?? undefined;
+    rememberRoom(this.code, { token: this.hostToken, lang: this.lang, settings: this.settings, vipOwner: o && { name: o.name, device: o.device, at: o.gone ?? Date.now() } });
   }
 
   updateSettings(patch: Partial<RoomSettings> & { lang?: Lang }) {
@@ -1652,6 +1712,7 @@ export function restoreRoom(code: unknown, token: unknown): Room | undefined {
   const room = new Room(c, saved?.lang === 'en' ? 'en' : 'de', token);
   room.useSettings(saved?.settings);
   if (saved) room.party = Party.load(c);
+  if (saved?.vipOwner) room.restoreVip(saved.vipOwner);
   room.restored = true;
   rooms.set(c, room);
   room.remember();
