@@ -12,6 +12,7 @@ import { setSecret } from './secrets';
 import { checkForUpdate, installUpdate, onUpdateChange, startUpdateChecks, updateStatus } from './update';
 import { checkAllGames, checkGame, dismissMessage, installGame, onSpieleChange, setGithubToken, setSpieleHooks, startSpieleChecks, uninstallGame, updatableGames, updateGames, verifyAfterStart } from './spiele';
 import { allRooms, createRoom, getRoom, restoreRoom, type Room } from './room';
+import { deviceName, listReports, noteError, removeReports } from './meldungen';
 import { buildClient, watchClient } from './build';
 
 const MIME: Record<string, string> = {
@@ -143,6 +144,8 @@ interface Session {
   room?: Room;
   role?: 'host' | 'player';
   playerId?: string;
+  /** Gerät und Browser, für Meldungen */
+  device?: string;
 }
 
 const sockets = new Map<WebSocket, Session>();
@@ -150,7 +153,7 @@ const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 1_000_000, ve
 wss.on('error', () => { /* Fehler des HTTP-Servers werden unten behandelt */ });
 
 wss.on('connection', (ws, req) => {
-  sockets.set(ws, { local: isLocal(req) });
+  sockets.set(ws, { local: isLocal(req), device: deviceName(req.headers['user-agent']) });
   (ws as any).isAlive = true;
   ws.on('pong', () => ((ws as any).isAlive = true));
   ws.on('message', (data) => {
@@ -164,6 +167,7 @@ wss.on('connection', (ws, req) => {
       handle(ws, msg);
     } catch (e) {
       console.error('[UP!] Fehler bei Nachricht', msg?.t, e);
+      noteError(`Nachricht ${msg?.t}`, e);
     }
   });
   ws.on('close', () => {
@@ -271,6 +275,12 @@ function handle(ws: WebSocket, msg: any) {
     case 'action':
       if (room && s.playerId) room.action(s.playerId, msg.action);
       return;
+
+    case 'report': {
+      if (!room || !s.playerId) return reply(ws, msg, { ok: false, error: 'invalid' });
+      const error = room.report(s.playerId, msg, s.device ?? '');
+      return reply(ws, msg, { ok: !error, error });
+    }
 
     /* ---- Host oder VIP ---- */
     case 'select':
@@ -425,6 +435,16 @@ function handle(ws: WebSocket, msg: any) {
       // Alles auf einmal: erst Spiele (ohne Neustart), dann UP! (startet neu); ohne UP!-Update starten die Spiele neu
       if (room && isAdmin && room.phase === 'lobby') void installEverything();
       return;
+
+    /* ---- Meldungen „Hier hakt was“: lesen und löschen nur am UP!-Rechner selbst ---- */
+    case 'reports:list':
+      if (!isAdmin) return reply(ws, msg, { ok: false, error: 'local_only' });
+      return reply(ws, msg, { ok: true, reports: listReports() });
+    case 'reports:done':
+      if (!isAdmin) return reply(ws, msg, { ok: false, error: 'local_only' });
+      removeReports(Array.isArray(msg.ids) ? msg.ids.map(String) : []);
+      for (const r of allRooms().values()) r.touch();
+      return reply(ws, msg, { ok: true });
 
     /* ---- Installierte Spiele (nur Host) ---- */
     case 'spiele:check':

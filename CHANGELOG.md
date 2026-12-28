@@ -2,6 +2,11 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.91.0
+
+- **Neuer Knopf „Hier hakt was“:** Hängt etwas, ist etwas unklar oder unfair, oder habt ihr eine Idee? Tippt am Handy auf „Hier hakt was“, in der Lobby und nach jedem Spiel. Der VIP findet den Knopf auch während des Spiels im Spielmenü oben links
+- **Meldungen ansehen:** Am UP!-Rechner stehen alle Meldungen in den Einstellungen unter „System“. Dort könnt ihr sie kopieren und abhaken. Sie bleiben auf diesem Rechner und werden nirgends hingeschickt
+
 ## 0.90.0
 
 - **Automatisch wieder dabei:** War euer Handy länger gesperrt, seid ihr nach dem Entsperren von selbst zurück im Raum, mit Namen und Bild. Läuft gerade ein Spiel, schaut ihr zu und seid beim nächsten dabei

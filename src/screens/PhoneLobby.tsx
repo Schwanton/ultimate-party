@@ -12,6 +12,7 @@ import registry from '../registry';
 import { Avatar, Crown, FullscreenButton, Logo, QrCode, useServerNow, vibrate } from '../ui';
 import { GameOptionsForm, optionsSummary } from './GameOptions';
 import { GameCover, IconClock, IconPerson, InfoChip, fitOf, gameDesc, gameName, gameTags, playersShort, useTagFilter } from './GameLibrary';
+import { ReportLine } from './Melden';
 import { PhoneVote, PickModeSwitch, VoteOptions, pickModeOf, votesFor } from './PickMode';
 import { OlympiaPhoneSetup } from './Olympia';
 import { offeredGames, IconGear } from './SettingsParts';
@@ -69,7 +70,7 @@ type Hearts = ReturnType<typeof useHearts>;
 
 /* ---------------- Lobby ---------------- */
 
-export function PhoneLobby({ onEditAvatar, onParty, onSettings }: { onEditAvatar: () => void; onParty: () => void; onSettings: () => void }) {
+export function PhoneLobby({ onEditAvatar, onParty, onSettings, onReport }: { onReport: () => void; onEditAvatar: () => void; onParty: () => void; onSettings: () => void }) {
   const s = useNet();
   const room = s.room!;
   const me = s.me!;
@@ -209,6 +210,9 @@ export function PhoneLobby({ onEditAvatar, onParty, onSettings }: { onEditAvatar
             {error && <p className="up-error">{error}</p>}
           </>
         )}
+
+        {/* Über der langen Spieleliste, damit man es ohne Scrollen findet */}
+        <ReportLine t={t} onOpen={onReport} />
 
         {!voting && (
           <>

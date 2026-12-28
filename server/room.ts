@@ -5,7 +5,7 @@ import type { WebSocket } from 'ws';
 import {
   ANIMALS, type Avatar, type GameContext, type GameServer, type Lang, type PlayerInfo,
   resolveOptions, type GameManifest, type GameVote, type OlympiaSettings, type OlympiaState, type RankingEntry, type RoomSettings,
-  type RoomSnapshot, type SoundLevels, type TimerHandle,
+  type RoomSnapshot, type SoundLevels, type TimerHandle, type ReportGame,
 } from '../sdk/types';
 import { shuffle } from '../sdk/util';
 import {
@@ -24,6 +24,7 @@ import { updateStatus } from './update';
 import { spieleStatus } from './spiele';
 import { lastSettings, rememberRoom, rememberedRoom } from './roomstore';
 import { Party, type PartyMember } from './party';
+import { addReport, noteError, reportCount } from './meldungen';
 import { joinBaseUrl } from './network';
 
 export const PALETTE = [
@@ -50,6 +51,8 @@ interface PlayerState {
   lastSent?: string;
   /** Spiele, auf die der Spieler Lust hat („Herzen“), gespeichert unter seinem Namen */
   hearts: string[];
+  /** letzte Meldung „Hier hakt was“ */
+  reportedAt?: number;
   /** Kennung des Handys (für den Rückblick: erkennt Leute nach dem Wiederkommen) */
   device?: string;
 }
@@ -79,6 +82,7 @@ interface RunningGame {
   pausedBy: string | null;
   /** Summe aller bisherigen Pausen (ms) – die Spiel-Uhr läuft um so viel nach */
   shift: number;
+  startedAt: number;
 }
 
 /** Ein geplanter Aufruf eines Spiels (ctx.after, ctx.timer …) – lässt sich anhalten */
@@ -729,7 +733,7 @@ export class Room {
     }
     players.forEach((p) => (p.info.role = 'player'));
     const g: RunningGame = {
-      id: m.id, loaded, server: null, hostView: null, timers: new Set(), finished: false, ranking: null, finale: null, film: null, pausedAt: null, pausedBy: null, shift: 0,
+      id: m.id, loaded, server: null, hostView: null, timers: new Set(), finished: false, ranking: null, finale: null, film: null, pausedAt: null, pausedBy: null, shift: 0, startedAt: realNow(),
       memberIds: new Set([...players, ...(m.audience ? rest : [])].map((p) => p.info.id)),
     };
     this.game = g;
@@ -764,7 +768,49 @@ export class Room {
       console.error(`[UP!] Andenken aus "${g.id}" nicht gespeichert:`, e);
     }
     try { g.server?.dispose?.(); } catch { /* egal */ }
+    this.lastGame = { info: this.describeGame(g), at: realNow() };
     this.game = null;
+  }
+
+  /** zuletzt gespieltes Spiel, für Meldungen aus der Lobby */
+  private lastGame: { info: ReportGame; at: number } | null = null;
+
+  /** Eckdaten eines Spiels für eine Meldung – nur Name der Ansicht und Runde, nie Spielinhalte */
+  private describeGame(g: RunningGame): ReportGame {
+    const m = g.loaded.manifest;
+    const view = g.hostView as { screen?: unknown; round?: unknown } | null;
+    return {
+      id: m.id,
+      version: m.version,
+      options: this.optionsFor(m),
+      timeFactor: this.settings.timeFactor,
+      players: g.memberIds.size,
+      view: g.film ? 'film' : typeof view?.screen === 'string' ? view.screen : undefined,
+      round: typeof view?.round === 'number' ? view.round : undefined,
+      minutes: Math.round((realNow() - g.startedAt) / 60_000),
+      endedAgo: null,
+    };
+  }
+
+  /** Meldung „Hier hakt was“ von einem Handy */
+  report(playerId: string, msg: any, device: string): string | null {
+    const p = this.players.get(playerId);
+    if (!p) return 'invalid';
+    if (realNow() - (p.reportedAt ?? 0) < 3000) return 'too_fast';
+    const last = this.lastGame;
+    // Das Spiel, um das es beim Öffnen am Handy ging – auch wenn es inzwischen vorbei ist
+    const game = msg.general ? null
+      : this.game && this.game.id === msg.gameId ? this.describeGame(this.game)
+        : last && last.info.id === msg.gameId ? { ...last.info, endedAgo: Math.round((realNow() - last.at) / 60_000) } : null;
+    const error = addReport(msg, {
+      name: p.info.name, vip: this.vipId === playerId, version: updateStatus().current, lang: this.lang,
+      players: [...this.players.values()].filter((x) => x.info.connected || x.info.isBot).length, game, device,
+    });
+    if (error) return error;
+    p.reportedAt = realNow();
+    // Die Zahl der Meldungen steht in den Einstellungen jedes Fernsehers
+    for (const r of rooms.values()) r.touch();
+    return null;
   }
 
   /** Spiel beenden und alle zurück in die Lobby-Phase (ohne nächstes Spiel zu bestimmen) */
@@ -1331,6 +1377,7 @@ export class Room {
       return true;
     } catch (e) {
       console.error(`[UP!] Fehler im Spiel "${this.game?.id}":`, e);
+      noteError(`Spiel ${this.game?.id}`, e);
       this.notice = `game_error`;
       this.backToLobby();
       return false;
@@ -1616,6 +1663,7 @@ export class Room {
       party: this.phase === 'lobby' ? this.party?.state(this.humans(), this.partyTv, this.partyTv ? this.partyShowAt : null) ?? null : null,
       pause: this.game && this.game.pausedAt !== null ? { at: this.game.pausedAt, shift: this.game.shift, by: this.game.pausedBy } : null,
       clockShift: this.game ? this.game.shift : 0,
+      lastGameId: this.phase === 'lobby' ? this.lastGame?.info.id ?? null : null,
     };
   }
 
@@ -1646,6 +1694,7 @@ export class Room {
       update: updateStatus(),
       spiele: spieleStatus(),
       boot: BOOT_ID,
+      reports: reportCount(),
     };
   }
 

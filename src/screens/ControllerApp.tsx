@@ -8,6 +8,7 @@ import { OlympiaPhone, olympiaRunning } from './Olympia';
 import { useFinaleRunning } from './finale';
 import { FilmPhone } from './Film';
 import { PhoneIntro, PhoneLobby, listGames } from './PhoneLobby';
+import { ReportLine, ReportSheet } from './Melden';
 import { PhoneSettings } from './PhoneSettings';
 import { offeredGames } from './SettingsParts';
 import { PhoneParty, PhoneShow } from './Rueckblick';
@@ -153,6 +154,7 @@ function InRoom() {
   const [picking, setPicking] = useState(false);
   // Rückblick: öffnet jeder nur für sich; geht zu, sobald ein Spiel startet, und auf, wenn die Party beendet wird
   const [partyOpen, setPartyOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   // Einstellungen am Handy: nur für den VIP, gehen zu, wenn ein Spiel startet oder die Krone weitergeht
   const [settingsOpen, setSettingsOpen] = useState(false);
   const busy = room.phase === 'game' || !!room.intro || !!room.olympia;
@@ -221,7 +223,7 @@ function InRoom() {
   } else if (partyOpen && room.party && !busy) {
     content = <PhoneParty room={room} party={room.party} me={me} games={listGames(true)} t={t} onClose={() => setPartyOpen(false)} />;
   } else {
-    content = <PhoneLobby onEditAvatar={() => setPicking(true)} onParty={() => setPartyOpen(true)} onSettings={() => setSettingsOpen(true)} />;
+    content = <PhoneLobby onEditAvatar={() => setPicking(true)} onParty={() => setPartyOpen(true)} onSettings={() => setSettingsOpen(true)} onReport={() => setReportOpen(true)} />;
   }
 
   return (
@@ -233,7 +235,7 @@ function InRoom() {
       )}
       {content}
       {room.phase === 'game' && !room.finished && <PhonePause room={room} t={t} isVip={isVip} />}
-      {room.phase === 'game' && !room.finished && isVip && <EndGameButton t={t} paused={!!room.pause} />}
+      {room.phase === 'game' && !room.finished && isVip && <EndGameButton t={t} paused={!!room.pause} onReport={() => setReportOpen(true)} />}
       {room.phase === 'game' && room.finished && olympiaRunning(room) && (
         <p className="muted" style={{ textAlign: 'center' }}>{t('olympia.medalsSoonPhone')}</p>
       )}
@@ -250,12 +252,14 @@ function InRoom() {
           <p className="muted" style={{ textAlign: 'center' }}>{t('game.vipDecides', { name: player(room.vipId ?? '')?.name ?? 'VIP' })}</p>
         )
       )}
+      {room.phase === 'game' && room.finished && !secret && !revealing && <ReportLine t={t} onOpen={() => setReportOpen(true)} />}
+      {reportOpen && <ReportSheet room={room} games={listGames(true)} t={t} onClose={() => setReportOpen(false)} />}
     </div>
   );
 }
 
 /** VIP: kleiner Knopf oben links über dem Spiel – öffnet das Spielmenü: Pause/Weiter oder Spiel beenden (mit Rückfrage) */
-function EndGameButton({ t, paused }: { t: (k: string, v?: Record<string, string | number>) => string; paused: boolean }) {
+function EndGameButton({ t, paused, onReport }: { onReport: () => void; t: (k: string, v?: Record<string, string | number>) => string; paused: boolean }) {
   const [ask, setAsk] = useState<false | 'menu' | 'end'>(false);
   return (
     <>
@@ -276,6 +280,7 @@ function EndGameButton({ t, paused }: { t: (k: string, v?: Record<string, string
                   {paused ? <PlayIcon size={22} /> : <PauseIcon size={22} />} {paused ? t('game.resume') : t('game.pause')}
                 </button>
                 <button className="up-btn full" style={{ background: 'var(--red)', boxShadow: '0 5px 0 #A81B2B', color: '#fff' }} onClick={() => setAsk('end')}>{t('game.end')}</button>
+                <button className="up-btn ghost full" onClick={() => { setAsk(false); onReport(); }}>{t('report.button')}</button>
                 <button className="up-btn ghost full" onClick={() => setAsk(false)}>{t('common.cancel')}</button>
               </>
             ) : (

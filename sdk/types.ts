@@ -332,6 +332,51 @@ export interface RoomSnapshot {
   pause?: { at: number; shift: number; by: string | null } | null;
   /** Summe der Pausen im laufenden Spiel (ms): Spiel-Uhr = Serverzeit − clockShift */
   clockShift?: number;
+  /** in der Lobby: das zuletzt gespielte Spiel (dazu gehört eine Meldung „Hier hakt was“) */
+  lastGameId?: string | null;
+}
+
+/* ---------- Meldungen „Hier hakt was“ ---------- */
+
+export const REPORT_KINDS = ['stuck', 'unclear', 'unfair', 'looks', 'idea'] as const;
+export type ReportKind = (typeof REPORT_KINDS)[number];
+
+export interface Report {
+  id: string;
+  at: number;
+  kind: ReportKind;
+  text: string;
+  name: string;
+  vip: boolean;
+  /** UP!-Version */
+  version: string;
+  lang: Lang;
+  /** Personen im Raum */
+  players: number;
+  /** null = betrifft UP! allgemein */
+  game: ReportGame | null;
+  device: string;
+  /** Größe des Handy-Bildschirms, z. B. 390x844 */
+  screen?: string;
+  /** Verbindung war vor so vielen Sekunden weg */
+  lostAgo?: number;
+  /** Fehler, die UP! kurz davor bemerkt hat */
+  errors: string[];
+}
+
+export interface ReportGame {
+  id: string;
+  version?: string;
+  options: Record<string, unknown>;
+  timeFactor: number;
+  players: number;
+  /** Name der Ansicht am Fernseher und Runde, soweit das Spiel sie nennt */
+  view?: string;
+  round?: number;
+  /** Minuten seit dem Start */
+  minutes: number;
+  /** null = lief noch */
+  endedAgo: number | null;
 }
 
 /* ---------- Olympia-Modus ---------- */

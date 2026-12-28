@@ -54,6 +54,8 @@ export interface HostData {
   spiele?: SpieleStatus;
   /** Kennung des Server-Starts */
   boot?: string;
+  /** Anzahl der Meldungen „Hier hakt was“ */
+  reports?: number;
   view: any;
 }
 
@@ -82,6 +84,8 @@ class Net {
   /** Der VIP hat die Lautstärke vom Handy aus geändert (nur am TV) */
   onSound: ((sound: SoundLevels) => void) | null = null;
   private started = false;
+  /** wann die Verbindung zuletzt abgerissen ist (lokale Zeit) */
+  lostAt: number | null = null;
   private serverVersion: string | null = null;
   private serverBoot: string | null = null;
   /** wird nach jedem (Wieder-)Verbinden aufgerufen */
@@ -136,6 +140,7 @@ class Net {
     ws.onmessage = (ev) => this.receive(JSON.parse(ev.data));
     ws.onclose = () => {
       if (this.ws !== ws) return;
+      if (this.state.room) this.lostAt = Date.now();
       this.set({ status: 'closed' });
       this.pending.forEach((cb) => cb({ ok: false, error: 'disconnected' }));
       this.pending.clear();
