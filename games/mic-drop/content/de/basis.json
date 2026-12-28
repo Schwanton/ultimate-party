@@ -1,307 +1,92 @@
 {
  "name": "Basis",
  "author": "UP!",
- "version": "1.1.0",
+ "version": "2.0.0",
  "description": "Mitgelieferte Fragen",
  "items": [
   {
+   "id": "0",
    "prompt": "Das schlechteste Motto für eine Hochzeitsfeier"
   },
   {
-   "prompt": "Was ein Hund wirklich denkt, wenn er dich anstarrt",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Der langweiligste Superheld aller Zeiten heißt …",
-   "stufe": "familie"
-  },
-  {
+   "id": "3",
    "prompt": "Ein Satz, den man nie bei einem ersten Date sagen sollte"
   },
   {
+   "id": "4",
    "prompt": "Was Außerirdische als Erstes über die Menschheit googeln würden",
    "stufe": "familie"
   },
   {
-   "prompt": "Der ehrlichste Werbeslogan für Montage",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Was wirklich im Kleingedruckten deines Handyvertrags steht"
-  },
-  {
-   "prompt": "Ein neuer Feiertag, den Deutschland dringend braucht",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Das Geheimrezept von Omas Kartoffelsalat ist in Wahrheit …",
-   "stufe": "familie"
-  },
-  {
+   "id": "9",
    "prompt": "Der schlechteste Name für ein Kreuzfahrtschiff",
    "stufe": "familie"
   },
   {
-   "prompt": "Was Katzen nachts heimlich machen",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Eine olympische Disziplin, in der du Gold holen würdest",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Das Erste, was ein Roboter nach der Weltherrschaft verbietet",
-   "stufe": "familie"
-  },
-  {
+   "id": "13",
    "prompt": "Was der Navi wirklich sagen möchte, wenn du falsch abbiegst",
    "stufe": "familie"
   },
   {
-   "prompt": "Die überraschendste Zutat in einem Hochzeitskuchen"
-  },
-  {
+   "id": "15",
    "prompt": "Ein Titel für die Autobiografie deines Kühlschranks",
    "stufe": "familie"
   },
   {
-   "prompt": "Was Pinguine über uns Menschen erzählen",
-   "stufe": "familie"
-  },
-  {
+   "id": "17",
    "prompt": "Der schlechteste Tipp für ein Vorstellungsgespräch"
   },
   {
-   "prompt": "Eine App, die niemand braucht, aber alle herunterladen würden",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Was im geheimen Tagebuch eines Gartenzwergs steht",
-   "stufe": "familie"
-  },
-  {
+   "id": "20",
    "prompt": "Der ehrlichste Name für ein Fitnessstudio"
   },
   {
-   "prompt": "Ein Grund, warum Dinosaurier wirklich ausgestorben sind",
-   "stufe": "familie"
-  },
-  {
+   "id": "22",
    "prompt": "Was man auf keinen Fall in einen Glückskeks schreiben sollte",
    "stufe": "familie"
   },
   {
+   "id": "23",
    "prompt": "Der schlechteste Spruch auf einem Grabstein"
   },
   {
-   "prompt": "Die neue Regel, die du als Bundeskanzler am ersten Tag einführst"
-  },
-  {
-   "prompt": "Was Bienen eigentlich die ganze Zeit summen",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Ein schlechter Name für eine Bäckerei",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Das unnötigste Zubehör für ein Fahrrad",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Der wahre Grund, warum Socken in der Waschmaschine verschwinden",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Eine Sportart, die man nur im Schlafanzug ausüben darf",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Was der Weihnachtsmann im Sommer macht",
-   "stufe": "familie"
-  },
-  {
+   "id": "31",
    "prompt": "Ein Lied, das man auf keinen Fall auf einer Beerdigung spielen sollte"
   },
   {
-   "prompt": "Das schlimmste Geschenk zum 18. Geburtstag"
-  },
-  {
-   "prompt": "Der Slogan einer Partei, die nur aus Katzen besteht"
-  },
-  {
-   "prompt": "Was dein Wecker über dich denkt",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Ein Gericht, das es in keiner Mensa geben sollte",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Die schlechteste Ausrede für Zuspätkommen",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Was der Mond nachts beobachtet",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Eine Superkraft, die total nutzlos ist",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Das Motto für ein Klassentreffen nach 30 Jahren"
-  },
-  {
+   "id": "40",
    "prompt": "Was in der Bedienungsanleitung für Kinder stehen sollte",
    "stufe": "familie"
   },
   {
-   "prompt": "Der unpassendste Ort für einen Heiratsantrag"
-  },
-  {
-   "prompt": "Ein Buch, das niemand zu Ende lesen kann",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Was Tauben wirklich planen",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Eine Eissorte, die sofort wieder vom Markt genommen wurde",
-   "stufe": "familie"
-  },
-  {
+   "id": "45",
    "prompt": "Der ehrlichste Satz im Lebenslauf"
   },
   {
+   "id": "46",
    "prompt": "Was man im Aufzug auf keinen Fall sagen sollte",
    "stufe": "familie"
   },
   {
-   "prompt": "Ein neues Sternzeichen und seine Eigenschaften",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Was die Mona Lisa eigentlich denkt",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Der schlechteste Name für einen Hund",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Ein Gesetz, das nur für Schwiegereltern gilt"
-  },
-  {
-   "prompt": "Was der Toaster dem Kühlschrank erzählt",
-   "stufe": "familie"
-  },
-  {
+   "id": "52",
    "prompt": "Die schlechteste Idee für eine Reality-Show"
   },
   {
-   "prompt": "Was Bäume über Herbst denken",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Ein Tier, das unbedingt Jobs bei der Post bekommen sollte",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Der wahre Inhalt des Bermuda-Dreiecks",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Was ein Schaf zählt, wenn es nicht schlafen kann",
-   "stufe": "familie"
-  },
-  {
+   "id": "57",
    "prompt": "Ein unpassendes Thema für einen Kindergeburtstag",
    "stufe": "familie"
   },
   {
-   "prompt": "Das Erste, was du mit einer Zeitmaschine machen würdest",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Der dümmste Grund, einen Streit zu beginnen",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Was im Handbuch für Geister steht",
-   "stufe": "familie"
-  },
-  {
+   "id": "61",
    "prompt": "Ein Satz, der jede Familienfeier sofort beendet"
   },
   {
-   "prompt": "Was Goldfische sich nach drei Sekunden merken",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Die schlechteste Pizza-Kombination der Welt",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Ein Hobby, das Nachbarn in den Wahnsinn treibt",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Was der Briefträger wirklich mit deinen Paketen macht",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Ein neues Wort für „Montagmorgen“",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Was ein Pirat in seinem Lebenslauf schreibt"
-  },
-  {
+   "id": "68",
    "prompt": "Der schlechteste Name für ein Parfüm"
   },
   {
-   "prompt": "Was dein Spiegel heimlich über dich sagt",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Eine Werbung für Luft in Dosen",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Das Gegenteil von einem Glückspilz ist ein …",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Das peinlichste Lied, das du heimlich mitsingst"
-  },
-  {
-   "prompt": "Was man einem Drachen zum Geburtstag schenkt",
-   "stufe": "familie"
-  },
-  {
+   "id": "74",
    "prompt": "Ein schlechter Name für eine Zahnarztpraxis",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Der Grund, warum die Ampel immer rot ist, wenn du kommst",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Was ein Faultier an einem stressigen Tag macht",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Eine Erfindung, die die Welt nicht gebraucht hat",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Der wahre Grund für Ebbe und Flut",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Was Schnecken unter „schnell“ verstehen",
    "stufe": "familie"
   }
  ]

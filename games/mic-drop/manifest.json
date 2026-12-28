@@ -21,7 +21,7 @@
   "contentFields": [
     "prompt"
   ],
-  "version": "1.3.3",
+  "version": "1.4.0",
   "author": "UP!",
   "options": [
     {
@@ -76,6 +76,14 @@
         { "value": "familie", "label": { "de": "Familie", "en": "Family" } },
         { "value": "normal", "label": { "de": "Normal", "en": "Normal" } },
         { "value": "frech", "label": { "de": "Frech", "en": "Cheeky" } }
+      ]
+    },
+    {
+      "id": "names", "label": { "de": "Fragen mit Namen", "en": "Questions with names" }, "default": "on",
+      "help": { "de": "Höchstens jede dritte Frage handelt von jemandem aus der Runde. Ausschalten, wenn sich nicht alle kennen.", "en": "At most every third question is about someone in the group. Turn off if not everyone knows each other." },
+      "choices": [
+        { "value": "off", "label": { "de": "Aus", "en": "Off" } },
+        { "value": "on", "label": { "de": "An", "en": "On" } }
       ]
     },
     {

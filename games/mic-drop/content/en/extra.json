@@ -1,624 +1,903 @@
 {
  "name": "Extra",
  "author": "UP!",
- "version": "1.1.0",
+ "version": "2.0.0",
  "description": "Even more odd prompts",
  "items": [
   {
-   "prompt": "The worst name for a fancy restaurant",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What a vacuum cleaner dreams about",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The first thing you'd say if you met a unicorn",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "An ad slogan for flavorless water",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What your pet tells others about you behind your back",
-   "stufe": "familie"
-  },
-  {
+   "id": "5",
    "prompt": "A sign you never want to see on a front door",
    "stufe": "familie"
   },
   {
+   "id": "6",
    "prompt": "The worst announcement on a plane",
    "stufe": "familie"
   },
   {
-   "prompt": "A new name for broccoli so kids will eat it",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What the instruction manual for Mondays says",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The real reason zebras have stripes",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "A song you should never play at a wedding"
-  },
-  {
-   "prompt": "What a cactus says when it wants a hug",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The most awkward thing to say at a goldfish funeral"
-  },
-  {
-   "prompt": "The worst business idea of all time",
-   "stufe": "familie"
-  },
-  {
+   "id": "14",
    "prompt": "What your neighbor is really doing in the garage",
    "stufe": "familie"
   },
   {
+   "id": "15",
    "prompt": "A title for an action movie about retirees"
   },
   {
-   "prompt": "The most embarrassing thing that could happen in a job interview"
-  },
-  {
-   "prompt": "What snowmen do in summer",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "A new toothpaste flavor",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What a supervillain's vacation T-shirt says"
-  },
-  {
-   "prompt": "The worst password in the world",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Proof that the Earth is actually flat",
-   "stufe": "familie"
-  },
-  {
+   "id": "22",
    "prompt": "Something you should never write in a dating profile"
   },
   {
-   "prompt": "The first question a baby would ask if it could talk",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What a shark says at the dentist",
-   "stufe": "familie"
-  },
-  {
+   "id": "25",
    "prompt": "A name for a boy band made of grandpas",
    "stufe": "familie"
   },
   {
-   "prompt": "What the Knights of the Round Table actually talked about",
-   "stufe": "familie"
-  },
-  {
+   "id": "27",
    "prompt": "A fancy name for a dish made only of leftovers",
    "stufe": "familie"
   },
   {
-   "prompt": "What you say when a bear asks you for directions",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The most boring roller coaster in the world is called …",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "A new Olympic sport for couch potatoes",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What a Viking says at IKEA",
-   "stufe": "familie"
-  },
-  {
+   "id": "32",
    "prompt": "The most honest review of a one-star hotel",
    "stufe": "familie"
   },
   {
-   "prompt": "What's in your primary school teacher's secret file",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "A fridge magnet slogan that confuses people",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The worst moment to get hiccups",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What the tooth fairy does with all those teeth",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "A name for a sauna for penguins",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What your smartphone would say if it could quit",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The strangest pet you could walk on a leash",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "An ad slogan for an umbrella with a hole",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What knights wear under their armor",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The worst punchline for a joke",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The real reason the bus is never on time",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What sock monsters do with the stolen socks",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "A pizza only aliens would order",
-   "stufe": "familie"
-  },
-  {
+   "id": "46",
    "prompt": "Something you should never write on a birthday cake",
    "stufe": "familie"
   },
   {
-   "prompt": "The first law in a country run by kids",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What a lighthouse keeper does for fun",
-   "stufe": "familie"
-  },
-  {
+   "id": "49",
    "prompt": "The worst name for an airline",
    "stufe": "familie"
   },
   {
-   "prompt": "A dance that will never go viral",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What your pillow knows about your dreams",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "A rumor about the Easter Bunny",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What's written on the back of the Mona Lisa",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The worst song choice for karaoke night"
-  },
-  {
+   "id": "55",
    "prompt": "A sentence that instantly ends any video call"
   },
   {
-   "prompt": "What a dinosaur orders for breakfast",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "A name for a workout program for lazy people",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Something you never want to find in an escape room"
-  },
-  {
-   "prompt": "The real reason cats knock things off tables",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "An ad slogan for a time machine with a return ticket",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What's in a vampire's nightstand",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "A hobby for someone who's immortal",
-   "stufe": "familie"
-  },
-  {
+   "id": "63",
    "prompt": "The rudest way to say goodbye",
    "stufe": "familie"
   },
   {
-   "prompt": "What the Statue of Liberty really wanted to hold",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "A new name for Monday",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The worst advice from a fortune cookie",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What a chef secretly puts in every dish",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "An invention that makes getting up easier",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What a penguin wants on its gravestone"
-  },
-  {
-   "prompt": "A construction worker's favorite saying",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Why there are no fridges in the desert",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What a knight says when the dragon is on vacation",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "A name for a restaurant that only serves soup",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What your GPS says when it's had enough",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "A talk show where only pets are guests",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The newspaper headline when aliens land",
-   "stufe": "familie"
-  },
-  {
+   "id": "77",
    "prompt": "A bad idea for a tattoo"
   },
   {
-   "prompt": "What a sheep orders at the hairdresser",
-   "stufe": "familie"
-  },
-  {
+   "id": "79",
    "prompt": "The strangest excuse for calling in sick"
   },
   {
-   "prompt": "A song that makes plants grow faster",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What a detective finds in the fridge",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The name of a superhero whose only power is great parking",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What the captain of the Titanic actually meant to say"
-  },
-  {
-   "prompt": "The reason bananas are curved",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What the small print says when you build a house"
-  },
-  {
-   "prompt": "A new sport played with rubber ducks",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What you say to a ghost that won't move out",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "A new school subject everyone would love",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What a toaster whispers to the bread",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The most inappropriate costume for a kid's birthday party",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "A name for a hamster running for office",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What an astronaut forgot on the moon",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The worst reward for a hero",
-   "stufe": "familie"
-  },
-  {
+   "id": "94",
    "prompt": "What grandparents secretly do on the internet"
   },
   {
-   "prompt": "A new holiday just for cats",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Something a mountain climber must never forget to pack",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "A sentence that saves any party",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What clouds think of each other",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "An ad slogan for invisible paint",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The worst music for a horror movie",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What's in a letter to your future self",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "A name for a band made entirely of kitchen appliances",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What a ghost says when negotiating a raise"
-  },
-  {
-   "prompt": "The strangest rule at a swimming pool",
-   "stufe": "familie"
-  },
-  {
+   "id": "105",
    "prompt": "What a parrot reveals after hearing too much",
    "stufe": "familie"
   },
   {
-   "prompt": "A bad idea for a honeymoon"
-  },
-  {
-   "prompt": "A dish that's only served in fairy tales",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What your bicycle says about you",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The name of a beard shampoo for Santa",
-   "stufe": "familie"
-  },
-  {
+   "id": "110",
    "prompt": "Something you shouldn't say in a doctor's waiting room"
   },
   {
-   "prompt": "A tip for an unforgettable first date at the supermarket"
-  },
-  {
-   "prompt": "The most honest label on a chocolate bar",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What whales are actually singing about",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "Why you should never bet against a squirrel",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The last line of a really bad detective novel",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "A new party game that causes total chaos",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "What dragons collect when they can't find gold",
-   "stufe": "familie"
-  },
-  {
-   "prompt": "The worst thing you can say to a chef",
-   "stufe": "familie"
-  },
-  {
+   "id": "119",
    "prompt": "The worst line to get invited in for coffee after a date",
    "stufe": "frech"
   },
   {
+   "id": "120",
    "prompt": "What's in the message you'd better not send at 3 a.m.",
    "stufe": "frech"
   },
   {
-   "prompt": "The most honest answer to “Any plans for the weekend?”",
-   "stufe": "frech"
-  },
-  {
-   "prompt": "The worst name for a cocktail",
-   "stufe": "frech"
-  },
-  {
-   "prompt": "What your hangover says to you on Sunday morning",
-   "stufe": "frech"
-  },
-  {
+   "id": "124",
    "prompt": "The most embarrassing thing to say when meeting the in-laws",
    "stufe": "frech"
   },
   {
+   "id": "125",
    "prompt": "An honest dating profile text",
    "stufe": "frech"
   },
   {
-   "prompt": "What the bouncer really thinks when he looks at you",
-   "stufe": "frech"
-  },
-  {
-   "prompt": "The worst excuse for not texting back",
-   "stufe": "frech"
-  },
-  {
-   "prompt": "What should never be printed on a stag or hen party T-shirt",
-   "stufe": "frech"
-  },
-  {
-   "prompt": "The worst song for a first kiss",
-   "stufe": "frech"
-  },
-  {
+   "id": "130",
    "prompt": "What you'd better not say at the office party after the third drink",
    "stufe": "frech"
   },
   {
+   "id": "131",
    "prompt": "The real reason your ex gets back in touch",
    "stufe": "frech"
   },
   {
-   "prompt": "A name for a bar nobody wants to go to",
-   "stufe": "frech"
-  },
-  {
+   "id": "133",
    "prompt": "What the group chat says when you leave the party early",
    "stufe": "frech"
   },
   {
-   "prompt": "An honest five-word review of your last date",
-   "stufe": "frech"
-  },
-  {
+   "id": "135",
    "prompt": "What you should never ask at speed dating",
    "stufe": "frech"
   },
   {
-   "prompt": "The worst housewarming gift",
-   "stufe": "frech"
-  },
-  {
-   "prompt": "A drinking game that was banned immediately",
-   "stufe": "frech"
-  },
-  {
+   "id": "138",
    "prompt": "What your neighbours say about your last party",
    "stufe": "frech"
   },
   {
-   "prompt": "The worst person to catch you dancing on camera",
-   "stufe": "frech"
-  },
-  {
-   "prompt": "What you find in the fridge after a long night out",
-   "stufe": "frech"
-  },
-  {
+   "id": "141",
    "prompt": "The worst reason to break up",
    "stufe": "frech"
   },
   {
-   "prompt": "A dating app for very particular people is called …",
-   "stufe": "frech"
-  },
-  {
+   "id": "143",
    "prompt": "What you should never put in a wedding speech",
    "stufe": "frech"
   },
   {
-   "prompt": "The sentence that ends any flirt instantly",
-   "stufe": "frech"
-  },
-  {
-   "prompt": "What the taxi driver has heard at 4 a.m.",
-   "stufe": "frech"
-  },
-  {
-   "prompt": "An honest name for a hangover drink",
-   "stufe": "frech"
-  },
-  {
-   "prompt": "What's in the voice message you delete the next morning",
-   "stufe": "frech"
-  },
-  {
+   "id": "148",
    "prompt": "The worst compliment you can give someone",
    "stufe": "frech"
   },
   {
-   "prompt": "What you say when your boss spots you at a club",
-   "stufe": "frech"
-  },
-  {
+   "id": "150",
    "prompt": "A reason your flatmate moves out",
    "stufe": "frech"
   },
   {
-   "prompt": "What's on your phone background when you're freshly in love",
-   "stufe": "frech"
-  },
-  {
-   "prompt": "The most embarrassing thing that can come out at a parents' evening",
-   "stufe": "frech"
-  },
-  {
-   "prompt": "The most honest motto for a girls' or boys' night out",
-   "stufe": "frech"
-  },
-  {
+   "id": "154",
    "prompt": "What you should never say out loud at the gym",
    "stufe": "frech"
   },
   {
+   "id": "155",
    "prompt": "What Grandma really thinks of your new haircut",
    "stufe": "frech"
   },
   {
-   "prompt": "The worst excuse for being late to your own party",
+   "id": "n1",
+   "prompt": "{name} got thrown out of the zoo. What happened?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n2",
+   "prompt": "What {name} googles when nobody is looking"
+  },
+  {
+   "id": "n3",
+   "prompt": "{name} gives a speech at your wedding. What is the opening line?"
+  },
+  {
+   "id": "n4",
+   "prompt": "{name} runs the country from tomorrow. What is the first law?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n5",
+   "prompt": "There is now a true crime documentary about {name}. What is it called?"
+  },
+  {
+   "id": "n6",
+   "prompt": "The warning label that should be stuck on {name}",
+   "stufe": "familie"
+  },
+  {
+   "id": "n7",
+   "prompt": "{name} has founded a cult. What does everyone have to believe?"
+  },
+  {
+   "id": "n8",
+   "prompt": "What the neighbours tell the police about {name}"
+  },
+  {
+   "id": "n9",
+   "prompt": "{name} says: “It's not what it looks like.” What does it look like?"
+  },
+  {
+   "id": "n10",
+   "prompt": "{name} is banned from the hardware store. What reason is given?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n11",
+   "prompt": "{name} has been arrested. What is the headline?"
+  },
+  {
+   "id": "n12",
+   "prompt": "{name} has set a world record. In what?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n13",
+   "prompt": "{name} opens a restaurant. Why does it close after one day?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n14",
+   "prompt": "{name} gets a statue. What does the plaque say?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n15",
+   "prompt": "{name} has brewed a magic potion. What happens when you drink it?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n16",
+   "prompt": "{name} teaches a new school subject from tomorrow. Which one?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n17",
+   "prompt": "{name} is stuck on a desert island. What does the message in the bottle say?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n18",
+   "prompt": "The title of the autobiography by {name}",
+   "stufe": "familie"
+  },
+  {
+   "id": "n19",
+   "prompt": "The excuse {name} always gets away with",
+   "stufe": "familie"
+  },
+  {
+   "id": "n20",
+   "prompt": "{name} was locked in the supermarket overnight. What do the staff find in the morning?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n21",
+   "prompt": "{name} welcomes the first aliens. What goes wrong?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n22",
+   "prompt": "A one-star review of a city tour with {name}",
+   "stufe": "familie"
+  },
+  {
+   "id": "n23",
+   "prompt": "{name} looked after your pet for a day. What is different now?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n24",
+   "prompt": "{name} invented something that was banned immediately. What?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n25",
+   "prompt": "{name} is supposed to babysit. Why do the parents cancel?"
+  },
+  {
+   "id": "n26",
+   "prompt": "{name} rings your doorbell at 3 a.m. What is the explanation?"
+  },
+  {
+   "id": "n27",
+   "prompt": "What the secret service has written down about {name}"
+  },
+  {
+   "id": "n28",
+   "prompt": "{name} won the lottery. Why is all the money gone after a week?"
+  },
+  {
+   "id": "n29",
+   "prompt": "{name} makes the announcement on the plane. What do the passengers hear?"
+  },
+  {
+   "id": "n30",
+   "prompt": "The real reason {name} is no longer invited to the class reunion"
+  },
+  {
+   "id": "n31",
+   "prompt": "The last thing {name} said before the whole building lost power"
+  },
+  {
+   "id": "n32",
+   "prompt": "{name} launches a perfume. What does it smell like?"
+  },
+  {
+   "id": "n33",
+   "prompt": "What the job reference for {name} says between the lines"
+  },
+  {
+   "id": "n34",
+   "prompt": "{name} is on a dating app. What does the profile say?",
    "stufe": "frech"
   },
   {
-   "prompt": "What the yearbook would say about you",
+   "id": "n35",
+   "prompt": "The chat-up line {name} actually tried",
    "stufe": "frech"
   },
   {
-   "prompt": "The worst moment for a marriage proposal",
+   "id": "n36",
+   "prompt": "What {name} tells everyone after the third cocktail",
+   "stufe": "frech"
+  },
+  {
+   "id": "n37",
+   "prompt": "Why {name} is banned from your favourite bar",
+   "stufe": "frech"
+  },
+  {
+   "id": "n38",
+   "prompt": "The message {name} sends to the wrong person at 3 a.m.",
+   "stufe": "frech"
+  },
+  {
+   "id": "n39",
+   "prompt": "The first date with {name} is over after ten minutes. Why?",
+   "stufe": "frech"
+  },
+  {
+   "id": "n40",
+   "prompt": "{name} wakes up on a stranger's sofa after the party. What is the first question?",
+   "stufe": "frech"
+  },
+  {
+   "id": "n41",
+   "prompt": "{name} plans the last party before your wedding. What is on the schedule?",
+   "stufe": "frech"
+  },
+  {
+   "id": "n42",
+   "prompt": "{name} invented a drinking game. What is the most important rule?",
+   "stufe": "frech"
+  },
+  {
+   "id": "n43",
+   "prompt": "The pilot forgot to switch off the microphone. What do all the passengers hear?"
+  },
+  {
+   "id": "n44",
+   "prompt": "A one-star review of heaven",
+   "stufe": "familie"
+  },
+  {
+   "id": "n45",
+   "prompt": "The subject line of the email that accidentally went to the whole company"
+  },
+  {
+   "id": "n46",
+   "prompt": "The police open the boot of your car. What do you say first?"
+  },
+  {
+   "id": "n47",
+   "prompt": "What it says on the note your neighbour stuck to your door",
+   "stufe": "familie"
+  },
+  {
+   "id": "n48",
+   "prompt": "Which sentence ruins a perfect job interview at the last second?"
+  },
+  {
+   "id": "n49",
+   "prompt": "Your dentist looks into your mouth and calls in the whole team. What does she say?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n50",
+   "prompt": "On a packed train your phone reads a message out loud by accident. Which one?"
+  },
+  {
+   "id": "n51",
+   "prompt": "The supermarket announcement that makes everyone abandon their trolleys",
+   "stufe": "familie"
+  },
+  {
+   "id": "n52",
+   "prompt": "The first thing your date says after seeing your flat",
+   "stufe": "frech"
+  },
+  {
+   "id": "n53",
+   "prompt": "What it says on the sign that hangs in the swimming pool only because of you",
+   "stufe": "familie"
+  },
+  {
+   "id": "n54",
+   "prompt": "You are caught in a museum at night. What is your excuse?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n55",
+   "prompt": "You open the door to the delivery driver and regret it instantly. Why?"
+  },
+  {
+   "id": "n56",
+   "prompt": "A one-star review of your last birthday party",
+   "stufe": "familie"
+  },
+  {
+   "id": "n57",
+   "prompt": "Your family has a group chat without you. What is it called?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n58",
+   "prompt": "The plane lands on the wrong island. What is the first clue?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n59",
+   "prompt": "You accidentally set the king's dragon free. How do you explain it to him?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n60",
+   "prompt": "The sentence guaranteed to get you kicked out of the library",
+   "stufe": "familie"
+  },
+  {
+   "id": "n61",
+   "prompt": "A one-star review of the sea",
+   "stufe": "familie"
+  },
+  {
+   "id": "n62",
+   "prompt": "A one-star review of Noah's Ark",
+   "stufe": "familie"
+  },
+  {
+   "id": "n63",
+   "prompt": "Your wish to the good fairy went wrong. What have you got now?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n64",
+   "prompt": "The teacher leaves the room for a moment. What does he find when he returns?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n65",
+   "prompt": "The teacher calls your parents. What is her opening line?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n66",
+   "prompt": "The letter to parents that puts an end to all school trips",
+   "stufe": "familie"
+  },
+  {
+   "id": "n67",
+   "prompt": "You became king by accident. What mistake do you make on day one?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n68",
+   "prompt": "The ghost train has closed. What was too scary for the visitors?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n69",
+   "prompt": "The magician messed up the trick. What does he tell the audience?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n70",
+   "prompt": "What Santa writes in his notebook about your family",
+   "stufe": "familie"
+  },
+  {
+   "id": "n71",
+   "prompt": "The Easter Bunny got fired. What does the letter say?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n72",
+   "prompt": "You are hiding in the wardrobe and get found. What do you say?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n73",
+   "prompt": "Grandma has a new hobby. Why is the family worried?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n74",
+   "prompt": "The sign at the entrance to the worst theme park in the world",
+   "stufe": "familie"
+  },
+  {
+   "id": "n75",
+   "prompt": "The ice cream van comes down the street and everyone runs away. Why?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n76",
+   "prompt": "The household robot is on strike. What does it demand?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n77",
+   "prompt": "The last line in the travel diary of a very bad explorer",
+   "stufe": "familie"
+  },
+  {
+   "id": "n78",
+   "prompt": "Something the weather forecast has never had to announce",
+   "stufe": "familie"
+  },
+  {
+   "id": "n79",
+   "prompt": "The newsreader reads out the wrong note. What does the whole country hear?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n80",
+   "prompt": "What the small print on the birthday party invitation says",
+   "stufe": "familie"
+  },
+  {
+   "id": "n81",
+   "prompt": "The museum guide has no clue. How does he explain the Mona Lisa?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n82",
+   "prompt": "The bouncy castle had to be evacuated. What was the reason?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n83",
+   "prompt": "You meet yourself 30 years from now. What warning do you get?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n84",
+   "prompt": "The train announcement that makes everyone stop laughing",
+   "stufe": "familie"
+  },
+  {
+   "id": "n85",
+   "prompt": "Your class photo is ruined. What can be seen in the background?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n86",
+   "prompt": "The worst thing the vet could say about your pet",
+   "stufe": "familie"
+  },
+  {
+   "id": "n87",
+   "prompt": "The chef comes to your table in person. What does he have to confess?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n88",
+   "prompt": "The hotel rule that makes you check out immediately",
+   "stufe": "familie"
+  },
+  {
+   "id": "n89",
+   "prompt": "Something you don't want to hear from the surgeon just before the anaesthetic"
+  },
+  {
+   "id": "n90",
+   "prompt": "You wake up from the anaesthetic. What did you tell the staff?"
+  },
+  {
+   "id": "n91",
+   "prompt": "The yoga teacher loses her patience. What does she say?"
+  },
+  {
+   "id": "n92",
+   "prompt": "Someone shouts “Stop!” during the wedding ceremony. What comes next?"
+  },
+  {
+   "id": "n93",
+   "prompt": "The wedding officiant mixed up the notes. How does the speech begin?"
+  },
+  {
+   "id": "n94",
+   "prompt": "The will is being read out. What do you, of all people, get?"
+  },
+  {
+   "id": "n95",
+   "prompt": "You are still sharing your screen. What can all your colleagues see?"
+  },
+  {
+   "id": "n96",
+   "prompt": "The out-of-office reply after which nobody ever emails you again"
+  },
+  {
+   "id": "n97",
+   "prompt": "The note on the office fridge after which nobody eats there any more"
+  },
+  {
+   "id": "n98",
+   "prompt": "The landlord turns up unannounced. What do you hide first?"
+  },
+  {
+   "id": "n99",
+   "prompt": "Your taxi driver slowly turns around. What does he say?"
+  },
+  {
+   "id": "n100",
+   "prompt": "The hairdresser says “oops”. What does he say next?"
+  },
+  {
+   "id": "n101",
+   "prompt": "The sat nav leads you to a dark lake. What does it say then?"
+  },
+  {
+   "id": "n102",
+   "prompt": "What customs find in your suitcase that nobody can explain"
+  },
+  {
+   "id": "n103",
+   "prompt": "The support group you really belong in"
+  },
+  {
+   "id": "n104",
+   "prompt": "A one-star review of your own wedding"
+  },
+  {
+   "id": "n105",
+   "prompt": "A one-star review of hell"
+  },
+  {
+   "id": "n106",
+   "prompt": "What the previous tenants left behind in the flat without mentioning it"
+  },
+  {
+   "id": "n107",
+   "prompt": "Your boss writes “Do you have a minute?”. What came to light?"
+  },
+  {
+   "id": "n108",
+   "prompt": "The first line of an apology that only makes things worse"
+  },
+  {
+   "id": "n109",
+   "prompt": "The classified ad you'd rather not ask about"
+  },
+  {
+   "id": "n110",
+   "prompt": "The search warrant is only for one drawer. What is in it?"
+  },
+  {
+   "id": "n111",
+   "prompt": "The therapist closes her notebook. What does she say?"
+  },
+  {
+   "id": "n112",
+   "prompt": "The headline that makes your home town world-famous"
+  },
+  {
+   "id": "n113",
+   "prompt": "Your horoscope for tomorrow is frighteningly precise. What does it say?"
+  },
+  {
+   "id": "n114",
+   "prompt": "The builder looks behind the wall and whistles softly. What does he say?"
+  },
+  {
+   "id": "n115",
+   "prompt": "Your parents find your dating profile. Which line do they read out loud?",
+   "stufe": "frech"
+  },
+  {
+   "id": "n116",
+   "prompt": "The date is going perfectly. Which confession ruins it all?",
+   "stufe": "frech"
+  },
+  {
+   "id": "n117",
+   "prompt": "You are at your front door in the morning wearing someone else's shoes. What happened?",
+   "stufe": "frech"
+  },
+  {
+   "id": "n118",
+   "prompt": "A one-star review of you as a date",
+   "stufe": "frech"
+  },
+  {
+   "id": "n119",
+   "prompt": "Your ex wrote a song about you. What is it called?",
+   "stufe": "frech"
+  },
+  {
+   "id": "n120",
+   "prompt": "You have the microphone at the wedding and two drinks too many. What do you say?",
+   "stufe": "frech"
+  },
+  {
+   "id": "n121",
+   "prompt": "The note on your phone from last night that no longer makes sense",
+   "stufe": "frech"
+  },
+  {
+   "id": "n122",
+   "prompt": "The bartender refuses to serve you. What did you just say?",
+   "stufe": "frech"
+  },
+  {
+   "id": "n123",
+   "prompt": "Meeting your partner's parents, you are asked about your hobbies. Which answer was wrong?",
+   "stufe": "frech"
+  },
+  {
+   "id": "n124",
+   "prompt": "You accidentally liked a three-year-old photo. How do you talk your way out of it?",
+   "stufe": "frech"
+  },
+  {
+   "id": "n125",
+   "prompt": "The name of your Wi-Fi that finally disturbs the neighbours",
+   "stufe": "frech"
+  },
+  {
+   "id": "n126",
+   "prompt": "Why the neighbours now know your name too",
+   "stufe": "frech"
+  },
+  {
+   "id": "n127",
+   "prompt": "The last entry in the holiday flat's guest book after your party",
+   "stufe": "frech"
+  },
+  {
+   "id": "n128",
+   "prompt": "The sign outside the most dangerous bakery in town",
+   "stufe": "familie"
+  },
+  {
+   "id": "n129",
+   "prompt": "Your dog can talk for one day. What does it reveal first?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n130",
+   "prompt": "A superpower that is nothing but embarrassing in public",
+   "stufe": "familie"
+  },
+  {
+   "id": "n131",
+   "prompt": "An ice cream flavour that got the police involved",
+   "stufe": "familie"
+  },
+  {
+   "id": "n132",
+   "prompt": "With this hobby you have no neighbours left after a week",
+   "stufe": "familie"
+  },
+  {
+   "id": "n133",
+   "prompt": "The dumbest argument ever held in a car",
+   "stufe": "familie"
+  },
+  {
+   "id": "n134",
+   "prompt": "A dog's name you don't want to shout in the park",
+   "stufe": "familie"
+  },
+  {
+   "id": "n135",
+   "prompt": "Aliens land in your neighbours' garden. What does the paper say the next day?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n136",
+   "prompt": "The rumour the Easter Bunny desperately wants to get rid of",
+   "stufe": "familie"
+  },
+  {
+   "id": "n137",
+   "prompt": "The swimming pool rule with a long story behind it",
+   "stufe": "familie"
+  },
+  {
+   "id": "n138",
+   "prompt": "Your fridge gets to review you. What does it write?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n139",
+   "prompt": "The last line of a very bad crime novel",
+   "stufe": "familie"
+  },
+  {
+   "id": "n140",
+   "prompt": "You have to evict a ghost. How do you put it?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n141",
+   "prompt": "The most honest label on a bag of crisps",
+   "stufe": "familie"
+  },
+  {
+   "id": "n142",
+   "prompt": "Children run the country. What is banned from now on?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n143",
+   "prompt": "You win gold in something nobody would be proud of. In what?",
+   "stufe": "familie"
+  },
+  {
+   "id": "n144",
+   "prompt": "The 18th birthday present that ends the party"
+  },
+  {
+   "id": "n145",
+   "prompt": "The class reunion gets out of hand. Who said what?"
+  },
+  {
+   "id": "n146",
+   "prompt": "A law that was made purely because of your in-laws"
+  },
+  {
+   "id": "n147",
+   "prompt": "A marriage proposal in the hardware store. What are the words?"
+  },
+  {
+   "id": "n148",
+   "prompt": "What a supervillain's holiday T-shirt says"
+  },
+  {
+   "id": "n149",
+   "prompt": "The captain's last announcement before everyone runs for the lifeboats"
+  },
+  {
+   "id": "n150",
+   "prompt": "The sentence at a funeral that makes everyone look at you"
+  },
+  {
+   "id": "n151",
+   "prompt": "The door of the escape room opens. Why would you rather go back in?"
+  },
+  {
+   "id": "n152",
+   "prompt": "The honeymoon starts with a bad omen. What is it?"
+  },
+  {
+   "id": "n153",
+   "prompt": "What your hangover says to you on Sunday morning",
+   "stufe": "frech"
+  },
+  {
+   "id": "n154",
+   "prompt": "The bouncer shakes his head. What reason does he give?",
+   "stufe": "frech"
+  },
+  {
+   "id": "n155",
+   "prompt": "The worst name for a cocktail",
+   "stufe": "frech"
+  },
+  {
+   "id": "n156",
+   "prompt": "The worst excuse for not texting back",
+   "stufe": "frech"
+  },
+  {
+   "id": "n157",
+   "prompt": "Why the drinking game was stopped after five minutes",
+   "stufe": "frech"
+  },
+  {
+   "id": "n158",
+   "prompt": "Your boss runs into you at a club at night. What do you say?",
+   "stufe": "frech"
+  },
+  {
+   "id": "n159",
+   "prompt": "What the taxi driver never wants to hear again at 4 a.m.",
+   "stufe": "frech"
+  },
+  {
+   "id": "n160",
+   "prompt": "An honest five-word review of your last date",
    "stufe": "frech"
   }
  ]

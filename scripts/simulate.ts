@@ -159,6 +159,7 @@ const scenarios: { game: string; players: number; options?: Record<string, numbe
   { game: 'wer-wars', players: 3, options: { rounds: 2, stufe: 'familie' } },
   { game: 'mic-drop', players: 5, options: { rounds: 2, stufe: 'familie', ownQuestions: 'on' } },
   { game: 'mic-drop', players: 14, options: { rounds: 2, stufe: 'frech', ownQuestions: 'on' } },
+  { game: 'mic-drop', players: 6, options: { rounds: 3, names: 'off' } },
   { game: 'heisse-kartoffel', players: 10, options: { potatoes: 'two' } },
   { game: 'heisse-kartoffel', players: 12, options: { potatoes: 'two', lives: 2 } },
   { game: 'hochstapler', players: 8, options: { fakers: 'two', rounds: 7 } },

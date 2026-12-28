@@ -22,6 +22,9 @@ const MAX_LEN = 60;
 const T = { answerDuel: 80, answerSingle: 55, vote: 20, heat: 25, finalVote: 30 };
 /** Sekunden, in denen zuerst nur die Frage zu sehen ist, bevor die Antworten kommen */
 const PROMPT_FIRST = 3;
+/** Höchstens jede dritte Frage enthält den Namen von jemandem aus der Runde */
+const NAME_GAP = 3;
+const NAME_TAG = '{name}';
 const POINTS = { vote: 100, audience: 25, sweep: 250, champion: 500 };
 
 const BOT_ANSWERS: Record<string, string[]> = {
@@ -42,9 +45,15 @@ export default {
     const duelMode = players.length <= DUEL_LIMIT;
     const scores = new Scores(ids);
     const stufe = stufeOf(ctx.options.stufe);
-    const prompts = ctx.content<Prompt>().filter((p) => (stufe === 'familie' ? p.stufe === 'familie' : stufe === 'normal' ? p.stufe !== 'frech' : true));
+    const withName = (p: Prompt) => p.prompt.includes(NAME_TAG);
+    const prompts = ctx.content<Prompt>().filter((p) => !withName(p) && (stufe === 'familie' ? p.stufe === 'familie' : stufe === 'normal' ? p.stufe !== 'frech' : true));
     let promptIndex = 0;
-    const deck = deckByStufe<Prompt>(ctx, stufe);
+    const deck = deckByStufe<Prompt>(ctx, stufe, (p) => !withName(p));
+    /** Fragen mit Namen (Einstellung): eigener Stapel, die erste kommt zufällig unter den ersten drei Fragen */
+    const nameDeck = ctx.options.names === 'off' ? null : deckByStufe<Prompt>(ctx, stufe, withName);
+    let lastNamed = pick([1, 2, 3]) - NAME_GAP;
+    /** Wer als Nächstes in einer Frage vorkommt: reihum, damit es alle gleich oft trifft */
+    const subjects = shuffle(ids);
     /** eigene Fragen der Spieler (Einstellung), werden etwa zur Hälfte untergemischt */
     let ownQueue: Prompt[] = [];
     let ownUsed = 0;
@@ -55,7 +64,23 @@ export default {
         ownUsed++;
         return ownQueue.shift()!;
       }
+      if (nameDeck && drawnCount - lastNamed >= NAME_GAP) {
+        const named = nameDeck.draw();
+        if (named) {
+          lastNamed = drawnCount;
+          return named;
+        }
+      }
       return deck.draw() ?? prompts[promptIndex++ % Math.max(1, prompts.length)] ?? { id: 'x', prompt: '…' };
+    };
+    /** Setzt einen Namen ein, möglichst nicht den von jemandem, der die Frage selbst beantwortet */
+    const fillName = (p: Prompt, authors: string[]): Prompt => {
+      if (!withName(p)) return p;
+      const i = Math.max(0, subjects.findIndex((id) => !authors.includes(id)));
+      const [id] = subjects.splice(i, 1);
+      subjects.push(id);
+      const name = ctx.player(id)?.name ?? players.find((x) => x.id === id)!.name;
+      return { ...p, prompt: p.prompt.split(NAME_TAG).join(name) };
     };
     const own = ownQuestionsPhase(ctx, { ids, kind: 'prompt', maxLength: 90, onDone: (qs) => {
       ownQueue = shuffle(qs).map((q, i) => ({ id: `own-${i}`, prompt: q.text }));
@@ -120,12 +145,12 @@ export default {
         // Jeder Spieler bekommt 2 Prompts, jeder Prompt geht an 2 Spieler
         const order = shuffle(ids);
         const list = order.map(() => nextPrompt());
-        list.forEach((p) => promptsById.set(p.id, p));
         order.forEach((id, i) => assigned.set(id, [list[i].id, list[(i + order.length - 1) % order.length].id]));
         if (order.length === 2) assigned.set(order[1], [list[1].id, list[0].id]);
+        list.forEach((p) => promptsById.set(p.id, fillName(p, ids.filter((id) => assigned.get(id)!.includes(p.id)))));
         askAnswers(T.answerDuel * tf);
       } else {
-        const p = nextPrompt();
+        const p = fillName(nextPrompt(), []);
         promptsById.set(p.id, p);
         ids.forEach((id) => assigned.set(id, [p.id]));
         askAnswers(T.answerSingle * tf);

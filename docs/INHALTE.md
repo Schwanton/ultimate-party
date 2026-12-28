@@ -29,7 +29,7 @@ npm run check-packs
 
 | Spiel | Pflichtfelder | Optionale Felder |
 | --- | --- | --- |
-| Mic Drop | `prompt` – die Frage | `stufe` · `tags` |
+| Mic Drop | `prompt` – die Frage; `{name}` wird durch jemanden aus der Runde ersetzt | `stufe` · `tags` |
 | Flunkerfakt | `question` – Satz mit `___` als Lücke · `answer` – die Wahrheit | `alternatives` (Schreibweisen, die auch als Wahrheit zählen) · `decoys` (2–3 Haus-Lügen, falls zu wenig Spieler) · `source` (Quelle) · `tags` |
 | Vernissage | `word` – was gezeichnet werden soll | `tags` |
 | Montagsmaler | `word` – der Begriff | `level` (1 = leicht, 2 = mittel, 3 = schwer; mehr Punkte für schwere) · `alt` (weitere Schreibweisen, die als richtig zählen) |
@@ -86,8 +86,11 @@ Kopiere eine der Vorlagen in eine KI (z. B. Claude), passe Thema und Anzahl an u
 ```
 Erstelle ein Content-Pack für das Partyspiel „Mic Drop“ (alle schreiben witzige Antworten, die Gruppe stimmt ab).
 Thema: [z. B. Büroalltag]. Sprache: Deutsch. Anzahl: 40.
-Jeder Prompt ist eine kurze, offene Aufforderung, auf die man witzig antworten kann,
-z. B. „Das schlechteste Motto für eine Hochzeitsfeier“. Keine Fragen, die man mit Ja/Nein beantwortet.
+Jeder Prompt ist kurz und beschreibt eine konkrete Situation, in der sich Menschen blamieren oder zu ehrlich sind,
+z. B. „Du wirst nachts im Museum erwischt. Wie lautet deine Ausrede?“. Der Witz gehört in die Antwort, nicht in die Frage.
+Viele verschiedene Antworten müssen möglich sein. Keine Ja/Nein-Fragen, keine denkenden Tiere oder Gegenstände,
+keine erfundenen Personen. Etwa jeder vierte Prompt handelt von jemandem aus der Runde: Schreib dafür {name},
+ohne „er“ oder „sie“ und ohne Genitiv-s, z. B. „{name} wurde aus dem Zoo geworfen. Was ist passiert?“.
 Familienfreundlich. Gib NUR gültiges JSON in diesem Format aus:
 { "name": "[Name]", "author": "KI", "items": [ { "prompt": "…" } ] }
 ```

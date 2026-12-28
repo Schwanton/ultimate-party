@@ -2,6 +2,11 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.84.0
+
+- **Mic Drop: neuer Fragenkatalog.** 160 neue oder umgeschriebene Fragen, die schwachen sind raus. Statt sprechender Toaster gibt es jetzt mehr peinliche Situationen, in die ihr euch hineindenken könnt
+- **Neu: Fragen über euch.** Höchstens jede dritte Frage handelt von jemandem aus der Runde, zum Beispiel „Anna wurde aus dem Zoo geworfen. Was ist passiert?“. Im Duell schreibt nie die Person mit, um die es geht. Abschaltbar mit der Einstellung „Fragen mit Namen“
+
 ## 0.83.0
 
 - **Neu im Rückblick: die Galerie.** Alle Bilder aus Montagsmaler und Vernissage, die beliebtesten Antworten aus Mic Drop und die besten Lügen aus Flunkerfakt an einem Ort. Gebt am Handy Herzen: Das beliebteste Bild wird „Bild der Party“
