@@ -114,8 +114,8 @@
  "card.raetselkunst.big": "0 von {total}",
  "card.raetselkunst.text": "haben das Bild erkannt",
  "card.tippfinger.title": "Tippfinger",
- "card.tippfinger.big": "{n}",
- "card.tippfinger.text": "falsche Tipps",
+ "card.tippfinger.big": "{n}-mal",
+ "card.tippfinger.text": "falsch getippt",
  "wall.title": "Die Bilder",
  "wall.best": "Lieblingsbild"
 }

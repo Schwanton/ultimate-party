@@ -114,8 +114,8 @@
  "card.raetselkunst.big": "0 of {total}",
  "card.raetselkunst.text": "recognised the picture",
  "card.tippfinger.title": "Busy fingers",
- "card.tippfinger.big": "{n}",
- "card.tippfinger.text": "wrong guesses",
+ "card.tippfinger.big": "{n}×",
+ "card.tippfinger.text": "guessed wrong",
  "wall.title": "The pictures",
  "wall.best": "Favourite"
 }

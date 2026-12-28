@@ -338,7 +338,7 @@ export default {
       for (const r of rows) {
         const total = all.filter((v) => v.voter !== r.authorId).length;
         const old = bestHit.get(r.authorId);
-        if (total >= 2 && r.voters.length && (!old || r.voters.length / total > old.n / old.total || (r.voters.length / total === old.n / old.total && total > old.total))) {
+        if (r.voters.length && (!old || r.voters.length / total > old.n / old.total || (r.voters.length / total === old.n / old.total && total > old.total))) {
           bestHit.set(r.authorId, { n: r.voters.length, total });
         }
       }
@@ -351,9 +351,9 @@ export default {
         return { playerId, value: n, vars: { n, name: ctx.player(star)?.name ?? '?' } };
       });
       return pickCards([
-        { id: 'volltreffer', list: [...bestHit].filter(([, h]) => h.n >= 2 && h.n / h.total >= 0.6).map(([playerId, h]) => ({ playerId, value: h.n / h.total + h.total / 1000, vars: { n: h.n, total: h.total } })) },
-        { id: 'riecher', list: [...goodNose].filter(([, n]) => n >= 2).map(([playerId, n]) => ({ playerId, value: n, vars: { n } })) },
-        { id: 'fan', list: fans.filter((f) => f.value >= 2) },
+        { id: 'volltreffer', list: [...bestHit].map(([playerId, h]) => ({ playerId, value: h.n / h.total + h.total / 1000, vars: { n: h.n, total: h.total } })) },
+        { id: 'riecher', list: [...goodNose].map(([playerId, n]) => ({ playerId, value: n, vars: { n } })) },
+        { id: 'fan', list: fans },
       ], scores.ranking(), 3);
     }
 

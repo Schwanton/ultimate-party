@@ -279,10 +279,10 @@ export default {
         return { id, hidden, hits, tips, blamed };
       });
       return pickCards([
-        { id: 'pokerface', list: stats.filter((s) => s.hidden >= 2).map((s) => ({ playerId: s.id, value: s.hidden, vars: { n: s.hidden } })) },
-        { id: 'spuernase', list: stats.filter((s) => s.tips >= 2 && s.hits >= 1 && s.hits * 2 >= s.tips).map((s) => ({ playerId: s.id, value: s.hits, vars: { n: s.hits, total: s.tips } })) },
-        { id: 'faehrte', list: stats.filter((s) => s.blamed >= 2).map((s) => ({ playerId: s.id, value: s.blamed, vars: { n: s.blamed } })) },
-        { id: 'holzweg', list: stats.filter((s) => s.tips >= 2 && s.hits === 0).map((s) => ({ playerId: s.id, value: s.tips, vars: { total: s.tips } })) },
+        { id: 'pokerface', list: stats.filter((s) => s.hidden > 0).map((s) => ({ playerId: s.id, value: s.hidden, vars: { n: s.hidden } })) },
+        { id: 'spuernase', list: stats.filter((s) => s.hits > 0).map((s) => ({ playerId: s.id, value: s.hits, vars: { n: s.hits, total: s.tips } })) },
+        { id: 'faehrte', list: stats.filter((s) => s.blamed > 0).map((s) => ({ playerId: s.id, value: s.blamed, vars: { n: s.blamed } })) },
+        { id: 'holzweg', list: stats.filter((s) => s.tips > 0 && s.hits === 0).map((s) => ({ playerId: s.id, value: s.tips, vars: { total: s.tips } })) },
       ], ranking);
     }
 

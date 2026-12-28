@@ -296,7 +296,7 @@ export default {
       return pickCards([
         { id: 'blitzmerker', list: [...fastest].map(([playerId, ms]) => ({ playerId, value: 1 / ms, vars: { s: localNumber(ms / 1000, ctx.lang, 1) } })) },
         { id: 'raetselkunst', list: [...unsolved].filter(([, n]) => n >= 1).map(([playerId, n]) => ({ playerId, value: n, vars: { total: n } })) },
-        { id: 'tippfinger', list: [...wrongTips].filter(([, n]) => n >= 5).map(([playerId, n]) => ({ playerId, value: n, vars: { n } })) },
+        { id: 'tippfinger', list: [...wrongTips].map(([playerId, n]) => ({ playerId, value: n, vars: { n } })) },
       ], scores.ranking(), 3);
     }
 

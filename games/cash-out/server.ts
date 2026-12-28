@@ -208,10 +208,10 @@ export default {
       });
       const total = tally.rounds.length;
       return pickCards([
-        { id: 'haarscharf', list: stats.filter((s) => s.close && s.close.gap <= 0.3).map((s) => ({ playerId: s.id, value: 1 / (s.close.gap + 0.01), vars: { gap: s.close.gap < 0.01 ? `< ${x(0.01)}` : x(s.close.gap) } })) },
-        { id: 'nerven', list: stats.filter((s) => s.best >= 2).map((s) => ({ playerId: s.id, value: s.best, vars: { m: x(s.best) } })) },
-        { id: 'risiko', list: stats.filter((s) => s.allIn >= 2).map((s) => ({ playerId: s.id, value: s.allIn, vars: { n: s.allIn } })) },
-        { id: 'bruchpilot', list: stats.filter((s) => s.crashed >= 2).map((s) => ({ playerId: s.id, value: s.crashed, vars: { n: s.crashed, total } })) },
+        { id: 'haarscharf', list: stats.filter((s) => s.close).map((s) => ({ playerId: s.id, value: 1 / (s.close.gap + 0.01), vars: { gap: s.close.gap < 0.01 ? `< ${x(0.01)}` : x(s.close.gap) } })) },
+        { id: 'nerven', list: stats.filter((s) => s.best > 0).map((s) => ({ playerId: s.id, value: s.best, vars: { m: x(s.best) } })) },
+        { id: 'risiko', list: stats.filter((s) => s.allIn > 0).map((s) => ({ playerId: s.id, value: s.allIn, vars: { n: s.allIn } })) },
+        { id: 'bruchpilot', list: stats.filter((s) => s.crashed > 0).map((s) => ({ playerId: s.id, value: s.crashed, vars: { n: s.crashed, total } })) },
       ], ranking);
     }
 
