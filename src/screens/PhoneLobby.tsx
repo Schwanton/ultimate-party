@@ -13,6 +13,7 @@ import { Avatar, Crown, FullscreenButton, Logo, QrCode, useServerNow, vibrate } 
 import { GameOptionsForm, optionsSummary } from './GameOptions';
 import { GameCover, IconClock, IconPerson, InfoChip, fitOf, gameDesc, gameName, gameTags, playersShort, useTagFilter } from './GameLibrary';
 import { ReportButton } from './Melden';
+import { FeedbackCard } from './Spieldaten';
 import { PhoneVote, PickModeSwitch, VoteOptions, pickModeOf, votesFor } from './PickMode';
 import { OlympiaPhoneSetup } from './Olympia';
 import { offeredGames, IconGear } from './SettingsParts';
@@ -154,6 +155,8 @@ export function PhoneLobby({ onEditAvatar, onParty, onSettings, onReport }: { on
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
         </button>
       </section>
+
+      {!room.olympia && <FeedbackCard room={room} me={me} games={all} t={t} />}
 
       {room.party && !room.olympia && <PartyBar party={room.party} t={t} onOpen={onParty} />}
 

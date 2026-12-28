@@ -56,6 +56,8 @@ export interface HostData {
   boot?: string;
   /** Anzahl der Meldungen „Hier hakt was“ */
   reports?: number;
+  /** Spieldaten: eingeschaltet? Wie viele Spiele sind gespeichert? */
+  daten?: { on: boolean; count: number };
   view: any;
 }
 

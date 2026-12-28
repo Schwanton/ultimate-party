@@ -15,6 +15,7 @@ import { HostVoteBoard, PickModeSwitch, PickedBadge, SlotReel, VoteOptions, pick
 import { OlympiaGameBadge, OlympiaHost, OlympiaSetup, olympiaRunning } from './Olympia';
 import { useFinaleRunning } from './finale';
 import { FilmHost } from './Film';
+import { useStutterReport } from './Spieldaten';
 import { HostParty, PartyButton } from './Rueckblick';
 import { HostPause, PauseIcon, PlayIcon } from './Pause';
 
@@ -47,6 +48,7 @@ export function HostApp() {
     sfx.enableOnThisDevice();
   }, []);
   useHostSounds();
+  useStutterReport();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSettingsOpen((o) => !o);

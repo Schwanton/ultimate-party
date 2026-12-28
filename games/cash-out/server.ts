@@ -12,7 +12,7 @@
 
 import { localNumber, pickCards, Scores, type GameContext, type GameServerModule } from '@up/sdk';
 import { cashOutFilm, type FilmData } from './film';
-import { crashTime as rollCrashTime, crashTimeRisk, floor2, multAt, newSeed } from './curve';
+import { crashTime as rollCrashTime, crashTimeRisk, floor2, heatAt, multAt, newSeed } from './curve';
 import { tallyDuration, type TallyData } from './tally';
 
 const T = { intro: 8, ready: 5, afterCrash: 6, afterAllBusted: 2, allOutReveal: 1.5, brokeMin: 1, brokeMax: 4.2 };
@@ -168,6 +168,13 @@ export default {
         crashAt, mult: m, free: free(), base: roundBase, extra: roundExtra,
         pct: Object.fromEntries(ids.map((id) => [id, bets.get(id) ?? 0])),
         cm: Object.fromEntries([...cashed]),
+      });
+      ctx.track('runde', {
+        n: round, mult: m, kurs: crashAt, sekunden: crashTime, alleRaus: allOut,
+        spieler: Object.fromEntries(ids.map((id) => [id, {
+          vorher: money.get(id) - roundBase[id] - roundExtra[id], einsatz: bets.get(id) ?? 0,
+          raus: cashed.get(id) ?? null, farbe: cashedT.has(id) ? heatAt(seed, cashedT.get(id)!) : null, nachher: money.get(id),
+        }])),
       });
       const busted = ids.filter((id) => !cashed.has(id));
       ctx.setHostView({

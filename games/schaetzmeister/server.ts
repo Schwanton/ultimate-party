@@ -47,6 +47,9 @@ export default {
     /** eingetippt, aber nicht abgeschickt – der neueste Stand zählt bei Zeitablauf */
     let drafts = new Map<string, number>();
     let timer: { cancel(): void; deadline: number; duration: number } | null = null;
+    /** für die Spieldaten: Sekunden bis zum letzten Abschicken, nicht abgeschickte Entwürfe */
+    let guessStart = 0;
+    let sentAfter = new Map<string, number>();
     let phase: 'intro' | 'guess' | 'bet' | 'reveal' | 'scores' = 'intro';
     const BETS = ctx.options.bets === 'on';
     let bets = new Map<string, number>();
@@ -79,6 +82,8 @@ export default {
       guesses = new Map();
       drafts = new Map();
       phase = 'guess';
+      guessStart = Date.now();
+      sentAfter = new Map();
       timer = ctx.timer(guessTime, afterGuess, { grace: INPUT_GRACE });
       hostGuess();
       ids.forEach(guessView);
@@ -102,7 +107,10 @@ export default {
 
     function afterGuess() {
       timer?.cancel();
-      for (const [id, n] of drafts) guesses.set(id, n);
+      for (const [id, n] of drafts) {
+        guesses.set(id, n);
+        sentAfter.delete(id);
+      }
       drafts = new Map();
       if (BETS && new Set(guesses.values()).size >= 2) startBet();
       else reveal();
@@ -151,6 +159,14 @@ export default {
       const betPoints = BET.points * m;
       const betWinners = BETS ? [...bets].filter(([, v]) => winVals.has(v)).map(([id]) => id) : [];
       betWinners.forEach((id) => { scores.add(id, betPoints); stats.add('zockerglueck', id); });
+      ctx.track('frage', {
+        n: q + 1, frage: item().id, antwort: truth, jahr: year, mult: m, spieler: ids.length,
+        // Abstand statt der getippten Zahl: Faktor zur Antwort, bei Jahreszahlen Jahre daneben
+        tipps: Object.fromEntries(placed.map((e) => [e.playerId, {
+          ...(year || truth === 0 ? { daneben: e.guess - truth } : { faktor: e.guess / truth }), platz: e.place, punkte: e.points, sekunden: sentAfter.get(e.playerId) ?? null,
+        }])),
+        wetten: BETS ? Object.fromEntries([...bets.keys()].map((id) => [id, betWinners.includes(id)])) : undefined, stand: scores.snapshot(),
+      });
       // Gemischt schicken: Die Reihenfolge auf dem Strahl darf nichts verraten
       const shown = shuffle(placed.map(({ playerId, guess, place, points, exact }) => ({ playerId, guess, place, points, exact })));
       const startAt = Date.now() + 300;
@@ -208,6 +224,7 @@ export default {
         if (!Number.isFinite(n) || n < 0 || n > 1e12) return;
         drafts.delete(id);
         guesses.set(id, n);
+        sentAfter.set(id, (Date.now() - guessStart) / 1000);
         guessView(id);
         hostGuess();
         if (ids.every((p) => guesses.has(p) || !ctx.player(p)?.connected)) hurry();

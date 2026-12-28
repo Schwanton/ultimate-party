@@ -77,6 +77,9 @@ export default {
     let phase: 'intro' | 'go' | 'vote' | 'result' | 'gameEnd' | 'end' = 'intro';
     let timer: { cancel(): void; deadline: number; duration: number } | null = null;
     let votes = new Map<string, string>();
+    /** für die Spieldaten: Beginn der Abstimmung, Sekunden bis zur letzten Stimme */
+    let voteStart = 0;
+    let lastVoteAfter: number | null = null;
     let history: RoundLog[] = [];
     /** abgeschlossene Spiele */
     const games: { game: number; fakers: string[]; caughtIn: Record<string, number>; rounds: RoundLog[] }[] = [];
@@ -137,6 +140,8 @@ export default {
     /* Abstimmen */
     function startVote() {
       phase = 'vote';
+      voteStart = Date.now();
+      lastVoteAfter = null;
       const t = ctx.timer(T.vote, resolveVote);
       timer = t;
       hostVote();
@@ -176,6 +181,10 @@ export default {
       const outcome: Outcome = !majority || (hitFaker && caughtIn.has(top.playerId)) ? 'none' : hitFaker ? 'caught' : 'wrong';
       if (outcome === 'caught') caughtIn.set(top.playerId, round);
       history.push({ game, round, category, task: task.task, votes: Object.fromEntries(votes), outcome, accused: majority ? top.playerId : null });
+      ctx.track('runde', {
+        spiel: game, n: round, modus: category, aufgabe: task.id, hochstapler: fakers, stimmen: Object.fromEntries(votes), ergebnis: outcome,
+        angeklagt: majority ? top.playerId : null, letzteStimme: lastVoteAfter,
+      });
       const allCaught = caughtIn.size >= fakers.length;
 
       if ((outcome === 'caught' && allCaught) || round >= totalRounds) {
@@ -244,6 +253,10 @@ export default {
           if (!r) add(f, 'escaped_pts', POINTS.escaped);
         }
       }
+      ctx.track('punkte', {
+        spiele: games.map((g) => ({ hochstapler: g.fakers, erwischt: g.caughtIn, runden: g.rounds.length })),
+        posten: Object.fromEntries(ids.map((id) => [id, Object.fromEntries(breakdown[id].map((b) => [b.label, b.points]))])),
+      });
       // letztes Spiel (für die große Enthüllung, wenn nur ein Spiel gespielt wird)
       const caughtRound = caughtIn.size >= fakers.length ? Math.max(...caughtIn.values()) : null;
       const allRounds = games.flatMap((g) => g.rounds);
@@ -304,6 +317,7 @@ export default {
         const target = String(action.target);
         if (target === id || !ids.includes(target)) return;
         votes.set(id, target);
+        lastVoteAfter = (Date.now() - voteStart) / 1000;
         voteView(id);
         hostVote();
         if (ids.every((p) => votes.has(p) || !ctx.player(p)?.connected)) hurry();

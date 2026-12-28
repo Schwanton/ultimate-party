@@ -130,9 +130,12 @@ export default {
 | `ctx.setSecret(id, wert)` | geheime Einstellung speichern, z. B. wenn der Schlüssel im Spiel eingegeben wird |
 | `ctx.store.get(schlüssel)` / `ctx.store.set(schlüssel, wert)` | dauerhaft speichern, auch über Neustarts hinweg (`.up-data/store/<spiel>.json`), z. B. einen laufenden Run. In Tests wird nichts geschrieben. |
 | `ctx.finish(ranking, finale?)` | Spiel beendet; Rangliste wird gemeldet (Olympia-Modus vergibt danach Medaillen). Mit `{ kind: 'podium' }` enthüllt `<Podium>` die Plätze nacheinander, und die Handys verraten bis dahin nichts. `cards` = Statistik-Karten, am einfachsten mit `pickCards()` aus `@up/sdk`; ihre Texte stehen in der i18n des Spiels als `card.<id>.title`, `.big` und `.text`, dazu `<Podium t={t} …>` |
+| `ctx.track(art, daten)` | Wert für die Spieldaten festhalten, z. B. `ctx.track('runde', { n: 3, sieger: id })`. Gespeichert wird nur, wenn „Spieldaten sammeln“ in den Einstellungen an ist (`.up-data/spieldaten/`), sonst passiert nichts. Spieler-IDs werden automatisch zu `p1`, `p2` … Nie Namen, getippte Texte oder Zeichnungen übergeben. Dauer, Phasen, Punkte und Abbrüche hält UP! schon selbst fest |
 | `ctx.log(...)` | Meldung in der Konsole des Servers, mit Spielname davor |
 
 **Galerie im Rückblick:** Ein Spiel mit gemalten Bildern oder lustigen Antworten kann neben `action`, `hostView` usw. `souvenirs()` anbieten. Es liefert nach dem Spiel eine Liste `{ kind: 'pic', by, text, strokes, hearts? }` oder `{ kind: 'quote', by, text, prompt?, hearts?, fooled? }` (`by` und `hearts` sind Spieler-IDs). UP! speichert sie und zeigt sie in der Galerie der Party.
+
+**Letzte Werte für die Spieldaten:** Steht etwas erst fest, wenn das Spiel verlassen wird (z. B. Herzen auf dem Endbildschirm), kann das Spiel `trackEnd()` anbieten. Es liefert ein Objekt wie bei `ctx.track` (Vorbild: `games/mic-drop`).
 
 **Erklär-Film:** Spiele mit mehr Regeln können vor der ersten Runde einen Film mit Erzähler zeigen (Vorbild: `games/hochstapler/film.ts`, `filmbild.ts`, `erzaehler.json`):
 

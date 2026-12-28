@@ -10,6 +10,7 @@ import { GameCover, gameName } from './GameLibrary';
 import { GameManager } from './GameManager';
 import { ConfirmButton, Icon, PartyRows, Row, SOUND_DEFAULTS, SoundSliders, Switch, partyChanged, resetParty } from './SettingsParts';
 import { ReportsDialog, canReadReports } from './Melden';
+import { DataRow } from './Spieldaten';
 import { UpdateDialog, parseNote, useUpdateInfo, useUpdateOffer } from './Update';
 
 const AREAS = ['party', 'players', 'sound', 'games', 'system'] as const;
@@ -334,6 +335,7 @@ function SystemPage({ onNews, onReports, ...p }: PageProps & { onNews: () => voi
         <Row t={t} title={t('report.button')} help={canReadReports ? t(reports === 0 ? 'report.none' : reports === 1 ? 'report.countOne' : 'report.count', { n: reports }) : t('report.localOnly')}>
           {canReadReports && <button type="button" className="up-set-btn" disabled={!reports} onClick={onReports}>{t('report.show')}</button>}
         </Row>
+        <DataRow t={t} />
         <Row t={t} title={t('settings.resetAll')} help={t('settings.resetAllHelp')}>
           <ConfirmButton label={t('settings.reset')} sure={t('settings.resetSure')} done={t('settings.resetDone')} onConfirm={() => { net.send('settings:reset'); setSound(SOUND_DEFAULTS); }} />
         </Row>

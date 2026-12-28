@@ -51,6 +51,7 @@ export default {
     const deck = deckByStufe<Prompt>(ctx, stufe, (p) => !withName(p));
     /** Fragen mit Namen (Einstellung): eigener Stapel, die erste kommt zufällig unter den ersten drei Fragen */
     const nameDeck = ctx.options.names === 'off' ? null : deckByStufe<Prompt>(ctx, stufe, withName);
+    const namedIds = new Set<string>();
     let lastNamed = pick([1, 2, 3]) - NAME_GAP;
     /** Wer als Nächstes in einer Frage vorkommt: reihum, damit es alle gleich oft trifft */
     const subjects = shuffle(ids);
@@ -68,6 +69,7 @@ export default {
         const named = nameDeck.draw();
         if (named) {
           lastNamed = drawnCount;
+          namedIds.add(named.id);
           return named;
         }
       }
@@ -103,6 +105,10 @@ export default {
     let roundStart: Record<string, number> = {};
     /** Alle Fragen des Abends mit ihren Antworten: am Ende zum Nachlesen und für die Herzen */
     const archive: { prompt: string; answers: { text: string; authorId: string }[] }[] = [];
+    /** für die Spieldaten: Frage zu jedem Eintrag im Archiv, Beginn des Schreibens, Sekunden je „Spieler|Frage“ */
+    const archiveIds: string[] = [];
+    let answerStart = 0;
+    const sentAfter = new Map<string, number>();
     /** Herzen je Antwort (fortlaufend über alle Fragen nummeriert) */
     const hearts = new Map<number, Set<string>>();
     let done = false;
@@ -137,6 +143,7 @@ export default {
       round++;
       mult = round === totalRounds ? 3 : Math.min(2, round);
       roundStart = scores.snapshot();
+      ctx.track('stand', { n: round, von: totalRounds, punkte: roundStart });
       answers = [];
       promptsById = new Map();
       assigned = new Map();
@@ -207,6 +214,8 @@ export default {
       drafts.clear();
       editing.clear();
       answering = true;
+      answerStart = Date.now();
+      sentAfter.clear();
       const t = ctx.timer(seconds, endAnswers, { grace: INPUT_GRACE });
       phaseTimer = t;
       answerHostView(t.deadline, t.duration);
@@ -226,6 +235,7 @@ export default {
         existing.text = text;
         editing.delete(id);
       } else answers.push({ promptId, authorId: id, text });
+      sentAfter.set(`${id}|${promptId}`, (Date.now() - answerStart) / 1000);
       answersChanged(id);
     }
 
@@ -263,6 +273,14 @@ export default {
           if (answerOf(id, pid)) continue;
           answers.push({ promptId: pid, authorId: id, text: cleanText(drafts.get(`${id}|${pid}`) ?? '', MAX_LEN) || null });
         }
+      }
+      for (const [pid, p] of promptsById) {
+        const mine = answers.filter((a) => a.promptId === pid);
+        ctx.track('antworten', {
+          n: round, frage: pid, art: pid.startsWith('own-') ? 'eigen' : namedIds.has(pid) ? 'name' : 'normal', stufe: p.stufe,
+          // Sekunden bis zum Abschicken; null = nicht abgeschickt, die Zeit lief ab
+          sekunden: Object.fromEntries(mine.map((a) => [a.authorId, sentAfter.get(`${a.authorId}|${pid}`) ?? null])), leer: mine.filter((a) => !a.text).map((a) => a.authorId),
+        });
       }
       ctx.setAllPlayerViews(() => ({ screen: 'lookAtTv' }));
       if (duelMode && round < totalRounds) runDuels(duelOrder(), 0);
@@ -350,8 +368,10 @@ export default {
     }
 
     /** Ergebnis einer Abstimmung für Nachlese und Statistik merken (nur Stimmen von Mitspielern zählen) */
-    function remember(prompt: string, rows: { text: string | null; authorId: string; voters: string[] }[], winnerId: string | null) {
+    function remember(pid: string, prompt: string, rows: { text: string | null; authorId: string; voters: string[] }[], winnerId: string | null) {
       const answered = rows.filter((r) => r.text).map((r) => ({ text: r.text!, authorId: r.authorId, votes: r.voters.length }));
+      ctx.track('stimmen', { n: round, frage: pid, duell: rows.length === 2 && duelMode && round < totalRounds, stimmen: Object.fromEntries(rows.map((r) => [r.authorId, r.text ? r.voters.length : null])) });
+      if (answered.length) archiveIds.push(pid);
       if (answered.length) archive.push({ prompt, answers: answered.sort((x, y) => y.votes - x.votes).slice(0, ARCHIVE_MAX).map(({ text, authorId }) => ({ text, authorId })) });
       const all = rows.flatMap((r) => r.voters.map((voter) => ({ voter, authorId: r.authorId })));
       for (const { voter, authorId } of all) {
@@ -457,7 +477,7 @@ export default {
       const bonusB = winner === 'b' ? (sweep ? POINTS.sweep * mult : 0) + (!a.text ? POINTS.vote * mult : 0) : 0;
       scores.add(a.authorId, pa + bonusA);
       scores.add(b.authorId, pb + bonusB);
-      remember(prompt, [{ ...a, voters: ra.players }, { ...b, voters: rb.players }], winner === 'a' ? a.authorId : winner === 'b' ? b.authorId : null);
+      remember(a.promptId, prompt, [{ ...a, voters: ra.players }, { ...b, voters: rb.players }], winner === 'a' ? a.authorId : winner === 'b' ? b.authorId : null);
       ctx.setHostView({
         screen: 'duelResult', round, totalRounds, mult, prompt, n: i + 1, total: pids.length, winner, sweep: !!sweep,
         a: { text: a.text, authorId: a.authorId, voters: ra.players, audience: ra.audience.length, points: pa + bonusA },
@@ -482,7 +502,7 @@ export default {
       const options = shuffle(entries).map((e, k) => ({ id: String(k), text: e.text!, authorId: e.authorId }));
       const prompt = promptsById.get(entries[0].promptId)?.prompt ?? '';
       const voters = members().map((m) => m.id);
-      const t = collectVotes(options.map((o) => o.id), voters, T.finalVote, () => finalResult(options, prompt, isLast, champion));
+      const t = collectVotes(options.map((o) => o.id), voters, T.finalVote, () => finalResult(options, entries[0].promptId, prompt, isLast, champion));
       hostVote({ screen: 'multiVote', round, totalRounds, mult, prompt, options: options.map((o) => ({ id: o.id, text: o.text })), deadline: t.deadline, duration: t.duration, champion, showAt: t.showAt });
       for (const m of members()) {
         const allowed = options.filter((o) => o.authorId !== m.id);
@@ -490,7 +510,7 @@ export default {
       }
     }
 
-    function finalResult(options: { id: string; text: string; authorId: string }[], prompt: string, isLast: boolean, champion: boolean) {
+    function finalResult(options: { id: string; text: string; authorId: string }[], pid: string, prompt: string, isLast: boolean, champion: boolean) {
       const res = tally(options.map((o) => o.id));
       const rows = options.map((o) => {
         const r = res.get(o.id)!;
@@ -499,7 +519,7 @@ export default {
       }).sort((x, y) => y.points - x.points);
       const winnerId = rows[0] && rows[0].points > 0 ? rows[0].authorId : null;
       rows.forEach((r) => scores.add(r.authorId, r.points + (champion && r.authorId === winnerId ? POINTS.champion * mult : 0)));
-      remember(prompt, rows, winnerId);
+      remember(pid, prompt, rows, winnerId);
       if (champion && rows[0] && winnerId) rows[0].points += POINTS.champion * mult;
       ctx.setHostView({ screen: 'multiResult', round, totalRounds, mult, prompt, rows, winnerId, crowd: members().length });
       for (const r of rows) ctx.setPlayerView(r.authorId, { screen: 'duelOutcome', won: r.authorId === winnerId, points: r.points, sweep: false, text: r.text, total: scores.get(r.authorId) });
@@ -576,6 +596,10 @@ export default {
 
     return {
       start: intro,
+      trackEnd() {
+        let i = 0;
+        return { herzen: archive.map((q, k) => ({ frage: archiveIds[k], herzen: q.answers.map(() => hearts.get(i++)?.size ?? 0) })) };
+      },
       // die beliebtesten Antworten
       souvenirs: () => archive.flatMap((q) => q.answers.map((a) => ({ ...a, prompt: q.prompt })))
         .map((a, i) => ({ kind: 'quote' as const, by: a.authorId, text: a.text, prompt: a.prompt, hearts: [...(hearts.get(i) ?? [])] }))

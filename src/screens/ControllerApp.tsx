@@ -9,6 +9,7 @@ import { useFinaleRunning } from './finale';
 import { FilmPhone } from './Film';
 import { PhoneIntro, PhoneLobby, listGames } from './PhoneLobby';
 import { ReportButton, ReportSheet } from './Melden';
+import { FeedbackCard } from './Spieldaten';
 import { PhoneSettings } from './PhoneSettings';
 import { offeredGames } from './SettingsParts';
 import { PhoneParty, PhoneShow } from './Rueckblick';
@@ -234,6 +235,7 @@ function InRoom() {
         </div>
       )}
       {content}
+      {room.phase === 'game' && room.finished && !secret && !revealing && <FeedbackCard room={room} me={me} games={listGames(true)} t={t} />}
       {room.phase === 'game' && !room.finished && <PhonePause room={room} t={t} isVip={isVip} />}
       {room.phase === 'game' && !room.finished && isVip && <EndGameButton t={t} paused={!!room.pause} onReport={() => setReportOpen(true)} />}
       {room.phase === 'game' && room.finished && olympiaRunning(room) && (

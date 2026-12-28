@@ -2,6 +2,12 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.93.0
+
+- **Neu: Spieldaten sammeln:** Wer mag, lässt UP! mitschreiben, wie eure Spiele laufen, zum Beispiel wie lange sie dauern und wo ihr aufhört. So lassen sie sich später gezielt verbessern. Den Schalter findet ihr am UP!-Rechner in den Einstellungen unter „System“, er ist zuerst aus
+- **Bleibt bei euch:** Die Daten liegen nur auf diesem Rechner, ohne Namen, Fotos und getippte Antworten. Mit „Löschen“ sind sie wieder weg
+- **Daumen hoch oder runter:** Ist das Sammeln an, könnt ihr nach jedem Spiel am Handy kurz bewerten. Brecht ihr ein Spiel ab, fragt UP! den VIP nach dem Grund. Beides ist freiwillig
+
 ## 0.92.1
 
 - **Montagsmaler, fair auch wenn jemand geht:** Wer nicht mehr dabei ist, zählt nicht mehr als „nicht erraten“. Wer malt, bekommt dadurch wieder die vollen Punkte

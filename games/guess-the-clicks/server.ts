@@ -45,6 +45,10 @@ export default {
     let extendVotes = new Set<string>();
     let extensions = 0;
     let baseDuration = 0;
+    /** für die Spieldaten: Beginn von Laden und Tippen, Sekunden bis zum letzten Abschicken */
+    let loadStart = 0;
+    let guessStart = 0;
+    let sentAfter = new Map<string, number>();
     /** So viele Stimmen braucht es für „Video länger“ (mindestens die Hälfte der verbundenen Spieler) */
     const extendNeeded = () => Math.max(1, Math.ceil(ids.filter((p) => ctx.player(p)?.connected).length / 2));
 
@@ -54,6 +58,7 @@ export default {
 
     function setup(error: string | null = null) {
       phase = 'setup';
+      if (error) ctx.track('fehler', { art: error });
       ctx.setHostView({ screen: 'setup', error });
       ctx.setAllPlayerViews(() => ({ screen: 'setup', error }));
     }
@@ -63,6 +68,7 @@ export default {
       const key = ctx.secret('youtubeApiKey');
       if (!key && !fake) return setup();
       phase = 'loading';
+      loadStart = Date.now();
       ctx.setHostView({ screen: 'loading' });
       if (!fake) {
         try {
@@ -102,11 +108,13 @@ export default {
       } catch (e) {
         const err = e as YouTubeError;
         if (err.kind === 'key' || err.kind === 'quota') return setup(err.kind);
+        ctx.track('fehler', { art: err.kind ?? 'network' });
         ctx.setHostView({ screen: 'error', kind: err.kind ?? 'network', message: String(err.message ?? '') });
         ctx.setAllPlayerViews(() => ({ screen: 'lookAtTv' }));
         return;
       }
       if (disposed) return;
+      ctx.track('geladen', { sekunden: (Date.now() - loadStart) / 1000 });
       ctx.setHostView({ screen: 'intro', mode: MODE, loose: LOOSE, hl: HL });
       ctx.after(6, next);
     }
@@ -172,6 +180,9 @@ export default {
           stats.best('lauf', id, n, { n });
         }
       }
+      ctx.track('paar', {
+        n: round + 1, a: a.views, b: b.views, richtig: right, wahl: Object.fromEntries([...picks].filter(([id]) => isPlayer(id))), spieler: ids.length, stand: scores.snapshot(),
+      });
       ctx.setHostView({
         screen: 'hlReveal', n: round + 1, total: ROUNDS, a: { id: a.id, title: a.title, views: a.views }, b: { id: b.id, title: b.title, views: b.views },
         more: [...picks].filter(([id, p]) => isPlayer(id) && p === 'more').map(([id]) => id), less: [...picks].filter(([id, p]) => isPlayer(id) && p === 'less').map(([id]) => id),
@@ -186,6 +197,8 @@ export default {
 
     function startGuess() {
       phase = 'guess';
+      guessStart = Date.now();
+      sentAfter = new Map();
       guesses = new Map();
       drafts = new Map();
       extendVotes = new Set();
@@ -223,7 +236,10 @@ export default {
 
     function reveal() {
       timer?.cancel();
-      for (const [id, n] of drafts) guesses.set(id, n);
+      for (const [id, n] of drafts) {
+        guesses.set(id, n);
+        sentAfter.delete(id);
+      }
       phase = 'reveal';
       const v = videos[round];
       const all = [...guesses.entries()].map(([playerId, guess]) => ({ playerId, guess }));
@@ -236,6 +252,12 @@ export default {
         if (e.guess < v.views) stats.best('kennt', e.playerId, v.views / Math.max(1, e.guess), { n: times(v.views / Math.max(1, e.guess)) });
       }
       const winners = scored.filter((e) => e.closest).map((e) => e.playerId);
+      ctx.track('video', {
+        n: round + 1, video: v.id, aufrufe: v.views, veroeffentlicht: v.published, laenge: v.durationSec, verlaengert: extensions, gewartet: waited, spieler: ids.length,
+        // Abstand statt der getippten Zahl: Faktor zu den echten Aufrufen
+        tipps: Object.fromEntries(scored.map((e) => [e.playerId, { faktor: v.views > 0 ? e.guess / v.views : null, platz: e.place, punkte: e.points, sekunden: sentAfter.get(e.playerId) ?? null }])),
+        stand: scores.snapshot(),
+      });
       // Zahlenstrahl: startet gleich, Handys zeigen ihr Ergebnis erst, wenn die echte Zahl zu sehen ist
       // Auf dem Strahl stehen nur die Spieler, gemischt – die Reihenfolge darf nichts verraten
       const shown = shuffle(scored.map(({ playerId, guess, points, place }) => ({ playerId, guess, points, place })));
@@ -329,6 +351,7 @@ export default {
         if (!Number.isFinite(n) || n < 0 || n > MAX_GUESS) return;
         drafts.delete(id);
         guesses.set(id, n);
+        sentAfter.set(id, (Date.now() - guessStart) / 1000);
         guessView(id);
         hostGuess();
         if (ids.every((p) => guesses.has(p) || !ctx.player(p)?.connected)) hurry();

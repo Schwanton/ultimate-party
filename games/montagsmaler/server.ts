@@ -96,6 +96,10 @@ export default {
     let feedN = 0;
     let toast: { n: number; id: string } | null = null;
     let lastGuessAt = new Map<string, number>();
+    /** für die Spieldaten: Tipps dieser Runde, Zeitpunkte der Buchstaben-Tipps, Begriff selbst gewählt? */
+    let tries = { falsch: 0, knapp: 0 };
+    let hintsAt: number[] = [];
+    let chosen = false;
     /** Emotes für den Fernseher (die letzten paar) */
     let emotes: { n: number; id: string; e: number; at: number }[] = [];
     let emoteN = 0;
@@ -158,6 +162,7 @@ export default {
       const hidden = chars.map((ch, i) => i).filter((i) => /[\p{L}\p{N}]/u.test(chars[i]) && !revealed.includes(i));
       if (hidden.length <= 2) return;
       revealed.push(pick(hidden));
+      hintsAt.push((Date.now() - drawStart) / 1000);
       broadcast();
     }
 
@@ -206,15 +211,18 @@ export default {
       emotes = [];
       toast = null;
       endPending = false;
+      tries = { falsch: 0, knapp: 0 };
+      hintsAt = [];
       choices = [takeWord(1), takeWord(2), takeWord(3)];
       phase = 'pick';
-      timer = ctx.timer(T.pick, () => startDraw(pick(choices)));
+      timer = ctx.timer(T.pick, () => startDraw(pick(choices), true));
       broadcast();
       ctx.stream({ r: round, n: 0, s: null }, { phones: true });
     }
 
-    function startDraw(w: Word) {
+    function startDraw(w: Word, auto = false) {
       if (phase !== 'pick') return;
+      chosen = !auto;
       timer?.cancel();
       word = w;
       wordForms = [w.word, ...(w.alt ?? [])].flatMap(forms).filter(Boolean);
@@ -263,6 +271,12 @@ export default {
       gallery.push({
         word: word?.word ?? '?', strokes, drawerId: drawer, firstId: solved[0]?.id ?? null, firstMs: solved[0]?.ms ?? null,
         stolen: stolenBy, cheated: cheat,
+      });
+      ctx.track('bild', {
+        n: round, begriff: word?.id, stufe: word?.level ?? 2, zurWahl: choices.map((c) => ({ begriff: c.id, stufe: c.level ?? 2 })), selbstGewaehlt: chosen,
+        malt: drawer, striche: strokes.length, ratende: present(members.filter((id) => id !== drawer && (!teamMode || teamOf(id) === drawingTeam))).length,
+        erraten: solved.map((s) => ({ wer: s.id, sekunden: s.ms / 1000, punkte: s.points })), buchstabenTipps: hintsAt, ...tries,
+        punkteMaler: drawerPoints, gemeldet: cheat, geklaut: teamMode ? stolenBy != null : undefined, stand: teamMode ? [...teamScore] : scores.snapshot(),
       });
       // Statistik: schnellster Treffer je Person, Bilder, die niemand erkannt hat
       for (const s of solved) fastest.set(s.id, Math.min(fastest.get(s.id) ?? Infinity, s.ms));
@@ -350,6 +364,7 @@ export default {
         if (d <= (w.length <= 5 ? 1 : 2)) return true;
         return Math.abs(x.length - w.length) <= 3 && (x.includes(w) || w.includes(x)) && x.length >= 4;
       }));
+      tries[close ? 'knapp' : 'falsch']++;
       const mine = myGuesses.get(id) ?? [];
       mine.push({ text, close });
       myGuesses.set(id, mine.slice(-6));

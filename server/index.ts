@@ -12,6 +12,7 @@ import { setSecret } from './secrets';
 import { checkForUpdate, installUpdate, onUpdateChange, startUpdateChecks, updateStatus } from './update';
 import { checkAllGames, checkGame, dismissMessage, installGame, onSpieleChange, setGithubToken, setSpieleHooks, startSpieleChecks, uninstallGame, updatableGames, updateGames, verifyAfterStart } from './spiele';
 import { allRooms, createRoom, getRoom, restoreRoom, type Room } from './room';
+import { removeData, setCollecting } from './spieldaten';
 import { deviceName, listReports, noteError, removeReports } from './meldungen';
 import { buildClient, watchClient } from './build';
 
@@ -282,6 +283,10 @@ function handle(ws: WebSocket, msg: any) {
       return reply(ws, msg, { ok: !error, error });
     }
 
+    case 'feedback':
+      if (room && s.playerId) room.giveFeedback(s.playerId, msg.value);
+      return;
+
     /* ---- Host oder VIP ---- */
     case 'select':
       if (room && (isHost || isVip)) room.selectGame(String(msg.gameId));
@@ -445,6 +450,21 @@ function handle(ws: WebSocket, msg: any) {
       removeReports(Array.isArray(msg.ids) ? msg.ids.map(String) : []);
       for (const r of allRooms().values()) r.touch();
       return reply(ws, msg, { ok: true });
+
+    /* ---- Spieldaten: einschalten und löschen nur am UP!-Rechner selbst ---- */
+    case 'daten:set':
+    case 'daten:delete':
+      if (!isAdmin) return reply(ws, msg, { ok: false, error: 'local_only' });
+      if (msg.t === 'daten:set') setCollecting(msg.on === true);
+      else removeData();
+      for (const r of allRooms().values()) {
+        if (msg.t === 'daten:delete' || msg.on !== true) r.dropRecording();
+        else r.touch();
+      }
+      return reply(ws, msg, { ok: true });
+    case 'daten:stutter':
+      if (room && isHost) room.game?.daten?.stuttered(msg.n, msg.worst);
+      return;
 
     /* ---- Installierte Spiele (nur Host) ---- */
     case 'spiele:check':

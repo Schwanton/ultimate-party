@@ -3,7 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import type { WebSocket } from 'ws';
 import {
-  ANIMALS, type Avatar, type GameContext, type GameServer, type Lang, type PlayerInfo,
+  ABORT_REASONS, ANIMALS, type Avatar, type GameContext, type GameServer, type Lang, type PlayerInfo,
   resolveOptions, type GameManifest, type GameVote, type OlympiaSettings, type OlympiaState, type RankingEntry, type RoomSettings,
   type RoomSnapshot, type SoundLevels, type TimerHandle, type ReportGame,
 } from '../sdk/types';
@@ -23,8 +23,9 @@ import { deckStatus, drawnSet, markDrawn, refill, resetDeck, unmarkDrawn } from 
 import { updateStatus } from './update';
 import { spieleStatus } from './spiele';
 import { lastSettings, rememberRoom, rememberedRoom } from './roomstore';
-import { Party, type PartyMember } from './party';
+import { PARTY_GAP_MS, Party, type PartyMember } from './party';
 import { addReport, noteError, reportCount } from './meldungen';
+import { Anonymous, Recording, collecting, dataStatus, type Outcome } from './spieldaten';
 import { joinBaseUrl } from './network';
 
 export const PALETTE = [
@@ -83,6 +84,9 @@ interface RunningGame {
   /** Summe aller bisherigen Pausen (ms) – die Spiel-Uhr läuft um so viel nach */
   shift: number;
   startedAt: number;
+  /** Spieldaten (null = Sammeln ist aus) */
+  daten: Recording | null;
+  crashed?: boolean;
 }
 
 /** Ein geplanter Aufruf eines Spiels (ctx.after, ctx.timer …) – lässt sich anhalten */
@@ -102,6 +106,11 @@ let clockPatched = false;
 export interface ServerMessage {
   [key: string]: unknown;
 }
+
+/** Nach einem kürzeren Spiel (Fehlstart) fragt UP! nicht, warum es abgebrochen wurde */
+const ASK_REASON_MS = 20_000;
+/** So lange bleibt die Frage nach dem Spiel in der Lobby stehen */
+const FEEDBACK_MS = 10 * 60_000;
 
 /** Dauer des Startmoments vor jedem Spiel (ms) */
 const INTRO_MS = 3000;
@@ -136,6 +145,10 @@ export class Room {
   private partyTv: PartyTv | null = null;
   /** Show am Ende der Party: Beginn */
   private partyShowAt: number | null = null;
+  /** Nummern der Mitspieler in den Spieldaten, für jede Party neu */
+  private anonymous: { people: Anonymous; lastAt: number } | null = null;
+  /** Frage an die Handys nach dem Spiel (nur bei eingeschalteten Spieldaten): Bewertung oder Grund für den Abbruch */
+  private feedback: { gameId: string; kind: 'rating' | 'reason'; ask: Set<string>; until: number; daten: Recording } | null = null;
   /** Abstimmung über das nächste Spiel (nur in der Lobby) */
   vote: GameVote | null = null;
   roll: { reel: string[]; at: number } | null = null;
@@ -215,6 +228,7 @@ export class Room {
     this.olympiaAddPlayer(id);
     if (inGame && this.game?.loaded.manifest.audience && this.game.server?.onAudienceJoin) {
       this.game.memberIds.add(id);
+      if (this.game.daten) this.recordMembers(this.game.daten, [state]);
       this.safe(() => this.game?.server?.onAudienceJoin?.(id));
     }
     this.touch();
@@ -225,6 +239,7 @@ export class Room {
     const p = [...this.players.values()].find((x) => x.token === token);
     if (!p) return null;
     p.sockets.add(ws);
+    if (!p.info.connected) this.game?.daten?.returned(p.info.id);
     p.info.connected = true;
     p.lastSeen = Date.now();
     p.lastSent = undefined;
@@ -241,6 +256,7 @@ export class Room {
         if (p.sockets.size === 0 && !p.info.isBot) {
           p.info.connected = false;
           p.lastSeen = Date.now();
+          if (this.game?.memberIds.has(p.info.id)) this.game.daten?.dropped(p.info.id);
         }
         this.touch();
       }
@@ -405,6 +421,10 @@ export class Room {
 
   /** Regelmäßig aufgerufen: Spieler, die die Lobby verlassen haben, entfernen. */
   tick() {
+    if (this.feedback && this.phase === 'lobby' && Date.now() > this.feedback.until) {
+      this.feedback = null;
+      this.touch();
+    }
     if (this.party?.expired && this.phase === 'lobby') {
       this.party = null;
       this.partyTv = null;
@@ -721,7 +741,8 @@ export class Room {
     const m = loaded.manifest;
     const eligible = this.eligible();
     if (eligible.length < m.minPlayers) return 'not_enough_players';
-    this.stopGame();
+    this.stopGame('restarted');
+    this.feedback = null;
     this.partyTv = null;
     const humansFirst = eligible; // Beitrittsreihenfolge entscheidet über die Plätze
     const players = humansFirst.slice(0, m.maxPlayers);
@@ -733,7 +754,7 @@ export class Room {
     }
     players.forEach((p) => (p.info.role = 'player'));
     const g: RunningGame = {
-      id: m.id, loaded, server: null, hostView: null, timers: new Set(), finished: false, ranking: null, finale: null, film: null, pausedAt: null, pausedBy: null, shift: 0, startedAt: realNow(),
+      id: m.id, loaded, server: null, hostView: null, timers: new Set(), finished: false, ranking: null, finale: null, film: null, pausedAt: null, pausedBy: null, shift: 0, startedAt: realNow(), daten: null,
       memberIds: new Set([...players, ...(m.audience ? rest : [])].map((p) => p.info.id)),
     };
     this.game = g;
@@ -742,6 +763,7 @@ export class Room {
     this.clearVote();
     this.roll = null;
     this.lastPlayedId = m.id;
+    g.daten = this.startRecording(g);
     const ctx = this.createContext(g, players.map((p) => ({ ...p.info })));
     const ok = this.safe(() => {
       g.server = loaded.module.create(ctx);
@@ -756,9 +778,18 @@ export class Room {
     return this.startGame();
   }
 
-  stopGame() {
+  stopGame(outcome: Outcome = 'aborted') {
     const g = this.game;
     if (!g) return;
+    if (g.daten) {
+      try {
+        const extra = g.server?.trackEnd?.();
+        if (extra) g.daten.track('ende', extra);
+      } catch (e) {
+        console.error(`[UP!] Spieldaten aus "${g.id}" unvollständig:`, e);
+      }
+      g.daten.close(g.crashed ? 'crashed' : outcome, this.gameNow(g));
+    }
     g.timers.forEach((t) => t.handle && clearTimeout(t.handle));
     g.timers.clear();
     try {
@@ -770,6 +801,55 @@ export class Room {
     try { g.server?.dispose?.(); } catch { /* egal */ }
     this.lastGame = { info: this.describeGame(g), at: realNow() };
     this.game = null;
+  }
+
+  /* ---------------- Spieldaten (siehe server/spieldaten.ts) ---------------- */
+
+  /** Spiel-Uhr: echte Zeit ohne Pausen */
+  private gameNow(g: RunningGame) {
+    return (g.pausedAt ?? realNow()) - g.shift;
+  }
+
+  private startRecording(g: RunningGame): Recording | null {
+    if (!collecting() || g.loaded.manifest.hidden) return null;
+    const now = realNow();
+    if (!this.anonymous || now - this.anonymous.lastAt > PARTY_GAP_MS) this.anonymous = { people: new Anonymous(), lastAt: now };
+    this.anonymous.lastAt = now;
+    const m = g.loaded.manifest;
+    const members = [...g.memberIds].flatMap((id) => this.players.get(id) ?? []);
+    const daten = new Recording({
+      game: m.id, version: m.version, up: updateStatus().current, lang: this.lang, options: this.optionsFor(m), timeFactor: this.settings.timeFactor,
+      olympia: this.olympia?.phase === 'playing', players: members.filter((p) => p.info.role === 'player').length, audience: members.filter((p) => p.info.role === 'audience').length,
+    }, this.anonymous.people, () => this.gameNow(g) - g.startedAt, () => g.shift + (g.pausedAt === null ? 0 : realNow() - g.pausedAt));
+    this.recordMembers(daten, members);
+    return daten;
+  }
+
+  private recordMembers(daten: Recording, members: PlayerState[]) {
+    if (members.some((p) => p.info.isBot)) daten.bots();
+    this.anonymous?.people.add(members.map((p) => ({ id: p.info.id, key: p.device ?? p.info.name.toLowerCase() })));
+  }
+
+  private askFeedback(g: RunningGame, kind: 'rating' | 'reason') {
+    if (!g.daten || !collecting() || this.olympia) return;
+    const ids = kind === 'rating' ? [...g.memberIds].filter((id) => this.players.get(id)?.info.isBot === false) : this.vipId ? [this.vipId] : [];
+    this.feedback = { gameId: g.id, kind, ask: new Set(ids), until: realNow() + FEEDBACK_MS, daten: g.daten };
+  }
+
+  /** Antwort vom Handy: 👍/👎 oder Grund für den Abbruch, null = nicht jetzt */
+  giveFeedback(playerId: string, value: unknown) {
+    const f = this.feedback;
+    if (!f?.ask.delete(playerId)) return;
+    if (f.kind === 'rating' && (value === 'up' || value === 'down')) f.daten.vote(playerId, value);
+    if (f.kind === 'reason' && (ABORT_REASONS as readonly unknown[]).includes(value)) f.daten.setReason(String(value));
+    this.touch();
+  }
+
+  /** Alle Spieldaten wurden gelöscht oder das Sammeln ausgeschaltet: nichts mehr fragen, laufendes Spiel nicht mehr aufzeichnen */
+  dropRecording() {
+    this.feedback = null;
+    if (this.game) this.game.daten = null;
+    this.touch();
   }
 
   /** zuletzt gespieltes Spiel, für Meldungen aus der Lobby */
@@ -828,7 +908,9 @@ export class Room {
   backToLobby() {
     // Bei Olympia: Disziplin abgebrochen → ohne Medaillen weiter zur Auswertung
     if (this.olympia?.phase === 'playing') return this.olympiaSkip();
+    const g = this.game;
     this.leaveGame();
+    if (g && !g.finished && !g.crashed && this.gameNow(g) - g.startedAt >= ASK_REASON_MS) this.askFeedback(g, 'reason');
     // Je nach Einstellung gleich das nächste Spiel bestimmen
     if (this.settings.pickMode === 'vote') this.startVote();
     else if (this.settings.pickMode === 'random') this.rollGame();
@@ -1284,6 +1366,7 @@ export class Room {
   endParty() {
     if (!this.party || this.party.ended || this.phase !== 'lobby' || this.intro || this.olympia) return;
     this.party.end();
+    this.anonymous = null;
     this.filmsSeen.clear();
     this.partyTv = { by: null, view: 'stand', item: null, filter: null };
     this.partyShowAt = Date.now();
@@ -1293,6 +1376,7 @@ export class Room {
   deleteParty() {
     if (!this.party || this.phase !== 'lobby') return;
     this.party.remove();
+    this.anonymous = null;
     this.filmsSeen.clear();
     this.party = null;
     this.partyTv = null;
@@ -1378,6 +1462,10 @@ export class Room {
     } catch (e) {
       console.error(`[UP!] Fehler im Spiel "${this.game?.id}":`, e);
       noteError(`Spiel ${this.game?.id}`, e);
+      if (this.game) {
+        this.game.crashed = !this.game.finished;
+        this.game.daten?.error(e);
+      }
       this.notice = `game_error`;
       this.backToLobby();
       return false;
@@ -1447,6 +1535,7 @@ export class Room {
       setHostView(view) {
         if (!alive()) return;
         g.hostView = view;
+        g.daten?.view(view, room.gameNow(g));
         room.touch();
       },
       setPlayerView(id, view) {
@@ -1499,6 +1588,8 @@ export class Room {
         if (!alive()) return;
         g.finished = true;
         g.ranking = ranking;
+        g.daten?.finish(ranking, room.gameNow(g));
+        room.askFeedback(g, 'rating');
         if (finale) {
           const kind = finale.kind ?? 'podium';
           const cards = finale.cards ?? [];
@@ -1523,6 +1614,7 @@ export class Room {
           if (g.film) cancel(g.film.timer);
           const timer = schedule(plan.total * 1000 * TIME_SCALE, () => room.endFilm(g));
           g.film = { startAt: Date.now(), plan, data, timer, onEnd, run };
+          g.daten?.view({ screen: 'film' }, room.gameNow(g));
           room.touch();
         };
         run();
@@ -1533,6 +1625,9 @@ export class Room {
         if (!g.loaded.manifest.secrets?.some((x) => x.id === id)) return;
         setSecret(g.id, id, value);
         room.touch();
+      },
+      track: (kind, data) => {
+        if (alive()) g.daten?.track(kind, data);
       },
       log: (...args) => {
         if (!QUIET) console.log(`[${g.id}]`, ...args);
@@ -1664,6 +1759,7 @@ export class Room {
       pause: this.game && this.game.pausedAt !== null ? { at: this.game.pausedAt, shift: this.game.shift, by: this.game.pausedBy } : null,
       clockShift: this.game ? this.game.shift : 0,
       lastGameId: this.phase === 'lobby' ? this.lastGame?.info.id ?? null : null,
+      feedback: this.feedback?.ask.size ? { gameId: this.feedback.gameId, kind: this.feedback.kind, ask: [...this.feedback.ask] } : null,
     };
   }
 
@@ -1695,6 +1791,7 @@ export class Room {
       spiele: spieleStatus(),
       boot: BOOT_ID,
       reports: reportCount(),
+      daten: dataStatus(),
     };
   }
 
@@ -1781,7 +1878,7 @@ setInterval(() => {
   for (const [code, room] of rooms) {
     room.tick();
     if (room.isEmpty() && now - room.lastActivity > 30 * 60_000) {
-      room.stopGame();
+      room.stopGame('left');
       rooms.delete(code);
     }
   }

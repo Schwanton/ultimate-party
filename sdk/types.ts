@@ -260,6 +260,13 @@ export interface GameContext {
    */
   film(plan: FilmPlan, data: object, onEnd: () => void): boolean;
 
+  /**
+   * Spieldaten: einen Wert festhalten, mit dem sich das Spiel später verbessern lässt (z. B. einmal pro Runde).
+   * Wird nur gespeichert, wenn das Sammeln eingeschaltet ist, und bleibt auf dem UP!-Rechner.
+   * Spieler-IDs (auch als Schlüssel) werden automatisch ersetzt. Nie Namen oder Texte von Mitspielern übergeben.
+   */
+  track(kind: string, data: object): void;
+
   /** Geheime Einstellung lesen (siehe manifest.secrets) – nur auf dem Server */
   secret(id: string): string | undefined;
   /** Geheime Einstellung speichern (z. B. wenn Spieler den Schlüssel im Spiel eingeben) */
@@ -289,6 +296,8 @@ export interface GameServer {
    * Wird abgeholt, wenn das beendete Spiel verlassen wird, also mit allen Herzen vom Endbildschirm.
    */
   souvenirs?(): Souvenir[];
+  /** Letzte Werte für die Spieldaten, wenn das Spiel verlassen wird (siehe ctx.track) */
+  trackEnd?(): object;
   dispose?(): void;
 }
 
@@ -334,7 +343,12 @@ export interface RoomSnapshot {
   clockShift?: number;
   /** in der Lobby: das zuletzt gespielte Spiel (dazu gehört eine Meldung „Hier hakt was“) */
   lastGameId?: string | null;
+  /** Frage nach dem Spiel (nur bei eingeschalteten Spieldaten); ask = wer noch antworten kann */
+  feedback?: { gameId: string; kind: 'rating' | 'reason'; ask: string[] } | null;
 }
+
+/** Warum ein Spiel abgebrochen wurde (Spieldaten) */
+export const ABORT_REASONS = ['time', 'long', 'boring', 'tech'] as const;
 
 /* ---------- Meldungen „Hier hakt was“ ---------- */
 
