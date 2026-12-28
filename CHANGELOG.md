@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.91.2
+
+- **Fähnchen statt Textzeile:** „Hier hakt was“ ist am Handy jetzt ein kleines Fähnchen ganz oben, in der Lobby und nach dem Spiel
+
 ## 0.91.1
 
 - **Montagsmaler, besser vor Seitenblicken geschützt:** Die drei Begriffe zur Auswahl stehen jetzt viel kleiner auf dem Handy, damit eure Nachbarn sie nicht so leicht mitlesen

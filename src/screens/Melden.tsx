@@ -20,15 +20,19 @@ window.addEventListener('unhandledrejection', (e) => keep(String((e.reason as Er
 
 /* ---------------- Handy ---------------- */
 
-const FlagIcon = ({ size = 16 }: { size?: number }) => (
+const FlagIcon = ({ size }: { size: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 21V4M5 5h11l-2 4 2 4H5" /></svg>
 );
 
-/** Kleine Zeile in der Lobby und nach dem Spiel, für alle */
-export function ReportLine({ t, onOpen }: { t: Translate; onOpen: () => void }) {
+/** Fähnchen ohne Text, für alle: in der Lobby in der oberen Leiste, nach dem Spiel oben links (wo der VIP sonst das Spielmenü hat) */
+export function ReportButton({ t, onOpen, corner }: { t: Translate; onOpen: () => void; corner?: boolean }) {
+  const style: React.CSSProperties = corner
+    ? { position: 'fixed', top: 'calc(env(safe-area-inset-top, 0px) + 6px)', left: 'calc(env(safe-area-inset-left, 0px) + 6px)', zIndex: 93, width: 44, height: 44 }
+    : { width: 44, height: 44, flex: '0 1 44px', minWidth: 34 };
   return (
-    <button type="button" onClick={onOpen} style={{ flex: 'none', alignSelf: 'center', minHeight: 44, padding: '6px 16px', border: 0, background: 'transparent', color: 'var(--muted)', fontSize: 15, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-      <FlagIcon /> {t('report.button')}
+    <button type="button" aria-label={t('report.button')} title={t('report.button')} onClick={onOpen}
+      style={{ ...style, padding: 0, border: 0, borderRadius: 14, background: 'rgba(28,23,56,.8)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <FlagIcon size={20} />
     </button>
   );
 }

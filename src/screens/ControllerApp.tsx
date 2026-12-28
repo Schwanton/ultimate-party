@@ -8,7 +8,7 @@ import { OlympiaPhone, olympiaRunning } from './Olympia';
 import { useFinaleRunning } from './finale';
 import { FilmPhone } from './Film';
 import { PhoneIntro, PhoneLobby, listGames } from './PhoneLobby';
-import { ReportLine, ReportSheet } from './Melden';
+import { ReportButton, ReportSheet } from './Melden';
 import { PhoneSettings } from './PhoneSettings';
 import { offeredGames } from './SettingsParts';
 import { PhoneParty, PhoneShow } from './Rueckblick';
@@ -252,7 +252,7 @@ function InRoom() {
           <p className="muted" style={{ textAlign: 'center' }}>{t('game.vipDecides', { name: player(room.vipId ?? '')?.name ?? 'VIP' })}</p>
         )
       )}
-      {room.phase === 'game' && room.finished && !secret && !revealing && <ReportLine t={t} onOpen={() => setReportOpen(true)} />}
+      {room.phase === 'game' && room.finished && !secret && !revealing && <ReportButton corner t={t} onOpen={() => setReportOpen(true)} />}
       {reportOpen && <ReportSheet room={room} games={listGames(true)} t={t} onClose={() => setReportOpen(false)} />}
     </div>
   );

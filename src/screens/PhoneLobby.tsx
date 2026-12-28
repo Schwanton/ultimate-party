@@ -12,7 +12,7 @@ import registry from '../registry';
 import { Avatar, Crown, FullscreenButton, Logo, QrCode, useServerNow, vibrate } from '../ui';
 import { GameOptionsForm, optionsSummary } from './GameOptions';
 import { GameCover, IconClock, IconPerson, InfoChip, fitOf, gameDesc, gameName, gameTags, playersShort, useTagFilter } from './GameLibrary';
-import { ReportLine } from './Melden';
+import { ReportButton } from './Melden';
 import { PhoneVote, PickModeSwitch, VoteOptions, pickModeOf, votesFor } from './PickMode';
 import { OlympiaPhoneSetup } from './Olympia';
 import { offeredGames, IconGear } from './SettingsParts';
@@ -115,18 +115,19 @@ export function PhoneLobby({ onEditAvatar, onParty, onSettings, onReport }: { on
   return (
     <>
       <PhoneBackdrop game={bg} />
-      <header style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      {/* Auf schmalen Handys werden die Knöpfe etwas schmaler, damit alle in eine Zeile passen */}
+      <header style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <Logo size={24} />
-        <span style={{ flex: 1 }} />
-        <span className="up-chip" style={{ background: 'rgba(28,23,56,.8)' }}>{!isVip && t('lobby.room')} <b>{room.code}</b></span>
+        <span className="up-chip" style={{ marginLeft: 'auto', flex: 'none', padding: '8px 11px', background: 'rgba(28,23,56,.8)' }}>{!isVip && t('lobby.room')} <b>{room.code}</b></span>
         <button aria-label={t('phone.showQr')} title={t('phone.showQr')} onClick={() => setQrOpen(true)}
-          style={{ width: 44, height: 44, flex: 'none', border: 0, borderRadius: 14, background: 'rgba(28,23,56,.8)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          style={{ width: 44, height: 44, flex: '0 1 44px', minWidth: 34, padding: 0, border: 0, borderRadius: 14, background: 'rgba(28,23,56,.8)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <IconQr />
         </button>
-        <FullscreenButton enter={t('fullscreen.enter')} exit={t('fullscreen.exit')} size={44} />
+        <FullscreenButton enter={t('fullscreen.enter')} exit={t('fullscreen.exit')} size={44} style={{ flex: '0 1 44px', minWidth: 34 }} />
+        <ReportButton t={t} onOpen={onReport} />
         {isVip && (
           <button aria-label={t('settings.title')} title={t('settings.title')} onClick={onSettings}
-            style={{ width: 44, height: 44, flex: 'none', border: 0, borderRadius: 14, background: 'rgba(28,23,56,.8)', color: 'var(--yellow)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            style={{ width: 44, height: 44, flex: '0 1 44px', minWidth: 34, padding: 0, border: 0, borderRadius: 14, background: 'rgba(28,23,56,.8)', color: 'var(--yellow)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <IconGear size={22} />
           </button>
         )}
@@ -210,9 +211,6 @@ export function PhoneLobby({ onEditAvatar, onParty, onSettings, onReport }: { on
             {error && <p className="up-error">{error}</p>}
           </>
         )}
-
-        {/* Über der langen Spieleliste, damit man es ohne Scrollen findet */}
-        <ReportLine t={t} onOpen={onReport} />
 
         {!voting && (
           <>
