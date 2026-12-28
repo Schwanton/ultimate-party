@@ -688,7 +688,8 @@ function DrawScreen(props: ControllerViewProps) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)', letterSpacing: '.08em', textTransform: 'uppercase' }}>{t('draw.label')}</span>
-          <span className="display" style={{ fontWeight: 800, fontSize: 30, lineHeight: 1.05, color: 'var(--yellow)', overflowWrap: 'anywhere' }}>{view.word}</span>
+          {/* Absichtlich klein und unauffällig, wie bei der Wortauswahl */}
+          <span style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.2, overflowWrap: 'anywhere' }}>{view.word}</span>
         </div>
         {!view.team && (
           <span style={{ fontSize: 15, fontWeight: 700, background: view.solved ? 'var(--green)' : 'var(--surface-2)', color: view.solved ? '#110D24' : 'var(--muted)', padding: '6px 12px', borderRadius: 999, whiteSpace: 'nowrap' }}>

@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.91.4
+
+- **Montagsmaler, auch beim Malen geschützt:** Das gewählte Wort steht jetzt klein und unauffällig über eurem Bild statt groß und gelb
+
 ## 0.91.3
 
 - **Hochstapler besser getarnt:** Der Hinweis „Du bist der Hochstapler“ sieht am Handy jetzt aus wie eine ganz normale Aufgabe, ohne violette Schrift. Lest eure Aufgabe also genau!
