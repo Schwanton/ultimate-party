@@ -205,6 +205,9 @@ function HostPick({ view, t, player, roundInfo }: HostViewProps & { roundInfo?: 
           ))}
         </div>
         <p className="faint" style={{ fontSize: 18, fontWeight: 700 }}>{t('pick.phones')}</p>
+        {view.longer > 0 && (
+          <p className="anim-up" style={{ fontSize: 24, fontWeight: 800, color: TEAM[view.drawingTeam].color }}>{t('pick.longer', { team: teamName(t, view.drawingTeam), n: view.longer })}</p>
+        )}
       </div>
     </>
   );
@@ -1180,7 +1183,7 @@ function Controller(props: ControllerViewProps) {
       );
     case 'waitPick': {
       const d = player(view.drawerId);
-      return <PhoneWait title={t('waitPick.title', { name: d?.name ?? '?' })} text={t('waitPick.text')} emoji={d ? <Avatar player={d} size={96} /> : undefined} />;
+      return <PhoneWait title={t('waitPick.title', { name: d?.name ?? '?' })} text={view.longer > 0 ? t('pick.longer', { team: teamName(t, view.drawingTeam), n: view.longer }) : t('waitPick.text')} emoji={d ? <Avatar player={d} size={96} /> : undefined} />;
     }
     case 'pick':
       return <PickScreen {...props} />;

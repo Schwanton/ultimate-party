@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.94.1
+
+- **Montagsmaler, faire Teams auch bei ungerader Zahl:** Das kleinere Team hat jetzt mehr Zeit zum Malen, zum Beispiel 107 statt 80 Sekunden bei 3 gegen 2. Der Fernseher und die Handys zeigen es vor der Runde an
+
 ## 0.94.0
 
 - **Spieldaten aufs Handy holen:** Sammelt ihr Spieldaten, zeigt euch „Aufs Handy“ in den Einstellungen unter „System“ einen QR-Code. Scannt ihn, und ihr bekommt alles als eine Datei zum Verschicken, weiterhin ohne Namen

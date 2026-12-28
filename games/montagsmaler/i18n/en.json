@@ -11,6 +11,7 @@
  "pick.next": "{name} draws next",
  "pick.choosing": "… and is picking a word right now.",
  "pick.phones": "Everyone else: get ready to guess on your phone",
+ "pick.longer": "Fewer heads, more time: {team} gets {n} seconds.",
  "pick.title": "You're drawing!",
  "pick.text": "Pick a word. Only you can see it.",
  "pick.level1": "Easy",

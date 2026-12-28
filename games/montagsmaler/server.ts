@@ -31,6 +31,8 @@ const MAX_STROKES = 500;
 const MAX_POINTS = 40000;
 const LEVEL_POINTS: Record<number, number> = { 1: 600, 2: 800, 3: 1000 };
 const FIRST_BONUS = 100;
+/** Team-Modus: Höchstens so viel mehr Malzeit bekommt das kleinere Team (Anteil) */
+const MAX_EXTRA_TIME = 0.5;
 const T = { intro: 8, pick: 12, steal: 15, reveal: 7, scores: 7 };
 const FEED_MAX = 8;
 const SCORES_EVERY = 3;
@@ -85,6 +87,8 @@ export default {
     let timer: { cancel(): void; deadline: number; duration: number } | null = null;
     let hintTimers: { cancel(): void }[] = [];
     let drawStart = 0;
+    /** Malzeit dieser Runde (das kleinere Team bekommt mehr) */
+    let roundTime = drawTime;
     /** Wer hat's erraten (Reihenfolge), mit Zeit und Punkten */
     let solved: { id: string; ms: number; points: number }[] = [];
     let stolenBy: number | null = null;
@@ -183,6 +187,19 @@ export default {
       return (notLast[0] ?? sorted[0]) || null;
     }
 
+    /**
+     * Mehr Köpfe finden das Wort schneller. Zum Ausgleich malt das kleinere Team länger:
+     * ein Drittel des Vorsprungs an Ratenden (3 gegen 2: +33 %, 4 gegen 3: +17 %, 5 gegen 4: +11 %).
+     */
+    function timeForRound(): number {
+      if (!teamMode) return drawTime;
+      const heads = (t: number) => teamMembers(t).filter(connected).length - 1;
+      const own = heads(drawingTeam);
+      const other = heads(1 - drawingTeam);
+      if (own < 1 || other <= own) return drawTime;
+      return Math.round(drawTime * (1 + Math.min(MAX_EXTRA_TIME, (other / own - 1) / 3)));
+    }
+
     function nextRound() {
       if (!fixedRounds) totalRounds = Math.max(totalRounds, autoRounds());
       if (round >= totalRounds) return showGallery();
@@ -213,6 +230,7 @@ export default {
       endPending = false;
       tries = { falsch: 0, knapp: 0 };
       hintsAt = [];
+      roundTime = timeForRound();
       choices = [takeWord(1), takeWord(2), takeWord(3)];
       phase = 'pick';
       timer = ctx.timer(T.pick, () => startDraw(pick(choices), true));
@@ -227,12 +245,12 @@ export default {
       word = w;
       wordForms = [w.word, ...(w.alt ?? [])].flatMap(forms).filter(Boolean);
       phase = 'draw';
-      timer = ctx.timer(drawTime, endDraw);
+      timer = ctx.timer(roundTime, endDraw);
       drawStart = Date.now();
       const letters = [...w.word].filter((ch) => /[\p{L}\p{N}]/u.test(ch)).length;
       hintTimers = [];
-      if (letters >= 4) hintTimers.push(ctx.timer(drawTime * 0.5, revealLetter));
-      if (letters >= 6) hintTimers.push(ctx.timer(drawTime * 0.75, revealLetter));
+      if (letters >= 4) hintTimers.push(ctx.timer(roundTime * 0.5, revealLetter));
+      if (letters >= 6) hintTimers.push(ctx.timer(roundTime * 0.75, revealLetter));
       broadcast();
     }
 
@@ -274,7 +292,7 @@ export default {
       });
       ctx.track('bild', {
         n: round, begriff: word?.id, stufe: word?.level ?? 2, zurWahl: choices.map((c) => ({ begriff: c.id, stufe: c.level ?? 2 })), selbstGewaehlt: chosen,
-        malt: drawer, striche: strokes.length, ratende: present(members.filter((id) => id !== drawer && (!teamMode || teamOf(id) === drawingTeam))).length,
+        malt: drawer, malzeit: roundTime, striche: strokes.length, ratende: present(members.filter((id) => id !== drawer && (!teamMode || teamOf(id) === drawingTeam))).length,
         erraten: solved.map((s) => ({ wer: s.id, sekunden: s.ms / 1000, punkte: s.points })), buchstabenTipps: hintsAt, ...tries,
         punkteMaler: drawerPoints, gemeldet: cheat, geklaut: teamMode ? stolenBy != null : undefined, stand: teamMode ? [...teamScore] : scores.snapshot(),
       });
@@ -398,7 +416,7 @@ export default {
         case 'intro':
           return { screen: 'intro', ...common() };
         case 'pick':
-          return { screen: 'pick', ...common(), drawerId: drawer, drawingTeam };
+          return { screen: 'pick', ...common(), drawerId: drawer, drawingTeam, longer: roundTime > drawTime ? roundTime : 0 };
         case 'draw':
         case 'steal':
           return {
@@ -433,7 +451,7 @@ export default {
               words: choices.map((w, i) => ({ i, word: w.word, level: w.level ?? 2, points: LEVEL_POINTS[w.level ?? 2] })),
             };
           }
-          return { screen: 'waitPick', ...base, drawerId: drawer };
+          return { screen: 'waitPick', ...base, drawerId: drawer, drawingTeam, longer: roundTime > drawTime ? roundTime : 0 };
         case 'draw':
         case 'steal': {
           const timing = { deadline: timer?.deadline, duration: timer?.duration };
