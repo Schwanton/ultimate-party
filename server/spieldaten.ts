@@ -1,7 +1,8 @@
 /**
  * Spieldaten: Wie ist ein Spiel gelaufen? Damit lassen sich Spiele anhand echter Runden verbessern.
  * Ein Schalter am UP!-Rechner (Einstellungen, System), standardmäßig aus. Eine Datei pro Spiel in
- * .up-data/spieldaten/, nichts davon verlässt den Rechner.
+ * .up-data/spieldaten/, nichts davon verlässt den Rechner von selbst. Wer am UP!-Rechner sitzt, kann sie
+ * per QR-Code als Datei aufs Handy holen.
  *
  * Nie gespeichert: Namen, Fotos und Texte von Mitspielern. Mitspieler heißen p1, p2 …, für jede Party
  * neu ausgelost. Spiele mit Bots zählen nicht.
@@ -70,8 +71,38 @@ export const dataStatus = () => ({ on: collecting(), count: (count ??= OFF ? 0 :
 export function removeData() {
   if (OFF) return;
   generation++;
+  share = null;
   for (const f of files()) fs.rmSync(path.join(DIR, f), { force: true });
   count = null;
+}
+
+/* ---------------- Daten aufs Handy holen ---------------- */
+
+/** So lange gilt ein QR-Code */
+const SHARE_MS = 10 * 60_000;
+let share: { token: string; until: number } | null = null;
+
+/** Neuer Einmal-Schlüssel für den Link im QR-Code. Ohne ihn kommt niemand im WLAN an die Daten. */
+export function shareData(): { token: string; minutes: number } | null {
+  if (!dataStatus().count) return null;
+  share = { token: randomUUID(), until: Date.now() + SHARE_MS };
+  return { token: share.token, minutes: SHARE_MS / 60_000 };
+}
+
+/** Alle Spiele in einer Datei, wenn der Schlüssel stimmt und noch gilt. Textdatei, weil sich die auf jedem Handy anhängen lässt. */
+export function sharedFile(token: string): { name: string; text: string } | null {
+  if (!share || share.token !== token || Date.now() > share.until) return null;
+  const spiele = files().sort().flatMap((f) => {
+    try {
+      return [JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'))];
+    } catch {
+      return []; // beschädigte Datei auslassen
+    }
+  });
+  return {
+    name: `UP-Spieldaten-${new Date().toISOString().slice(0, 10)}.txt`,
+    text: JSON.stringify({ was: 'UP! Spieldaten', am: Date.now(), rechner: process.platform, spiele }),
+  };
 }
 
 /* ---------------- Mitspieler ohne Namen ---------------- */

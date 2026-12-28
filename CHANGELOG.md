@@ -2,6 +2,11 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.94.0
+
+- **Spieldaten aufs Handy holen:** Sammelt ihr Spieldaten, zeigt euch „Aufs Handy“ in den Einstellungen unter „System“ einen QR-Code. Scannt ihn, und ihr bekommt alles als eine Datei zum Verschicken, weiterhin ohne Namen
+- **Mehr Einzelheiten für fünf weitere Spiele:** Wollkenkratzer, Sternenpakt, Tank Trouble, Murmel-Mayhem und Tick Tack Boom halten jetzt genauer fest, wo es hakt. Das gilt nur, wenn das Sammeln eingeschaltet ist
+
 ## 0.93.0
 
 - **Neu: Spieldaten sammeln:** Wer mag, lässt UP! mitschreiben, wie eure Spiele laufen, zum Beispiel wie lange sie dauern und wo ihr aufhört. So lassen sie sich später gezielt verbessern. Den Schalter findet ihr am UP!-Rechner in den Einstellungen unter „System“, er ist zuerst aus

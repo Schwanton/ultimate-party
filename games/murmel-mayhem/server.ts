@@ -101,6 +101,9 @@ export default {
     let raceStart = scores.snapshot();
     let lastUmbau: { key: string; x: number; y: number; vars?: Record<string, string | number> } | null = null;
     let fresh: Fresh[] = [];
+    /** für die Spieldaten: diese Runde entfernte Teile, umgelegte Klappen je Person */
+    let removed = new Map<string, CardKind[]>();
+    let flips = new Map<string, number>();
 
     const lastRound = () => round === total;
     const maxCards = () => (lastRound() ? 3 : 2);
@@ -199,6 +202,7 @@ export default {
       removing = new Map(ids.map((id) => [id, []]));
       removeDone = new Set(ids.filter((id) => mineItems(id).length === 0));
       ready = new Set();
+      removed = new Map();
       buildTimer = ctx.timer(T.build, reveal, { grace: INPUT_GRACE });
       hostBuild();
       for (const id of ids) playerBuild(id);
@@ -236,6 +240,7 @@ export default {
     function confirmRemove(id: string) {
       if (removeDone.has(id)) return;
       const list = new Set(removing.get(id)!);
+      removed.set(id, mineItems(id).filter((it) => list.has(it.id)).map((it) => it.kind));
       items = items.filter((it) => !(list.has(it.id) && it.owner === idx.get(id)));
       removeDone.add(id);
       playerBuild(id);
@@ -291,6 +296,12 @@ export default {
       if (phase !== 'build') return;
       phase = 'reveal';
       buildTimer?.cancel();
+      ctx.track('karten', {
+        n: round, spieler: Object.fromEntries(ids.map((id) => {
+          const hand = offers.get(id)!;
+          return [id, { angebot: hand, gewaehlt: placed.get(id)!.map((p) => hand[p.card]), entfernt: removed.get(id) ?? [], fertig: ready.has(id) }];
+        })),
+      });
       for (const id of ids) if (!removeDone.has(id)) { removing.set(id, []); removeDone.add(id); }
       for (const id of ids) {
         const mine = placed.get(id)!;
@@ -369,6 +380,7 @@ export default {
       const owners = list.map((l) => l.owner);
       for (const it of items) Object.assign(it, { trig: 0, used: 0, cool: 0, closedUntil: 0, readyAt: 0, gustUntil: 0, kickAt: -9, hit: new Set<number>() });
       race = new Race(track, owners, items, raceEvents);
+      flips = new Map();
       raceStart = scores.snapshot();
       ctx.setHostView({ screen: 'race', players: ids, round, total, geo: geo(track), trackV, items: publicItems(), n: owners.length, startedAt: Date.now(), designs: designOf(), mult: lastRound() ? 2 : 1 });
       phoneRace();
@@ -489,6 +501,15 @@ export default {
       }
       const betWinners = BETS && firstPid ? [...bets].filter(([, target]) => target === firstPid).map(([id]) => id) : [];
       const betPts = POINTS.bet * mult;
+      ctx.track('rennen', {
+        n: round, bahn: track.design, gespiegelt: track.mirrored, sekunden: r.t, murmeln: M,
+        /** Zielzeiten in Reihenfolge; ohne Ziel: Reihe, in der die Murmel zuletzt war */
+        zeiten: r.finished.map((i) => r.marbles[i].finishedAt), ohneZiel: r.marbles.filter((m) => !m.place).map((m) => ({ wer: ids[m.owner], reihe: m.row })),
+        reihen: track.rows.map((row, i) => ({ art: row.key, ende: row.end, rollzeit: r.rowTime[i] })),
+        teile: items.map((it) => ({ art: it.kind, von: ids[it.owner], runde: it.born, ausgeloest: it.trig, benutzt: it.used })),
+        ereignisse: raceEvents.map((e) => e.kind), klappen: Object.fromEntries(flips),
+        wetten: BETS ? Object.fromEntries(bets) : undefined, punkte: points,
+      });
       for (const id of betWinners) points[id] += betPts;
       for (const id of ids) scores.add(id, points[id]);
       const rowTime = r.rowTime;
@@ -568,6 +589,7 @@ export default {
         } else if (phase === 'race' && a.type === 'toggle' && race) {
           if (race.toggle(Number(a.item), idx.get(id)!)) {
             stats.add('klappe', id);
+            flips.set(id, (flips.get(id) ?? 0) + 1);
             phoneRace();
           }
         }

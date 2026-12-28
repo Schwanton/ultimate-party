@@ -10,7 +10,7 @@ import { GameCover, gameName } from './GameLibrary';
 import { GameManager } from './GameManager';
 import { ConfirmButton, Icon, PartyRows, Row, SOUND_DEFAULTS, SoundSliders, Switch, partyChanged, resetParty } from './SettingsParts';
 import { ReportsDialog, canReadReports } from './Melden';
-import { DataRow } from './Spieldaten';
+import { DataRow, DataShareDialog } from './Spieldaten';
 import { UpdateDialog, parseNote, useUpdateInfo, useUpdateOffer } from './Update';
 
 const AREAS = ['party', 'players', 'sound', 'games', 'system'] as const;
@@ -45,6 +45,7 @@ export function HostSettings({ onClose }: { onClose: () => void }) {
   const [manager, setManager] = useState(false);
   const [news, setNews] = useState(false);
   const [reports, setReports] = useState(false);
+  const [share, setShare] = useState(false);
   const update = useUpdateInfo();
   const alerts = useAlerts();
   const page = { t, onClose, title: t(`settings.${area}`) };
@@ -73,10 +74,11 @@ export function HostSettings({ onClose }: { onClose: () => void }) {
         {area === 'players' && <PlayersPage {...page} />}
         {area === 'sound' && <SoundPage {...page} />}
         {area === 'games' && <GamesPage {...page} onManage={() => setManager(true)} />}
-        {area === 'system' && <SystemPage {...page} onNews={() => setNews(true)} onReports={() => setReports(true)} />}
+        {area === 'system' && <SystemPage {...page} onNews={() => setNews(true)} onReports={() => setReports(true)} onShare={() => setShare(true)} />}
       </div>
       {news && update.u && update.offer && <div onClick={(e) => e.stopPropagation()}><UpdateDialog info={update} t={t} onClose={() => setNews(false)} /></div>}
       {reports && <div onClick={(e) => e.stopPropagation()}><ReportsDialog t={t} onClose={() => setReports(false)} /></div>}
+      {share && <div onClick={(e) => e.stopPropagation()}><DataShareDialog t={t} onClose={() => setShare(false)} /></div>}
       {manager && <div onClick={(e) => e.stopPropagation()}><GameManager onClose={() => setManager(false)} /></div>}
     </div>
   );
@@ -282,7 +284,7 @@ function SecretField({ gameId, id, isSet, label, help, url, t }: { gameId: strin
 
 /* ---------------- System ---------------- */
 
-function SystemPage({ onNews, onReports, ...p }: PageProps & { onNews: () => void; onReports: () => void }) {
+function SystemPage({ onNews, onReports, onShare, ...p }: PageProps & { onNews: () => void; onReports: () => void; onShare: () => void }) {
   const { t } = p;
   const info = useUpdateInfo();
   const { u, offer, failed, needsRestart, upBusy } = info;
@@ -335,7 +337,7 @@ function SystemPage({ onNews, onReports, ...p }: PageProps & { onNews: () => voi
         <Row t={t} title={t('report.button')} help={canReadReports ? t(reports === 0 ? 'report.none' : reports === 1 ? 'report.countOne' : 'report.count', { n: reports }) : t('report.localOnly')}>
           {canReadReports && <button type="button" className="up-set-btn" disabled={!reports} onClick={onReports}>{t('report.show')}</button>}
         </Row>
-        <DataRow t={t} />
+        <DataRow t={t} onShare={onShare} />
         <Row t={t} title={t('settings.resetAll')} help={t('settings.resetAllHelp')}>
           <ConfirmButton label={t('settings.reset')} sure={t('settings.resetSure')} done={t('settings.resetDone')} onConfirm={() => { net.send('settings:reset'); setSound(SOUND_DEFAULTS); }} />
         </Row>

@@ -22,6 +22,9 @@ export default {
     let turn = rand(ids.length);
     let leg = 1;
     const stats = new CardStats();
+    /** für die Spieldaten: Beginn des Zugs, Zahl der Züge */
+    let turnAt = 0;
+    let turns = 0;
     let acting = false; // true = Spieler am Zug darf handeln
     let timer: { cancel(): void } | null = null;
     /** Schafe, die beim Aufbau schon auf der Strecke stehen */
@@ -78,11 +81,17 @@ export default {
       phones(() => ({}));
     }
 
+    /** Zug für die Spieldaten: was, wie schnell, von selbst (Zeit abgelaufen)? */
+    function trackTurn(wer: string, aktion: string, more: object = {}) {
+      ctx.track('zug', { n: ++turns, etappe: leg, wer, aktion, sekunden: (Date.now() - turnAt) / 1000, ...more });
+    }
+
     function startTurn() {
       const id = ids[turn];
       acting = true;
+      turnAt = Date.now();
       const away = ctx.player(id)?.connected === false;
-      const t = ctx.timer(away ? 6 : Number(ctx.options.turnTime) || 45, () => ring(id));
+      const t = ctx.timer(away ? 6 : Number(ctx.options.turnTime) || 45, () => ring(id, true));
       timer = t;
       const time = { deadline: t.deadline, duration: t.duration };
       ctx.setHostView({ screen: 'race', table: table(), active: id, note: null, ...time });
@@ -129,8 +138,9 @@ export default {
     }
 
     /** Glocke läuten: Glocke schwingt, die Laterne wählt einen Würfel, der Würfel fällt, das Schaf hüpft */
-    function ring(id: string) {
+    function ring(id: string, auto = false) {
       endAction();
+      trackTurn(id, 'glocke', { automatisch: auto, abwesend: ctx.player(id)?.connected === false });
       const dice = waiting(s);
       const sheep = dice[rand(dice.length)];
       const steps = 1 + rand(3);
@@ -158,6 +168,7 @@ export default {
       show({ kind: 'tile', owner: tile.owner, tile: tile.kind, sheep });
       ctx.after(1, () => {
         applyTile(s, tile);
+        ctx.track('plaettchen', { etappe: leg, von: tile.owner, art: tile.kind });
         remember({ ...move, to: fieldOf(s, sheep), tile: tile.kind });
         show({ kind: 'tile', owner: tile.owner, tile: tile.kind, sheep, paid: true });
         ctx.after(2.4, afterRing);
@@ -169,6 +180,10 @@ export default {
       if (!over && waiting(s).length) return next();
       const t = table();
       const result = scoreLeg(s);
+      ctx.track('etappe', {
+        n: leg, zuege: turns, ziel: over, erster: result.first, zweiter: result.second,
+        spieler: Object.fromEntries(result.rows.map((r) => [r.id, { vorher: r.before, nachher: r.after, glocken: r.bells, tipps: r.tips.map((x) => x.gain) }])),
+      });
       for (const row of result.rows) for (const tip of row.tips) {
         if (tip.sheep === result.first) stats.add('fluesterer', row.id);
         else if (tip.gain < 0) stats.add('falsch', row.id);
@@ -184,6 +199,7 @@ export default {
 
     function bets(on: 'win' | 'lose') {
       const result = scoreBets(s, on);
+      ctx.track('rennwetten', { auf: on === 'win' ? 'sieger' : 'letzter', wetten: result.rows.map((r) => ({ wer: r.owner, punkte: r.gain })) });
       const early = on === 'win' ? result.rows.find((r) => r.gain === BET_VALUES[0]) : null;
       if (early) stats.best('vogel', early.owner, early.gain, { n: early.gain });
       const money = s.people.map((p) => ({ id: p.id, money: p.money }));
@@ -216,6 +232,7 @@ export default {
         if (!acting || id !== ids[turn] || !action) return;
         const sheep = Number(action.sheep);
         const valid = Number.isInteger(sheep) && sheep >= 0 && sheep < SHEEP;
+        const before = ranking(s);
         let note: Move | null = null;
         if (action.type === 'ring') return ring(id);
         if (action.type === 'tip' && valid) {
@@ -228,6 +245,9 @@ export default {
         }
         if (!note) return;
         endAction();
+        if (note.kind === 'tip') trackTurn(id, 'tipp', { wert: note.value, platz: before.indexOf(note.sheep) + 1 });
+        else if (note.kind === 'place') trackTurn(id, note.tile, { feld: note.field });
+        else if (note.kind === 'bet') trackTurn(id, note.on === 'win' ? 'sieger' : 'letzter', { platz: before.indexOf(sheep) + 1 });
         remember(note);
         show(note);
         // so lange wie die Animation am Fernseher

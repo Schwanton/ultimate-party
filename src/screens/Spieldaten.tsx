@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ABORT_REASONS, type GameManifest, type PlayerInfo, type RoomSnapshot, type Translate } from '@up/sdk';
+import { QrCode } from '@up/ui';
 import { LOCAL_TV, net, useNet } from '../net';
 import { gameName } from './GameLibrary';
 import { ConfirmButton, Row, Switch } from './SettingsParts';
@@ -50,18 +51,58 @@ export function FeedbackCard({ room, me, games, t }: { room: RoomSnapshot; me: P
 
 /* ---------------- Fernseher ---------------- */
 
-export function DataRow({ t }: { t: Translate }) {
+export function DataRow({ t, onShare }: { t: Translate; onShare: () => void }) {
   const { on, count } = useNet().host?.daten ?? { on: false, count: 0 };
   const help = !LOCAL_TV ? t('data.localOnly') : `${t('data.help')} ${count ? t(count === 1 ? 'data.countOne' : 'data.count', { n: count }) : ''}`.trim();
   return (
     <Row t={t} title={t('data.title')} help={help}>
       {LOCAL_TV && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          {count > 0 && <button type="button" className="up-set-btn" onClick={onShare}>{t('data.share')}</button>}
           {count > 0 && <ConfirmButton label={t('data.delete')} sure={t('data.deleteSure')} onConfirm={() => net.send('daten:delete')} />}
           <Switch on={on} label={t('data.title')} onChange={(v) => net.send('daten:set', { on: v })} />
         </div>
       )}
     </Row>
+  );
+}
+
+/** QR-Code: Alle gesammelten Daten als eine Datei aufs Handy */
+export function DataShareDialog({ t, onClose }: { t: Translate; onClose: () => void }) {
+  const [link, setLink] = useState<{ url: string; minutes: number } | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let on = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const load = async () => {
+      const res = await net.request('daten:share');
+      if (!on) return;
+      setFailed(!res.ok);
+      setLink(res.ok ? res : null);
+      // Bevor er abläuft, kommt ein neuer Code
+      if (res.ok) timer = setTimeout(load, (res.minutes - 1) * 60_000);
+    };
+    void load();
+    return () => { on = false; clearTimeout(timer); };
+  }, []);
+  return (
+    <div role="dialog" aria-modal="true" aria-label={t('data.shareTitle')} onClick={onClose}
+      style={{ position: 'absolute', inset: 0, zIndex: 75, background: 'rgba(10,7,22,.82)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div className="anim-pop" onClick={(e) => e.stopPropagation()} style={{ width: 860, borderRadius: 30, background: 'var(--surface)', padding: '28px 34px 34px', display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <header style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <h2 style={{ flex: 1, fontSize: 34, lineHeight: 1.1 }}>{t('data.shareTitle')}</h2>
+          <button type="button" className="up-set-btn" onClick={onClose}>{t('settings.close')}</button>
+        </header>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 34 }}>
+          <div style={{ width: 300, height: 300, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{link && <QrCode text={link.url} size={280} />}</div>
+          {failed ? <p role="alert" style={{ fontSize: 22 }}>{t('data.shareFailed')}</p> : (
+            <ol style={{ margin: 0, paddingLeft: 28, display: 'flex', flexDirection: 'column', gap: 14, fontSize: 22, lineHeight: 1.35 }}>
+              {[1, 2, 3].map((n) => <li key={n}>{t(`data.share${n}`)}</li>)}
+            </ol>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 

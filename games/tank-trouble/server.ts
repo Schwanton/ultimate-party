@@ -65,6 +65,10 @@ export default {
     let recent: { at: number; e: Ev }[] = [];
     let roundStart = scores.snapshot();
     const hud = new Map<string, string>();
+    /** für die Spieldaten: Abschüsse und Extras der laufenden Arena, Versuche je Mission */
+    let deaths: { wer: string; durch: string; mit: string; sekunden: number }[] = [];
+    let extras: { wer: string; art: string; sekunden: number }[] = [];
+    let tries = 0;
 
     /* ---------- Ansichten ---------- */
 
@@ -154,14 +158,32 @@ export default {
         w.addTank({ kind: 'enemy', etype: type, team: 1, color: spec.color, spec, x: (c + 0.5) * CELL, y: (r + 0.5) * CELL, turret: Math.PI });
       }
       w.onKill = onKill;
-      w.onPickup = () => sendPhones();
+      w.onPickup = (tk, kind) => {
+        extras.push({ wer: tk.pid ?? 'cpu', art: kind, sekunden: w.t });
+        sendPhones();
+      };
+      deaths = [];
+      extras = [];
       world = w;
       recent = [];
       winner = null;
       winners = [];
     }
 
+    /** Name eines Panzers in den Spieldaten: Spieler oder Gegnerart */
+    const tankName = (t: Tank) => t.pid ?? t.etype ?? 'cpu';
+
+    /** Werte einer Mission oder Runde für die Spieldaten */
+    function arenaData() {
+      const left: Record<string, number> = {};
+      for (const t of world?.tanks ?? []) if (t.kind === 'enemy' && t.alive) left[tankName(t)] = (left[tankName(t)] ?? 0) + 1;
+      return { sekunden: world?.t ?? 0, gegnerUebrig: left, tode: deaths, extras, leben: mode === 'kampagne' ? Object.fromEntries(lives) : undefined };
+    }
+
     function onKill(victim: Tank, by: Tank | null, shot?: Bullet) {
+      if (victim.kind === 'player' || mode === 'duell') {
+        deaths.push({ wer: tankName(victim), durch: by ? (by === victim ? 'selbst' : tankName(by)) : '?', mit: !shot ? 'mine' : shot.rocket ? 'rakete' : shot.bounced ? 'abpraller' : 'kugel', sekunden: world?.t ?? 0 });
+      }
       if (by?.pid) {
         if (by === victim) stats.add('eigentor', by.pid);
         else if (by.team !== victim.team && shot) {
@@ -286,6 +308,8 @@ export default {
 
     function clear() {
       stop();
+      ctx.track('mission', { n: mission, versuch: ++tries, geschafft: true, ...arenaData() });
+      tries = 0;
       phase = 'clear';
       for (const t of world!.tanks) if (t.kind === 'player' && t.alive && t.pid) scores.add(t.pid, POINTS.survive);
       if (mission === 5) {
@@ -303,6 +327,7 @@ export default {
 
     function fail() {
       stop();
+      ctx.track('mission', { n: mission, versuch: ++tries, geschafft: false, zeitAbgelaufen: world!.t >= T.missionMax, ...arenaData() });
       phase = 'fail';
       hostView();
       sendPhones(true);
@@ -315,6 +340,7 @@ export default {
       winner = last?.kind === 'player' && last.pid ? last.pid : null;
       winners = teamMode && winner ? ids.filter((id) => teamOf.get(id) === teamOf.get(winner!)) : winner ? [winner] : [];
       for (const id of winners) scores.add(id, POINTS.duelWin);
+      ctx.track('runde', { n: round, sieger: last ? (winners.length ? winners : 'cpu') : null, zeitAbgelaufen: world!.t >= T.roundMax, ...arenaData(), stand: scores.snapshot() });
       hostView({ cpuWon: last?.kind === 'enemy' });
       sendPhones(true);
       ctx.after(T.roundEnd, () => (round < totalRounds ? showScores() : nextRound()));
@@ -382,6 +408,11 @@ export default {
           tk.fireBy = world!.t + FIRE_BUFFER;
         } else if (action.type === 'mine') tk.wantMine = true;
       },
+      // Schüsse und Treffer je Person, dazu der Stand, falls mitten in einer Arena aufgehört wird
+      trackEnd: () => ({
+        schuesse: Object.fromEntries(ids.map((id) => [id, { abgegeben: stats.get('dauerfeuer', id), getroffen: stats.get('treffer', id) }])),
+        offeneArena: phase === 'fight' ? { mission: mode === 'kampagne' ? mission : undefined, runde: mode === 'duell' ? round : undefined, ...arenaData() } : undefined,
+      }),
       onPlayerRejoin(id) {
         hud.delete(id);
         sendPhones();

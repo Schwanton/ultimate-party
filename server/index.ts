@@ -12,7 +12,7 @@ import { setSecret } from './secrets';
 import { checkForUpdate, installUpdate, onUpdateChange, startUpdateChecks, updateStatus } from './update';
 import { checkAllGames, checkGame, dismissMessage, installGame, onSpieleChange, setGithubToken, setSpieleHooks, startSpieleChecks, uninstallGame, updatableGames, updateGames, verifyAfterStart } from './spiele';
 import { allRooms, createRoom, getRoom, restoreRoom, type Room } from './room';
-import { removeData, setCollecting } from './spieldaten';
+import { removeData, setCollecting, shareData, sharedFile } from './spieldaten';
 import { deviceName, listReports, noteError, removeReports } from './meldungen';
 import { buildClient, watchClient } from './build';
 
@@ -88,6 +88,14 @@ const server = http.createServer((req, res) => {
     if (!svg) return void res.writeHead(404).end();
     res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'private, max-age=86400' });
     return void res.end(svg);
+  }
+
+  // Spieldaten aufs Handy holen: /daten/<Schlüssel aus dem QR-Code>
+  if (url.pathname.startsWith('/daten/')) {
+    const file = sharedFile(url.pathname.slice('/daten/'.length));
+    if (!file) return void res.writeHead(410, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Dieser QR-Code gilt nicht mehr. Öffne ihn am Fernseher neu.\nThis QR code has expired. Open it again on the TV.');
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': `attachment; filename="${file.name}"`, 'Cache-Control': 'no-store' });
+    return void res.end(file.text);
   }
 
   if (url.pathname === '/api/info') {
@@ -451,7 +459,7 @@ function handle(ws: WebSocket, msg: any) {
       for (const r of allRooms().values()) r.touch();
       return reply(ws, msg, { ok: true });
 
-    /* ---- Spieldaten: einschalten und löschen nur am UP!-Rechner selbst ---- */
+    /* ---- Spieldaten: einschalten, löschen und aufs Handy holen nur am UP!-Rechner selbst ---- */
     case 'daten:set':
     case 'daten:delete':
       if (!isAdmin) return reply(ws, msg, { ok: false, error: 'local_only' });
@@ -462,6 +470,11 @@ function handle(ws: WebSocket, msg: any) {
         else r.touch();
       }
       return reply(ws, msg, { ok: true });
+    case 'daten:share': {
+      if (!isAdmin) return reply(ws, msg, { ok: false, error: 'local_only' });
+      const link = shareData();
+      return reply(ws, msg, link ? { ok: true, url: `${joinBaseUrl()}/daten/${link.token}`, minutes: link.minutes } : { ok: false, error: 'empty' });
+    }
     case 'daten:stutter':
       if (room && isHost) room.game?.daten?.stuttered(msg.n, msg.worst);
       return;

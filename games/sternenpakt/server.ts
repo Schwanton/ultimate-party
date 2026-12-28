@@ -87,6 +87,10 @@ export default {
     const threads = new Map<string, ChatMsg[]>();
     const unread = new Map<number, Map<number, number>>();
     let result: { e: number; stars: number; ships: number; heart: number; mis: number; pts: number }[] = [];
+    /** für die Spieldaten: Befehle im laufenden Jahr, letzter Befehl und letzter Chat (Uhrzeit) */
+    let commands = new Map<number, Record<string, number>>();
+    const lastCommand = new Map<number, number>();
+    const lastChat = new Map<string, number>();
     let introTimer: { cancel(): void } | null = null;
     let planTimer: { cancel(): void } | null = null;
     let breakTimer: { cancel(): void } | null = null;
@@ -202,6 +206,29 @@ export default {
       ctx.setAudienceView({ screen: 'watch' });
     }
 
+    /* ---------- Spieldaten ---------- */
+
+    /** Stand aller Reiche. Namen und Chat-Texte gehören nicht dazu. */
+    function empiresData() {
+      return Object.fromEntries(E.standings(s, false).map((r) => {
+        const emp = s.empires[r.e];
+        const own = s.stars.filter((st) => st.owner === r.e);
+        const last = lastCommand.get(r.e);
+        return [emp.id, {
+          punkte: r.pts, sterne: r.stars, schiffe: Math.floor(r.ships), geld: Math.floor(emp.money), pirat: emp.pirate, raus: emp.out,
+          ausbau: Object.fromEntries(E.KINDS.map((k) => [k, own.reduce((a, st) => a + st[k], 0)])), technik: emp.tech,
+          befehle: commands.get(r.e) ?? {}, ohneBefehl: emp.human && last ? (Date.now() - last) / 1000 : undefined,
+        }];
+      }));
+    }
+
+    function countCommand(e: number, type: string) {
+      const c = commands.get(e) ?? {};
+      c[type] = (c[type] ?? 0) + 1;
+      commands.set(e, c);
+      lastCommand.set(e, Date.now());
+    }
+
     /* ---------- Ablauf ---------- */
 
     function handle(events: E.GameEvent[]) {
@@ -210,6 +237,13 @@ export default {
         switch (ev.k) {
           case 'conquer':
             addFx(ev.star, 'conquer');
+            {
+              const chatAt = lastChat.get(pair(ev.by, ev.prev));
+              ctx.track('erobert', {
+                jahr: s.year, wer: s.empires[ev.by]?.id, von: s.empires[ev.prev]?.id, art: s.stars[ev.star].sp,
+                heimat: s.stars[ev.star].home >= 0 ? s.empires[s.stars[ev.star].home]?.id : undefined, nachChat: chatAt ? (Date.now() - chatAt) / 1000 : undefined,
+              });
+            }
             if (s.empires[ev.by]?.human) {
               stats.add('eroberer', s.empires[ev.by].id);
               if (s.empires[ev.prev]?.human && talked(ev.by, ev.prev)) stats.add('wendehals', s.empires[ev.by].id);
@@ -241,6 +275,7 @@ export default {
             break;
           case 'mission':
             note(ev.e, { k: 'mission', m: ev.m });
+            ctx.track('auftrag', { jahr: s.year, wer: s.empires[ev.e].id, art: ev.m });
             if (announce) {
               ctx.after(20 + rng() * 70, () => {
                 if (phase === 'replay' || phase === 'final') return;
@@ -251,6 +286,8 @@ export default {
             break;
           case 'year':
             banner = { year: ev.year, at: Date.now() };
+            ctx.track('jahr', { n: ev.year - 1, reiche: empiresData() });
+            commands = new Map();
             if (breakEvery && (ev.year - 1) % breakEvery === 0) breakDue = true;
             break;
         }
@@ -302,6 +339,9 @@ export default {
       introTimer?.cancel();
       ready.clear();
       E.autoMissions(s);
+      const now = Date.now();
+      s.empires.forEach((_, e) => lastCommand.set(e, now));
+      ctx.track('start', { sterne: s.stars.length, reiche: Object.fromEntries(s.empires.map((emp) => [emp.id, { computer: !emp.human, auftraege: emp.missions.map((m) => m.k) }])) });
       if (rounds) startPlan();
       else {
         phase = 'run';
@@ -387,6 +427,11 @@ export default {
       planTimer?.cancel();
       breakTimer?.cancel();
       result = E.standings(s, true);
+      ctx.track('ende', {
+        jahr: s.year, sofortsieg: s.winner != null, reiche: empiresData(),
+        auftraege: Object.fromEntries(s.empires.map((emp) => [emp.id, emp.missions.map((m) => ({ art: m.k, geschafft: m.done, punkte: m.pts }))])),
+        ergebnis: result.map((r) => ({ wer: s.empires[r.e].id, punkte: r.pts, sterne: r.stars, herz: r.heart, auftraege: r.mis })),
+      });
       phase = 'replay';
       publish();
       ctx.after(REPLAY, () => {
@@ -415,6 +460,7 @@ export default {
       list.push({ f: from, id: msgId++, ...msg });
       if (list.length > 40) list.shift();
       threads.set(key, list);
+      lastChat.set(key, Date.now());
       const u = unread.get(to) ?? new Map<number, number>();
       u.set(from, (u.get(from) ?? 0) + 1);
       unread.set(to, u);
@@ -548,6 +594,7 @@ export default {
           default:
             return;
         }
+        if (playing && a.type !== 'read' && a.type !== 'ready') countCommand(e, a.type);
         publish();
       },
 

@@ -47,6 +47,9 @@ export default {
     let doppel = { greenT: null as TimerHandle | null, winT: null as TimerHandle | null, firstRelease: 0 };
     const results: { stage: number; defused: boolean; left: number; strikes: number }[] = [];
     const stats = new Map(ids.map((id) => [id, { solved: 0, strikes: 0 }]));
+    /** für die Spieldaten: je Modul der Bombe Fehler und Zeit bis zur Lösung */
+    let armedAt = 0;
+    let course = new Map<number, { fehler: number; sekunden?: number }>();
     const chapterCache = new Map<string, E.Chapter>();
     const chap = (k: E.Kind | 'gehaeuse') => {
       if (!chapterCache.has(k)) chapterCache.set(k, E.chapter(lang, rules, k));
@@ -201,6 +204,8 @@ export default {
       phase = 'armed';
       boomTimer = ctx.timer(stage().time, () => endBomb(false));
       clock = { at: Date.now(), rem: boomTimer.duration, rate: 1 };
+      armedAt = Date.now();
+      course = new Map(bomb.mods.map((m) => [m.i, { fehler: 0 }]));
       for (const m of bomb.mods) {
         if (m.kind === 'druck') startDruck(m);
         if (m.kind === 'frage') scheduleFrage(m, 20);
@@ -215,12 +220,20 @@ export default {
       ctx.after(T.botTick, () => botLoop(k));
     }
 
+    /** Werte einer Bombe für die Spieldaten */
+    const bombData = () => ({
+      n: bombNo + 1, von: plan.length, stufe: bomb?.stage ?? 1, spielart: mode, gemischt: mixed, entschaerfer: defuser,
+      zeit: stage().time, rest: remNow() / 1000, fehler: strikes, erlaubt: maxStrikes,
+      module: bomb?.mods.map((m) => ({ art: m.kind, geloest: m.solved, dauerhaft: E.isNeedy(m.kind), wer: ops.get(m.i) ?? [], ...course.get(m.i) })) ?? [],
+    });
+
     function endBomb(defused: boolean) {
       if (phase !== 'armed') return;
       boomTimer?.cancel();
       for (const t of bombTimers) t.cancel();
       bombTimers = [];
       doppelReset();
+      ctx.track('bombe', { ...bombData(), entschaerft: defused, grund: defused ? undefined : strikes >= maxStrikes ? 'fehler' : 'zeit' });
       results.push({ stage: bomb?.stage ?? 1, defused, left: defused ? remNow() : 0, strikes });
       phase = 'end';
       refresh(true);
@@ -238,9 +251,11 @@ export default {
       ctx.finish(ids.map((playerId) => ({ playerId, score: won })));
     }
 
-    function strike(pid: string) {
+    function strike(pid: string, m: E.Mod) {
       if (phase !== 'armed') return;
       strikes++;
+      const c = course.get(m.i);
+      if (c) c.fehler++;
       const s = stats.get(pid);
       if (s) s.strikes++;
       flash = { ...flash, strikeAt: Date.now(), by: pid };
@@ -256,6 +271,8 @@ export default {
 
     function solve(m: E.Mod, pid: string) {
       m.solved = true;
+      const c = course.get(m.i);
+      if (c) c.sekunden = (Date.now() - armedAt) / 1000;
       const s = stats.get(pid);
       if (s) s.solved++;
       flash = { ...flash, solveAt: Date.now(), by: pid };
@@ -266,7 +283,7 @@ export default {
 
     function startDruck(m: E.DruckMod) {
       const t = ctx.timer(35, () => {
-        strike(m.i === -1 ? '' : (ops.get(m.i) ?? [''])[0]);
+        strike(m.i === -1 ? '' : (ops.get(m.i) ?? [''])[0], m);
         if (phase === 'armed') { startDruck(m); refresh(); }
       });
       bombTimers.push(t);
@@ -281,7 +298,7 @@ export default {
         m.q = Math.floor(r() * E.QUESTIONS.length);
         const ans = ctx.timer(15, () => {
           m.q = null;
-          strike((ops.get(m.i) ?? [''])[0]);
+          strike((ops.get(m.i) ?? [''])[0], m);
           if (phase === 'armed') { scheduleFrage(m, 40); refresh(); }
         });
         bombTimers.push(ans);
@@ -322,7 +339,7 @@ export default {
         m.hold[pid] = false;
         if (!m.green) {
           doppelReset(m);
-          strike(pid);
+          strike(pid, m);
           return;
         }
         if (!doppel.firstRelease) {
@@ -330,7 +347,7 @@ export default {
           doppel.winT = ctx.timer(DOPPEL_WINDOW, () => {
             if (phase !== 'armed' || m.solved) return;
             doppelReset(m);
-            strike(pid);
+            strike(pid, m);
             refresh();
           });
           bombTimers.push(doppel.winT);
@@ -356,13 +373,13 @@ export default {
           if (!(w >= 0 && w < m.colors.length) || m.cut[w]) return;
           m.cut[w] = true;
           if (w === E.wireSolution(rules, c, m.colors)) solve(m, pid);
-          else strike(pid);
+          else strike(pid, m);
           break;
         }
         case 'knopf': {
           const needHold = E.knopfHold(c, m);
           if (a.tap) {
-            if (needHold) strike(pid); else solve(m, pid);
+            if (needHold) strike(pid, m); else solve(m, pid);
             m.held = false;
             break;
           }
@@ -377,10 +394,10 @@ export default {
             m.held = false;
             const dur = Date.now() - m.heldAt;
             if (dur < TAP_MS * scale) {
-              if (needHold) strike(pid); else solve(m, pid);
-            } else if (!needHold) strike(pid);
+              if (needHold) strike(pid, m); else solve(m, pid);
+            } else if (!needHold) strike(pid, m);
             else if (E.clockText(remNow()).includes(String(rules.stripDigit[m.strip]))) solve(m, pid);
-            else strike(pid);
+            else strike(pid, m);
           }
           break;
         }
@@ -391,7 +408,7 @@ export default {
           if (idx === m.done) {
             m.done++;
             if (m.done >= m.order.length) solve(m, pid);
-          } else strike(pid);
+          } else strike(pid, m);
           break;
         }
         case 'blink': {
@@ -405,7 +422,7 @@ export default {
             }
           } else {
             m.input = 0;
-            strike(pid);
+            strike(pid, m);
           }
           break;
         }
@@ -415,14 +432,14 @@ export default {
             m.dial = (m.dial + (a.tune > 0 ? 1 : -1) + n) % n;
           } else if (a.send) {
             if (E.FREQS[m.dial] === rules.freqOf[m.word]) solve(m, pid);
-            else strike(pid);
+            else strike(pid, m);
           }
           break;
         }
         case 'irrgarten': {
           if (!['n', 'o', 's', 'w'].includes(a.d)) return;
           const n = E.mazeStep(rules, m, a.d);
-          if (!n) { strike(pid); break; }
+          if (!n) { strike(pid, m); break; }
           m.pos = n;
           if (n[0] === m.goal[0] && n[1] === m.goal[1]) solve(m, pid);
           break;
@@ -435,7 +452,7 @@ export default {
             if (m.stage > m.total) solve(m, pid);
             else E.newWortStage(r, rules, lang, m);
           } else {
-            strike(pid);
+            strike(pid, m);
             E.newWortStage(r, rules, lang, m);
           }
           break;
@@ -444,7 +461,7 @@ export default {
           if (a.open) {
             const code = E.lockCode(rules, c);
             if (code.every((d, k) => m.wheels[k] === d)) solve(m, pid);
-            else strike(pid);
+            else strike(pid, m);
           } else {
             const k = Number(a.wheel);
             if (!(k >= 0 && k < 3)) return;
@@ -467,7 +484,7 @@ export default {
             const correct = m.symbols.indexOf(rules.voteRows[m.row].symbols[rules.voteRows[m.row].correct]);
             m.votes = {};
             if (winners === 1 && counts.indexOf(top) === correct) solve(m, pid);
-            else strike(pid);
+            else strike(pid, m);
           }
           break;
         }
@@ -482,7 +499,7 @@ export default {
           const right = E.QUESTIONS[m.q].answer(c) === a.answer;
           (m as any)._t?.cancel();
           m.q = null;
-          if (!right) strike(pid);
+          if (!right) strike(pid, m);
           if (phase === 'armed') scheduleFrage(m, 40);
           break;
         }
@@ -553,6 +570,8 @@ export default {
         if (action?.type !== 'act' || action.key !== key) return;
         act(pid, Number(action.i), action.a ?? {});
       },
+      // Mitten in einer Bombe aufgehört: ihren Stand festhalten
+      trackEnd: () => (phase === 'armed' ? { offeneBombe: bombData() } : {}),
       onAudienceJoin() {
         ctx.setAudienceView({ screen: 'audience', phase });
       },
