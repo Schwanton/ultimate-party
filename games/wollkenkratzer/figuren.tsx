@@ -80,7 +80,7 @@ export const WOOD: CSSProperties = {
   background: 'linear-gradient(#A86C3F, #7A4829)', border: `3px solid ${INK}`, boxShadow: 'inset 0 3px 0 rgba(255,226,170,.35), 0 5px 0 rgba(20,8,40,.55)',
 };
 
-const SIGNS = [
+export const SIGNS = [
   'M0 14C-20 0-15-15-5-13Q-1-12 0-7Q1-12 5-13C15-15 20 0 0 14Z',
   'M0-16C10-3 13 2 11 7A11.500 11.500 0 0 1-11 7C-13 2-10-3 0-16Z',
   'M0-15A6 6 0 0 1 5-5A6 6 0 1 1 2 5L4 14H-4L-2 5A6 6 0 1 1-5-5A6 6 0 0 1 0-15Z',

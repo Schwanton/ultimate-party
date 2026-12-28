@@ -1,0 +1,21 @@
+{
+  "rennen": {"de": "Fünf Schafe rennen zum Stall. | Keins gehört euch, ihr wettet nur.", "en": "Five sheep race to the barn. | None of them are yours, you just bet.", "sec": 5.16},
+  "kleeblaetter": {"de": "Wer am Ende die meisten Kleeblätter hat, gewinnt.", "en": "Whoever has the most clovers at the end wins.", "sec": 3.02},
+  "klettert": {"de": "Kommt ein Schaf auf ein besetztes Feld, klettert es obendrauf.", "en": "If a sheep lands on an occupied field, it climbs on top.", "sec": 4.18},
+  "traegt": {"de": "Läuft das untere los, trägt es alle mit.", "en": "When the bottom one runs, it carries everyone along.", "sec": 2.98},
+  "oben": {"de": "Und vorn liegt, wer ganz oben sitzt.", "en": "And whoever sits on top is in the lead.", "sec": 3.2},
+  "vier": {"de": "Wer dran ist, macht eine von vier Sachen.", "en": "On your turn, you do one of four things.", "sec": 2.4},
+  "glocke": {"de": "Erstens: Glocke läuten. | Ein zufälliges Schaf läuft los, und du bekommst ein Kleeblatt.", "en": "One: ring the bell. | A random sheep runs, and you get a clover.", "sec": 5.84},
+  "tippen": {"de": "Zweitens: tippen, wer am Ende der Etappe vorn liegt.", "en": "Two: tip who will be in the lead at the end of the leg.", "sec": 3.68},
+  "frueh": {"de": "Früh getippt bringt mehr, falsch getippt kostet.", "en": "Early tips pay more, wrong tips cost you.", "sec": 3.32},
+  "legen": {"de": "Drittens: Klee oder Matsch legen.", "en": "Three: place clover or mud.", "sec": 2.56},
+  "schiebt": {"de": "Klee schiebt ein Feld vor, Matsch eins zurück.", "en": "Clover moves sheep one field ahead, mud one field back.", "sec": 3.28},
+  "kassierst": {"de": "Du kassierst bei jedem Besuch.", "en": "You get paid for every visit.", "sec": 1.76},
+  "wetten": {"de": "Viertens: geheim aufs Rennen wetten, auf den Sieger oder den Letzten.", "en": "Four: secretly bet on the race, on the winner or on last place.", "sec": 4.56},
+  "besser": {"de": "Auch hier gilt: Je früher, desto besser.", "en": "Here too: the earlier, the better.", "sec": 2.58},
+  "etappe": {"de": "Sind alle fünf Schafe einmal gelaufen, endet die Etappe.", "en": "Once all five sheep have run, the leg is over.", "sec": 3.76},
+  "ausgezaehlt": {"de": "Dann wird ausgezählt.", "en": "Then it's time to count.", "sec": 1.28},
+  "zurueck": {"de": "Klee und Matsch kommen zu euch zurück, | und die nächste Etappe beginnt.", "en": "Clover and mud come back to you, | and the next leg begins.", "sec": 4.7},
+  "stall": {"de": "Ist ein Schaf im Stall, endet das Rennen.", "en": "Once a sheep is in the barn, the race is over.", "sec": 2.52},
+  "nichts": {"de": "Und die Schafe? Die wissen von nichts.", "en": "And the sheep? They have no idea.", "sec": 3.22}
+}

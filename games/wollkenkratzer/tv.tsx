@@ -16,8 +16,8 @@ const STONES: [number, number][] = [
   [1128, 436], [1040, 384], [920, 364], [795, 356], [670, 353], [545, 353], [420, 356],
 ];
 const LAST = STONES.length - 1;
-const stone = (f: number): [number, number] => (f < 0 ? [-120, 604] : f > LAST ? [118, 378] : STONES[f]);
-const size = (f: number) => 0.44 + ((stone(f)[1] - 350) / 256) * 0.24;
+export const stone = (f: number): [number, number] => (f < 0 ? [-120, 604] : f > LAST ? [118, 378] : STONES[f]);
+export const size = (f: number) => 0.44 + ((stone(f)[1] - 350) / 256) * 0.24;
 
 interface Spot { field: number; level: number }
 

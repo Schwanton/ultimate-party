@@ -16,6 +16,10 @@ Das Titelbild wurde für UP! mit einer Bild-KI erzeugt; Beschreibung: UP!.
 Die Schrift „Lilita One“ (`games/wollkenkratzer/schriften/`) von Juan Montoreano steht unter der
 [SIL Open Font License 1.1](https://openfontlicense.org).
 
+### Erklär-Film
+
+Die Erzählerstimme (`games/wollkenkratzer/klaenge/film-*.mp3`) wurde für UP! mit der OpenAI-Sprach-KI (gpt-realtime-2.1-mini, Stimme „Marin“) erzeugt; Texte und Bilder: UP!.
+
 ## Werwolf – Geräusche
 
 Die Klänge in `games/werwolf/klaenge/` stammen von [Freesound](https://freesound.org) und stehen unter

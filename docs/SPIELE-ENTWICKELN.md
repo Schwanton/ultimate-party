@@ -137,7 +137,7 @@ export default {
 **Erklär-Film:** Spiele mit mehr Regeln können vor der ersten Runde einen Film mit Erzähler zeigen (Vorbild: `games/hochstapler/film.ts`, `filmbild.ts`, `erzaehler.json`):
 
 - `ctx.film(planFilm(szenen, texte), daten, fertig)` startet ihn. Liefert der Aufruf `false`, läuft laut Einstellung kein Film: Dann die kurze Textseite zeigen.
-- Der Client exportiert `film: { texts, draw, sounds }`. `draw` liefert zu Szene und Szenen-Uhr ein fertiges Bild (SVG, 1280×720). Die unteren 110 Pixel gehören den Untertiteln.
+- Der Client exportiert `film: { texts, draw, sounds }`. `draw` liefert zu Szene und Szenen-Uhr ein fertiges Bild (SVG, 1280×720). Die unteren 110 Pixel gehören den Untertiteln. Bilddateien gehören als feste Vorlagen in `defs`, `draw` verweist mit `<use>` darauf (Vorbild: `games/wollkenkratzer/filmbild.ts`).
 - Aufnahmen liegen in `klaenge/film-<satz>.mp3`, ihre Länge steht als `sec` bei den Texten. Danach richtet sich das Tempo der Bilder.
 - Untertitel, Stimme, Überspringen, „Von vorn“ und Pause übernimmt die Plattform.
 

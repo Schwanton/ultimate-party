@@ -5,6 +5,7 @@
 
 import { CardStats, pickCards, type GameContext, type GameServerModule } from '@up/sdk';
 import { applyTile, createState, fieldOf, FIELDS, finished, groupOf, person, placeBet, placeTile, ranking, scoreBets, scoreLeg, BET_VALUES, SHEEP, takeTip, tileFields, TIP_VALUES, waiting, walk, type TileKind } from './rules';
+import { wollkenkratzerFilm } from './film';
 
 type Move =
   | { kind: 'roll'; by: string; sheep: number; steps: number; from: number; to: number; tile?: TileKind }
@@ -201,9 +202,12 @@ export default {
 
     return {
       start() {
+        const begin = () => enter(0);
+        if (ctx.film(wollkenkratzerFilm(), {}, begin)) return;
+        // Kurze Textseite, wenn laut Einstellung kein Erklär-Film läuft
         ctx.setHostView({ screen: 'intro', table: table() });
         phones(() => ({ screen: 'intro' }));
-        ctx.after(12, () => enter(0));
+        ctx.after(12, begin);
       },
       onAudienceJoin(id) {
         ctx.setPlayerView(id, { screen: 'audience' });

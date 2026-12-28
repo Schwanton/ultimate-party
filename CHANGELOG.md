@@ -2,6 +2,11 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.87.0
+
+- **Neuer Erklär-Film: Wollkenkratzer.** Die fünf Schafe laufen ein Beispielrennen und zeigen, wie das Stapeln funktioniert, welche vier Züge ihr habt und was am Ende einer Etappe passiert. Der VIP kann den Film überspringen oder von vorn starten
+- Die Erzählerstimme ist mit einer Sprach-KI erzeugt. Auf Englisch gibt es vorerst nur Untertitel
+
 ## 0.86.0
 
 - **Neu: Erklär-Filme mit Erzähler.** Vor dem Spiel zeigt der Fernseher einen kurzen Film, in dem vier Figuren die Regeln vorspielen. Den Anfang macht **Hochstapler**. Der Film passt sich euren Einstellungen an, zum Beispiel bei zwei Hochstaplern

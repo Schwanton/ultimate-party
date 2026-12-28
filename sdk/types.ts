@@ -481,6 +481,8 @@ export interface GameFilm {
   texts: Record<string, FilmText>;
   /** Bild (SVG-Inhalt, 1280×720) zu Szene und Szenen-Uhr. `clock` läuft durch, `outro` = Sekunden seit dem Ende der letzten Szene */
   draw: (f: { scene: number; at: number; clock: number; outro: number; data: any; lang: Lang }) => string;
-  /** Geräusche: Szene und Szenen-Uhr */
-  sounds?: { scene: number; at: number; play: string }[];
+  /** Feste Vorlagen (SVG-Inhalt von <defs>), z. B. Bilddateien als <image id="…">. draw verweist mit <use href="#…"> darauf, so laden sie nur einmal. */
+  defs?: string;
+  /** Geräusche: Szene und Szenen-Uhr, dazu ein fertiger Klang (Name) oder ein eigener wie bei sfx.custom */
+  sounds?: { scene: number; at: number; play: string | ((api: any) => void) }[];
 }

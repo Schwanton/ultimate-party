@@ -31,7 +31,10 @@ export function FilmHost({ film, room, t }: { film: GameFilm; room: RoomSnapshot
       setHalf(parts.length > 1 && share > parts[0] ? 1 : 0);
       setOver(now.outro > 0);
       for (const s of film.sounds ?? []) {
-        if (before && s.scene === now.scene && (before.scene === now.scene ? before.at : -1) < s.at && now.at >= s.at) sfx.play(s.play as SoundName);
+        if (before && s.scene === now.scene && (before.scene === now.scene ? before.at : -1) < s.at && now.at >= s.at) {
+          if (typeof s.play === 'string') sfx.play(s.play as SoundName);
+          else sfx.custom(s.play);
+        }
       }
       before = { scene: now.scene, at: now.at };
       raf = requestAnimationFrame(loop);
@@ -62,6 +65,7 @@ export function FilmHost({ film, room, t }: { film: GameFilm; room: RoomSnapshot
   const text = (film.texts[plan.lines[line].key]?.[room.lang] ?? '').split('|')[half]?.trim();
   return (
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', zIndex: 2 }}>
+      {film.defs && <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}><defs dangerouslySetInnerHTML={{ __html: film.defs }} /></svg>}
       <div ref={picture} aria-hidden="true" style={{ position: 'absolute', inset: 0 }} />
       {!over && (
         <>
