@@ -6,6 +6,7 @@ import { clientGame } from '../registry';
 import { Avatar, Logo, useKeepAwake, vibrate } from '../ui';
 import { OlympiaPhone, olympiaRunning } from './Olympia';
 import { useFinaleRunning } from './finale';
+import { FilmPhone } from './Film';
 import { PhoneIntro, PhoneLobby, listGames } from './PhoneLobby';
 import { PhoneParty, PhoneShow } from './Rueckblick';
 import { useShowRunning } from './RueckblickShow';
@@ -184,6 +185,8 @@ function InRoom() {
         <p className="muted" style={{ fontSize: 18, lineHeight: 1.35 }}>{t('finale.lookText')}</p>
       </div>
     );
+  } else if (room.phase === 'game' && room.film) {
+    content = <FilmPhone me={me} isVip={isVip} t={t} />;
   } else if (room.phase === 'game' && room.gameId) {
     const Controller = clientGame(room.gameId)?.client.Controller;
     content = s.view && Controller ? (

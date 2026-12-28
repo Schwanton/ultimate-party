@@ -87,6 +87,11 @@ export class Party {
     return Date.now() - this.data.lastAt > PARTY_GAP_MS;
   }
 
+  /** Wurde das Spiel in dieser Party schon zu Ende gespielt? */
+  played(gameId: string) {
+    return this.data.games.some((g) => g.gameId === gameId);
+  }
+
   get ended() {
     return this.data.endedAt !== null;
   }

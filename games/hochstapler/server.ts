@@ -11,6 +11,7 @@
  */
 
 import { Scores, pick, pickCards, shuffle, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
+import { hochstaplerFilm, type FilmData } from './film';
 
 type Category = 'hands' | 'number' | 'point';
 type Outcome = 'caught' | 'wrong' | 'none';
@@ -83,6 +84,16 @@ export default {
     const name = (id: string) => ctx.player(id)?.name ?? '?';
     const base = () => ({ round, totalRounds, game, totalGames, category });
 
+    function start() {
+      const one = (CATEGORIES as string[]).includes(mode);
+      const film: FilmData = {
+        category: one ? (mode as Category) : 'all', rounds: totalRounds, games: totalGames, two: fakers.length > 1,
+        bonus: [1, 2, 3].map(POINTS.caughtBonus), escaped: POINTS.escaped,
+      };
+      if (!ctx.film(hochstaplerFilm(film), film, startRound)) intro();
+    }
+
+    /** Kurze Textseite, wenn laut Einstellung kein Erklär-Film läuft */
     function intro() {
       ctx.setHostView({ screen: 'intro', mode, totalRounds, totalGames, twoFakers: fakers.length > 1 });
       ctx.setAllPlayerViews(() => ({ screen: 'intro' }));
@@ -287,7 +298,7 @@ export default {
     }
 
     return {
-      start: intro,
+      start,
       onAction(id, action) {
         if (action?.type !== 'vote' || phase !== 'vote') return;
         const target = String(action.target);

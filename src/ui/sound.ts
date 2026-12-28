@@ -198,6 +198,25 @@ class Sfx {
     } catch { /* egal */ }
   }
 
+  /**
+   * Erzähler: Aufnahme ab einer Stelle abspielen (offset in Sekunden). Liefert eine Funktion zum Anhalten –
+   * anders als playSample läuft sie in der Pause also nicht stumm weiter. null = kein Ton möglich.
+   */
+  playVoice(buffer: AudioBuffer, offset = 0): (() => void) | null {
+    if (!this.enabledOnDevice || offset >= buffer.duration) return null;
+    this.unlock();
+    if (!this.ctx || this.ctx.state !== 'running') return null;
+    try {
+      const src = this.ctx.createBufferSource();
+      src.buffer = buffer;
+      src.connect(this.fxGain!);
+      src.start(0, Math.max(0, offset));
+      return () => { try { src.stop(); } catch { /* schon zu Ende */ } };
+    } catch {
+      return null;
+    }
+  }
+
   /** Eigener Klang, z. B. sfx.custom((s) => s.tone(440, 0.1)). Spielt auch bei autoSounds: false. */
   custom(fn: (api: SynthApi) => void) {
     if (!this.enabledOnDevice || this.paused) return;

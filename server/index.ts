@@ -286,6 +286,10 @@ function handle(ws: WebSocket, msg: any) {
     case 'lobby':
       if (room && (isHost || isVip)) room.backToLobby();
       return;
+    case 'film:skip':
+    case 'film:restart':
+      if (room && (isHost || isVip)) room.controlFilm(msg.t === 'film:restart');
+      return;
     case 'finale:skip':
       if (room && (isHost || isVip)) room.skipFinale();
       return;

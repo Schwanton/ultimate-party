@@ -7,3 +7,4 @@ export * from './ownquestions';
 export * from './finale';
 export * from './party';
 export * from './draw';
+export * from './film';

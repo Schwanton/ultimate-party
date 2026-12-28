@@ -3,6 +3,8 @@ import type { ControllerViewProps, GameClientModule, HostViewProps, PlayerInfo, 
 import {
   Avatar, ChoiceList, Confetti, HostHeader, HostTimer, PhoneTimer, PhoneWait, Podium, VoterChips, sfx, useServerNow, vibrate,
 } from '@up/ui';
+import texts from './erzaehler.json';
+import { FILM_SOUNDS, drawFilm } from './filmbild';
 
 const PURPLE = '#9B7BFF';
 const INK = '#110D24';
@@ -572,4 +574,4 @@ function Controller(props: ControllerViewProps) {
   }
 }
 
-export default { Host, Controller } satisfies GameClientModule;
+export default { Host, Controller, film: { texts, draw: drawFilm, sounds: FILM_SOUNDS } } satisfies GameClientModule;

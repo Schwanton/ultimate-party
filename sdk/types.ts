@@ -12,6 +12,7 @@
  */
 
 import type { FinaleInfo, FinaleOptions } from './finale';
+import type { FilmMode, FilmPlan, FilmState, FilmText } from './film';
 import type { PartyState, Souvenir } from './party';
 
 export const SDK_VERSION = 1;
@@ -253,6 +254,12 @@ export interface GameContext {
    */
   finish(ranking: RankingEntry[], finale?: FinaleOptions): void;
 
+  /**
+   * Erklär-Film zeigen (Plan aus planFilm). Danach oder beim Überspringen läuft onEnd.
+   * false = laut Einstellung läuft kein Film; dann zeigt das Spiel seine kurze Textseite.
+   */
+  film(plan: FilmPlan, data: object, onEnd: () => void): boolean;
+
   /** Geheime Einstellung lesen (siehe manifest.secrets) – nur auf dem Server */
   secret(id: string): string | undefined;
   /** Geheime Einstellung speichern (z. B. wenn Spieler den Schlüssel im Spiel eingeben) */
@@ -302,6 +309,8 @@ export interface RoomSnapshot {
   finished: boolean;
   /** Enthüllung am Spielende (null = keine) */
   finale?: FinaleInfo | null;
+  /** laufender Erklär-Film (null = keiner) */
+  film?: FilmState | null;
   settings: RoomSettings;
   joinUrl: string;
   dev: boolean;
@@ -434,6 +443,8 @@ export interface RoomSettings {
   voteAll?: boolean;
   /** Abstimmung: Stimmen pro Person (1 oder 3) */
   votesPerPlayer?: number;
+  /** Erklär-Filme: immer (Standard) oder nur beim ersten Mal pro Party */
+  films?: FilmMode;
   /** Einstellungen des Olympia-Modus */
   olympia?: OlympiaSettings;
 }
@@ -462,4 +473,14 @@ export type Translate = (key: string, vars?: Record<string, string | number>) =>
 export interface GameClientModule {
   Host: (props: HostViewProps) => any;
   Controller: (props: ControllerViewProps) => any;
+  /** Erklär-Film (siehe ctx.film) */
+  film?: GameFilm;
+}
+
+export interface GameFilm {
+  texts: Record<string, FilmText>;
+  /** Bild (SVG-Inhalt, 1280×720) zu Szene und Szenen-Uhr. `clock` läuft durch, `outro` = Sekunden seit dem Ende der letzten Szene */
+  draw: (f: { scene: number; at: number; clock: number; outro: number; data: any; lang: Lang }) => string;
+  /** Geräusche: Szene und Szenen-Uhr */
+  sounds?: { scene: number; at: number; play: string }[];
 }

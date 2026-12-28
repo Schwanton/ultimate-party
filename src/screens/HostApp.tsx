@@ -12,6 +12,7 @@ import { GameCover, GameLibrary, HeartCount, fitOf, gameDesc, gameName, gameTags
 import { HostVoteBoard, PickModeSwitch, PickedBadge, SlotReel, VoteOptions, pickModeOf, useRoll } from './PickMode';
 import { OlympiaGameBadge, OlympiaHost, OlympiaSetup, olympiaRunning } from './Olympia';
 import { useFinaleRunning } from './finale';
+import { FilmHost } from './Film';
 import { HostParty, PartyButton } from './Rueckblick';
 import { HostPause, PauseIcon, PlayIcon } from './Pause';
 
@@ -81,7 +82,7 @@ export function HostApp() {
         {s.status !== 'open' && <ConnectionBanner text={t('status.reconnecting')} />}
         {/* Nach dem Spiel: Rangliste über dem unscharfen Titelbild des Spiels */}
         <LobbyBackdrop bright game={room.finished ? s.host.games.find((g) => g.id === room.gameId) : undefined} />
-        {Host && s.host.view ? <Host view={s.host.view} room={room} t={t} player={player} setSecret={async (id: string, value: string) => !!(await net.request('secret', { gameId: room.gameId, id, value })).ok} /> : <div className="muted">…</div>}
+        {room.film && game?.client.film ? <FilmHost key={room.gameId} film={game.client.film} room={room} t={t} /> : Host && s.host.view ? <Host view={s.host.view} room={room} t={t} player={player} setSecret={async (id: string, value: string) => !!(await net.request('secret', { gameId: room.gameId, id, value })).ok} /> : <div className="muted">…</div>}
         <OlympiaGameBadge room={room} t={t} />
         <HostPause room={room} t={t} />
         <GameMenu finished={room.finished && !olympiaRunning(room)} vip={room.vipId ? player(room.vipId) : undefined} />

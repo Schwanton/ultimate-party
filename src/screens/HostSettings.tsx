@@ -49,6 +49,15 @@ export function HostSettings({ onClose }: { onClose: () => void }) {
               </div>
             </div>
             <div>
+              <div className="up-label" style={{ marginBottom: 8 }}>{t('settings.films')}</div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {(['always', 'first'] as const).map((f) => {
+                  const on = (room.settings.films ?? 'always') === f;
+                  return <button key={f} className={`up-btn small${on ? '' : ' ghost'}`} aria-pressed={on} onClick={() => set({ films: f })}>{t(f === 'always' ? 'settings.filmsAlways' : 'settings.filmsFirst')}</button>;
+                })}
+              </div>
+            </div>
+            <div>
               <div className="up-label" style={{ marginBottom: 8 }}>{t('settings.packs')}</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {packs.map((p) => {

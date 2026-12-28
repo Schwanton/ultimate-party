@@ -13,6 +13,7 @@ import {
   scoreDiscipline, smallestTeam, standingsOf,
 } from '../sdk/olympia';
 import { finalePlan, type FinaleInfo, type FinaleOptions } from '../sdk/finale';
+import type { FilmState } from '../sdk/film';
 import { PARTY_VIEWS, type PartyTv, type PartyView } from '../sdk/party';
 import { allGames, getGame, type LoadedGame } from './registry';
 import { BOOT_ID, DEV, QUIET, TIME_SCALE } from './config';
@@ -63,6 +64,8 @@ interface RunningGame {
   ranking: RankingEntry[] | null;
   /** Enthüllung am Spielende */
   finale: FinaleInfo | null;
+  /** laufender Erklär-Film */
+  film: (FilmState & { timer: GameTimer; onEnd: () => void; run: () => void }) | null;
   memberIds: Set<string>;
   /** wo das Spiel im Rückblick steht, sobald es gezählt ist */
   counted?: { party: Party; index: number };
@@ -125,6 +128,8 @@ export class Room {
   private olympiaTimer: ReturnType<typeof setTimeout> | null = null;
   private voteTimer: ReturnType<typeof setTimeout> | null = null;
   private lastPlayedId: string | null = null;
+  /** Spiele, deren Erklär-Film in dieser Party schon lief */
+  private filmsSeen = new Set<string>();
   usedContent = new Set<string>();
   lastActivity = Date.now();
   /** nach einem Neustart wiederhergestellt (alte Handys dürfen automatisch neu beitreten) */
@@ -345,6 +350,7 @@ export class Room {
     if (this.party?.expired && this.phase === 'lobby') {
       this.party = null;
       this.partyTv = null;
+      this.filmsSeen.clear();
       this.touch();
     }
     if (this.phase !== 'lobby') return;
@@ -389,6 +395,7 @@ export class Room {
     }
     if (typeof patch.bots === 'boolean') this.settings.bots = patch.bots;
     if (Array.isArray(patch.disabledPacks)) this.settings.disabledPacks = patch.disabledPacks.filter((k) => typeof k === 'string');
+    if (patch.films === 'always' || patch.films === 'first') this.settings.films = patch.films;
     if (typeof patch.timeFactor === 'number' && patch.timeFactor >= 0.5 && patch.timeFactor <= 3) this.settings.timeFactor = patch.timeFactor;
     this.remember();
     this.touch();
@@ -574,7 +581,7 @@ export class Room {
     }
     players.forEach((p) => (p.info.role = 'player'));
     const g: RunningGame = {
-      id: m.id, loaded, server: null, hostView: null, timers: new Set(), finished: false, ranking: null, finale: null, pausedAt: null, pausedBy: null, shift: 0,
+      id: m.id, loaded, server: null, hostView: null, timers: new Set(), finished: false, ranking: null, finale: null, film: null, pausedAt: null, pausedBy: null, shift: 0,
       memberIds: new Set([...players, ...(m.audience ? rest : [])].map((p) => p.info.id)),
     };
     this.game = g;
@@ -1083,6 +1090,7 @@ export class Room {
   endParty() {
     if (!this.party || this.party.ended || this.phase !== 'lobby' || this.intro || this.olympia) return;
     this.party.end();
+    this.filmsSeen.clear();
     this.partyTv = { by: null, view: 'stand', item: null, filter: null };
     this.partyShowAt = Date.now();
     this.touch();
@@ -1091,6 +1099,7 @@ export class Room {
   deleteParty() {
     if (!this.party || this.phase !== 'lobby') return;
     this.party.remove();
+    this.filmsSeen.clear();
     this.party = null;
     this.partyTv = null;
     this.touch();
@@ -1115,6 +1124,24 @@ export class Room {
     if (!f || f.skipped) return;
     this.game!.finale = { ...f, skipped: true };
     this.touch();
+  }
+
+  /** Erklär-Film überspringen oder von vorn zeigen (VIP oder TV) */
+  controlFilm(restart: boolean) {
+    const g = this.game;
+    if (!g?.film || g.pausedAt !== null) return;
+    if (restart) this.safe(g.film.run);
+    else this.endFilm(g);
+    this.touch();
+  }
+
+  private endFilm(g: RunningGame) {
+    const film = g.film;
+    if (!film) return;
+    if (film.timer.handle) clearTimeout(film.timer.handle);
+    g.timers.delete(film.timer);
+    g.film = null;
+    this.safe(film.onEnd);
   }
 
   /** Spiel anhalten oder fortsetzen (VIP oder TV). Geplante Abläufe des Spiels warten, die Spiel-Uhr steht. */
@@ -1292,6 +1319,20 @@ export class Room {
         room.olympiaGameFinished(g.id, ranking);
         room.touch();
       },
+      film(plan, data, onEnd) {
+        if (!alive()) return false;
+        const seen = room.filmsSeen.has(g.id) || (!!room.party && !room.party.ended && !room.party.expired && room.party.played(g.id));
+        room.filmsSeen.add(g.id);
+        if (room.settings.films === 'first' && seen) return false;
+        const run = () => {
+          if (g.film) cancel(g.film.timer);
+          const timer = schedule(plan.total * 1000 * TIME_SCALE, () => room.endFilm(g));
+          g.film = { startAt: Date.now(), plan, data, timer, onEnd, run };
+          room.touch();
+        };
+        run();
+        return true;
+      },
       secret: (id) => getSecret(g.id, id),
       setSecret: (id, value) => {
         if (!g.loaded.manifest.secrets?.some((x) => x.id === id)) return;
@@ -1414,6 +1455,7 @@ export class Room {
       selectedGameId: this.selectedGameId,
       finished: !!this.game?.finished,
       finale: this.game?.finale ?? null,
+      film: this.game?.film ? { startAt: this.game.film.startAt, plan: this.game.film.plan, data: this.game.film.data } : null,
       settings: this.settings,
       joinUrl: this.joinUrl,
       dev: DEV,

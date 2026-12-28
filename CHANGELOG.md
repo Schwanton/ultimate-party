@@ -2,6 +2,13 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.86.0
+
+- **Neu: Erklär-Filme mit Erzähler.** Vor dem Spiel zeigt der Fernseher einen kurzen Film, in dem vier Figuren die Regeln vorspielen. Den Anfang macht **Hochstapler**. Der Film passt sich euren Einstellungen an, zum Beispiel bei zwei Hochstaplern
+- **Überspringen oder von vorn:** Der VIP überspringt den Film am Handy oder startet ihn neu. Überspringen geht auch am Fernseher
+- **Neue Einstellung „Erklär-Filme vor dem Spiel“:** immer zeigen oder nur beim ersten Mal pro Party
+- Die Erzählerstimme ist mit einer Sprach-KI erzeugt. Auf Englisch gibt es vorerst nur Untertitel
+
 ## 0.85.0
 
 - **Neuer Update-Hinweis:** Ein kleiner grüner Knopf oben in der TV-Lobby statt des großen Balkens. Er verdeckt nichts mehr

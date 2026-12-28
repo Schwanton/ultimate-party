@@ -134,6 +134,13 @@ export default {
 
 **Galerie im Rückblick:** Ein Spiel mit gemalten Bildern oder lustigen Antworten kann neben `action`, `hostView` usw. `souvenirs()` anbieten. Es liefert nach dem Spiel eine Liste `{ kind: 'pic', by, text, strokes, hearts? }` oder `{ kind: 'quote', by, text, prompt?, hearts?, fooled? }` (`by` und `hearts` sind Spieler-IDs). UP! speichert sie und zeigt sie in der Galerie der Party.
 
+**Erklär-Film:** Spiele mit mehr Regeln können vor der ersten Runde einen Film mit Erzähler zeigen (Vorbild: `games/hochstapler/film.ts`, `filmbild.ts`, `erzaehler.json`):
+
+- `ctx.film(planFilm(szenen, texte), daten, fertig)` startet ihn. Liefert der Aufruf `false`, läuft laut Einstellung kein Film: Dann die kurze Textseite zeigen.
+- Der Client exportiert `film: { texts, draw, sounds }`. `draw` liefert zu Szene und Szenen-Uhr ein fertiges Bild (SVG, 1280×720). Die unteren 110 Pixel gehören den Untertiteln.
+- Aufnahmen liegen in `klaenge/film-<satz>.mp3`, ihre Länge steht als `sec` bei den Texten. Danach richtet sich das Tempo der Bilder.
+- Untertitel, Stimme, Überspringen, „Von vorn“ und Pause übernimmt die Plattform.
+
 **Pause:** Der VIP und der TV können jedes Spiel pausieren. Die Plattform hält dann alle Timer aus `ctx.timer`, `ctx.timerAt` und `ctx.after` an und ignoriert Aktionen. Während eines Spiel-Aufrufs liefert `Date.now()` die Spiel-Uhr (ohne Pausen), auf den Geräten `useServerNow()` bzw. `gameNow()` aus `@up/ui`. Dein Spiel muss dafür nichts tun, solange es Zeiten nur so bildet und auf dem Server keine eigenen `setTimeout`/`setInterval` nutzt.
 
 Eigenschaften in Ansichten mit Sonderbedeutung: `input: true` lässt das Handy kurz vibrieren (neue Aufgabe).
