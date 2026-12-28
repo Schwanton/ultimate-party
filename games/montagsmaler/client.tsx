@@ -1,8 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import type { ControllerViewProps, GameClientModule, HostViewProps, PlayerInfo, Translate } from '@up/sdk';
 import {
-  Avatar, Confetti, DRAW_COLORS, DRAW_WIDTHS, Drawing, ERASER, HostHeader, HostTimer, PhoneTimer, PhoneWait, Podium, Scoreboard,
-  type Stroke, sfx, useServerNow, useStream, vibrate,
+  Avatar, Confetti, DRAW_COLORS, DRAW_WIDTHS, Drawing, ERASER, HostHeader, HostTimer, PhoneTimer, PhoneWait, Podium, Scoreboard, type Stroke, sfx, useServerNow, useStream, vibrate, WallHead, useWallPages, useFinale, Crown,
 } from '@up/ui';
 
 const PINK = '#E8336F';
@@ -151,21 +150,17 @@ function Host(props: HostViewProps) {
           )}
         </>
       );
-    case 'gallery':
-      return <HostGallery {...props} />;
     case 'final':
       return <HostFinal {...props} />;
   }
   return null;
 }
 
-function TeamScores({ view, t, player, final }: HostViewProps & { final?: boolean }) {
+function TeamScores({ view, t, player }: HostViewProps) {
   const [a, b] = view.teams as { score: number; members: string[] }[];
   const winner = a.score === b.score ? -1 : a.score > b.score ? 0 : 1;
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 36 }}>
-      {final && <Confetti pieces={40} />}
-      {final && <h1 className="anim-pop" style={{ fontSize: 72, color: winner >= 0 ? TEAM[winner].color : '#fff' }}>{winner >= 0 ? t('final.teamWins', { team: teamName(t, winner) }) : t('final.draw')}</h1>}
       <div style={{ display: 'flex', gap: 40 }}>
         {[a, b].map((tm, n) => (
           <div key={n} className="anim-pop" style={{
@@ -425,131 +420,98 @@ function HostReveal({ view, t, player, roundInfo }: HostViewProps & { roundInfo?
 
 type WallPic = { word: string; strokes: Stroke[]; drawerId: string; firstId: string | null; firstMs: number | null; stolen: number | null };
 
-/** Bilder-Wand auf dem TV, nach Herzen sortiert; passt sich in die Fläche width × height ein */
-function GalleryWall({ view, t, player, width, height }: HostViewProps & { width: number; height: number }) {
+/** Bilder des Abends neben dem Treppchen: nach Herzen sortiert, bei mehr als 10 Bildern wird geblättert */
+function PictureWall({ view, t, player, room }: HostViewProps) {
   const raw = (view.pics ?? []) as WallPic[];
   const live = useStream<{ g?: string; h?: number[] }>();
   const counts: number[] = live?.g === 'hearts' && live.h?.length === raw.length ? live.h : (view.hearts ?? raw.map(() => 0));
-  const pics = raw.map((p, i) => ({ ...p, i, hearts: counts[i] ?? 0 })).sort((a, b) => b.hearts - a.hearts || a.i - b.i);
-  // größte Bildgröße finden, bei der alle Bilder in die Fläche passen
-  let cols = 1, size = 60;
-  for (let c = 1; c <= Math.max(1, pics.length); c++) {
-    const rows = Math.ceil(pics.length / c);
-    const s = Math.floor(Math.min((width - (c - 1) * 22) / c - 24, (height - (rows - 1) * 16) / rows - 62));
-    if (s > size) { size = s; cols = c; }
-  }
-  size = Math.min(size, 300);
-  const small = size < 130;
-  return (
-    <div style={{ width, height, display: 'grid', gridTemplateColumns: `repeat(${cols}, ${size + 24}px)`, gap: '16px 22px', alignContent: 'center', justifyContent: 'center' }}>
-      {pics.map((p, i) => {
-        const d = player(p.drawerId);
-        const f = p.firstId ? player(p.firstId) : null;
-        const meta = p.stolen != null ? t('gallery.stolen', { team: teamName(t, p.stolen) }) : f && p.firstMs != null ? t('gallery.first', { name: f.name, time: fmtTime(p.firstMs) }) : t('gallery.nobody');
-        return (
-          <figure key={p.i} style={{ position: 'relative',
-            margin: 0, background: '#FFFDF7', borderRadius: 14, padding: '8px 8px 10px', boxShadow: '0 6px 0 #0A0716', display: 'flex', flexDirection: 'column', gap: 4, color: '#110D24',
-            transform: `rotate(${((i * 37) % 5) - 2}deg)`, animation: `upPop .5s ease-out ${(0.6 + i * 0.12).toFixed(2)}s both`,
-          }}>
-            <Drawing strokes={p.strokes} size={size} style={{ alignSelf: 'center', borderRadius: 10, background: '#fff' }} />
-            {p.hearts > 0 && (
-              <span className="display" style={{ position: 'absolute', top: -12, right: -10, background: PINK, color: '#fff', fontWeight: 800, fontSize: small ? 16 : 20, padding: '3px 11px', borderRadius: 999, boxShadow: `0 4px 0 ${PINK_D}`, animation: 'upPop .4s ease-out both' }}>♥ {p.hearts}</span>
-            )}
-            <figcaption style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
-              <span className="display" style={{ fontWeight: 800, fontSize: small ? 16 : 20, lineHeight: 1.05, overflowWrap: 'anywhere' }}>{p.word}</span>
-              <span style={{ fontSize: small ? 11 : 13, fontWeight: 700, color: '#4A4378', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d?.name ?? '?'}{small ? '' : ` · ${meta}`}</span>
-            </figcaption>
-          </figure>
-        );
-      })}
-    </div>
-  );
-}
-
-function HostGallery(props: HostViewProps) {
-  const { view, t } = props;
+  const all = raw.map((p, i) => ({ ...p, i, hearts: counts[i] ?? 0 })).sort((a, b) => b.hearts - a.hearts || a.i - b.i);
+  const per = 10;
+  const pages = Math.max(1, Math.ceil(all.length / per));
+  const page = useWallPages(pages);
+  const pics = all.slice(page * per, (page + 1) * per);
+  const max = all[0]?.hearts ?? 0;
+  const favs = max > 0 ? all.filter((p) => p.hearts === max).length : 0;
+  // bis 6 Bilder 3 Spalten, sonst 5; weniger als 4 Bilder stehen in einer Reihe und werden größer
+  const wide = all.length > 6;
+  const cols = wide ? 5 : Math.min(3, all.length);
+  const rows = all.length <= 3 ? 1 : 2;
+  const size = rows === 1 ? (cols === 1 ? 260 : 176) : wide ? 92 : 108;
   return (
     <>
-      <HostHeader title={t('title')} color={PINK} info={t('gallery.sub', { n: view.pics?.length ?? 0 })} />
-      <h1 style={{ fontSize: 34 }}>{t('gallery.title')}</h1>
-      <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-        <GalleryWall {...props} width={1180} height={520} />
+      <WallHead title={t('wall.title')} hint={t('final.heartsHint')} page={page} pages={pages} />
+      <div key={page} style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`, gap: wide ? 14 : 16, paddingTop: 10 }}>
+        {pics.map((p, k) => {
+          const fav = favs > 0 && favs <= 3 && p.hearts === max;
+          return (
+            <figure key={p.i} style={{
+              position: 'relative', minWidth: 0, minHeight: 0, margin: 0, background: '#fff', color: '#110D24', borderRadius: 13, padding: '4px 6px 5px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+              boxShadow: fav ? '0 0 0 5px var(--yellow)' : undefined, animation: `upPop .45s ease-out ${(0.05 * k).toFixed(2)}s both`,
+            }}>
+              <Drawing strokes={p.strokes} size={size} style={{ background: '#fff' }} />
+              <figcaption style={{ width: '100%', textAlign: 'center', lineHeight: 1.1 }}>
+                <span lang={room.lang} className="display" style={{ display: 'block', fontWeight: 800, fontSize: Math.max(11, Math.min(wide ? 16 : 19, (wide ? 160 : 260) / Math.max(...p.word.split(/[\s-]+/).map((w) => w.length)))), hyphens: 'auto', overflowWrap: 'anywhere' }}>{p.word}</span>
+                <span style={{ display: 'block', fontSize: wide ? 13 : 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{player(p.drawerId)?.name ?? '?'}</span>
+              </figcaption>
+              {fav && <span className="anim-pop" style={{ position: 'absolute', top: -14, left: -5, background: 'var(--yellow)', borderRadius: 7, padding: '2px 8px', fontSize: wide ? 12 : 14, fontWeight: 800 }}>{t('wall.best')}</span>}
+              {p.hearts > 0 && <span key={p.hearts} className="display anim-pop" style={{ position: 'absolute', top: -9, right: -7, background: '#A81B4B', color: '#fff', fontWeight: 800, fontSize: 16, padding: '2px 9px', borderRadius: 999 }}>♥ {p.hearts}</span>}
+            </figure>
+          );
+        })}
       </div>
     </>
   );
 }
 
-/** Ende: Endstand links, Galerie rechts – beides bleibt stehen */
+/** Endstand: Treppchen (oder die zwei Teams), Bilder und Statistik-Karten auf einem Bildschirm */
 function HostFinal(props: HostViewProps) {
   const { view, t, player } = props;
-  const ranking = (view.ranking ?? []) as { playerId: string; score: number }[];
-  const hasPics = (view.pics?.length ?? 0) > 0;
-  if (!hasPics) {
-    return (
-      <>
-        <HostHeader title={t('title')} color={PINK} info={t('final.title')} />
-        {view.team ? <TeamScores {...props} final /> : <Podium ranking={ranking} player={player} pointsLabel={t('common.points')} />}
-      </>
-    );
-  }
+  const pics = view.pics?.length ?? 0;
   const teams = view.teams as { score: number; members: string[] }[];
-  const winner = view.team ? (teams[0].score === teams[1].score ? -1 : teams[0].score > teams[1].score ? 0 : 1) : -1;
-  const rows = ranking.slice(0, 10);
-  const rowH = rows.length > 7 ? 46 : 56;
+  const winner = !view.team || teams[0].score === teams[1].score ? -1 : teams[0].score > teams[1].score ? 0 : 1;
   return (
     <>
-      <HostHeader title={t('title')} color={PINK} info={t('final.withGallery', { n: view.pics.length })} />
-      <Confetti pieces={36} />
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 28, alignItems: 'stretch' }}>
-        <div style={{ width: 360, flex: 'none', display: 'flex', flexDirection: 'column', gap: 10, justifyContent: 'center' }}>
-          <h1 className="anim-pop" style={{ fontSize: 36 }}>{t('final.title')}</h1>
-          {view.team ? (
-            <>
-              {winner >= 0
-                ? <span className="display anim-pop" style={{ fontSize: 30, fontWeight: 800, color: TEAM[winner].color }}>{t('final.teamWins', { team: teamName(t, winner) })}</span>
-                : <span className="display anim-pop" style={{ fontSize: 30, fontWeight: 800 }}>{t('final.draw')}</span>}
-              {[0, 1].map((n) => (
-                <div key={n} className="anim-up" style={{ borderRadius: 20, padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 8,
-                  background: n === winner ? TEAM[n].color : 'var(--surface)', color: n === winner ? '#110D24' : '#fff',
-                  boxShadow: n === winner ? `0 6px 0 ${TEAM[n].dark}` : `inset 0 0 0 3px ${TEAM[n].color}`, animationDelay: `${0.2 + n * 0.15}s` }}>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-                    <span style={{ flex: 1, fontSize: 20, fontWeight: 800, color: n === winner ? '#110D24' : TEAM[n].color }}>{teamName(t, n)}</span>
-                    <span className="display" style={{ fontSize: 40, fontWeight: 800, lineHeight: 1 }}>{teams[n].score}</span>
-                  </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                    {teams[n].members.map((id) => {
-                      const p = player(id);
-                      return p ? <Avatar key={id} player={p} size={34} /> : null;
-                    })}
-                  </div>
+      <HostHeader title={t('title')} color={PINK} info={t('final.title')} />
+      <Podium ranking={view.ranking ?? []} player={player} pointsLabel={t('common.points')} t={t}
+        title={view.team ? (winner >= 0 ? t('final.teamWins', { team: teamName(t, winner) }) : t('final.draw')) : undefined}
+        left={view.team ? <TeamSteps {...props} winner={winner} /> : undefined}
+        wall={pics || view.team ? <PictureWall {...props} /> : undefined} />
+    </>
+  );
+}
+
+/** Zwei Stufen, eine je Team */
+function TeamSteps({ view, t, player, room, winner }: HostViewProps & { winner: number }) {
+  const teams = view.teams as { score: number; members: string[] }[];
+  const { sec, plan } = useFinale([], 'team');
+  const shown = sec >= plan.winnerAt;
+  const top = Math.max(1, teams[0].score, teams[1].score);
+  return (
+    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14 }}>
+      {teams.map((tm, n) => (
+        <div key={n} className="fin-anim" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8, visibility: shown ? 'visible' : 'hidden', animation: shown ? `finStep .7s cubic-bezier(.2,1.2,.4,1) both` : undefined }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'flex-end', gap: 6, position: 'relative' }}>
+            {n === winner && <Crown size={42} style={{ position: 'absolute', top: -34, left: '50%', marginLeft: -21 }} />}
+            {tm.members.map((id) => {
+              const p = player(id);
+              if (!p) return null;
+              const many = tm.members.length > 6;
+              return (
+                <div key={id} style={{ width: many ? 36 : 68, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+                  <Avatar player={p} size={many ? 34 : 54} />
+                  {!many && <span style={{ maxWidth: '100%', fontSize: 15, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>}
                 </div>
-              ))}
-            </>
-          ) : rows.map((r, i) => {
-            const p = player(r.playerId);
-            if (!p) return null;
-            const medal = ['var(--yellow)', '#D9DEE8', '#E39B5B'][i];
-            return (
-              <div key={r.playerId} className="anim-up" style={{ height: rowH, display: 'flex', alignItems: 'center', gap: 12, padding: '0 14px', borderRadius: 16,
-                background: i === 0 ? 'var(--yellow)' : 'var(--surface)', color: i === 0 ? '#110D24' : '#fff',
-                boxShadow: i === 0 ? '0 5px 0 var(--yellow-d)' : undefined, animationDelay: `${0.15 + i * 0.08}s` }}>
-                <span className="display" style={{ width: 30, fontSize: 22, fontWeight: 800, color: i === 0 ? '#110D24' : medal ?? 'var(--muted)' }}>{i + 1}.</span>
-                <Avatar player={p} size={rowH - 14} />
-                <span style={{ flex: 1, minWidth: 0, fontSize: 19, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
-                <span className="display" style={{ fontSize: 22, fontWeight: 800 }}>{r.score}</span>
-              </div>
-            );
-          })}
-          {!view.team && ranking.length > rows.length && <span className="faint" style={{ fontSize: 15, fontWeight: 700 }}>+ {ranking.length - rows.length}</span>}
-        </div>
-        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span style={{ fontSize: 22, fontWeight: 800 }}>{t('gallery.title')} <span className="muted" style={{ fontSize: 17, fontWeight: 700 }}>· {t('final.heartsHint')}</span></span>
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <GalleryWall {...props} width={790} height={540} />
+              );
+            })}
+          </div>
+          <div style={{ height: Math.round(130 + 110 * (Math.max(0, tm.score) / top)), borderRadius: '18px 18px 0 0', background: TEAM[n].color, color: '#110D24', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 16 }}>
+            <span style={{ fontSize: 22, fontWeight: 800 }}>{teamName(t, n)}</span>
+            <span className="display" style={{ fontSize: 52, fontWeight: 800, lineHeight: 1.1 }}>{tm.score.toLocaleString(room.lang === 'en' ? 'en-US' : 'de-DE')}</span>
+            <span style={{ fontSize: 17, fontWeight: 700 }}>{t('common.points')}</span>
           </div>
         </div>
-      </div>
-    </>
+      ))}
+    </div>
   );
 }
 

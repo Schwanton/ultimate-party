@@ -106,5 +106,16 @@
  "gallery.heart": "Give a heart",
  "gallery.shareAll": "Share all",
  "final.withGallery": "Final scores · {n} drawings",
- "final.heartsHint": "give hearts on your phone"
+ "final.heartsHint": "give hearts on your phone",
+ "card.blitzmerker.title": "Quick eye",
+ "card.blitzmerker.big": "{s} s",
+ "card.blitzmerker.text": "to the right answer",
+ "card.raetselkunst.title": "Mystery art",
+ "card.raetselkunst.big": "0 of {total}",
+ "card.raetselkunst.text": "recognised the picture",
+ "card.tippfinger.title": "Busy fingers",
+ "card.tippfinger.big": "{n}",
+ "card.tippfinger.text": "wrong guesses",
+ "wall.title": "The pictures",
+ "wall.best": "Favourite"
 }

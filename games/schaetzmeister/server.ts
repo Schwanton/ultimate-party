@@ -163,7 +163,7 @@ export default {
       ctx.setHostView({ screen: final ? 'final' : 'scores', before: roundStart, after: scores.snapshot(), ranking });
       roundStart = scores.snapshot();
       ctx.setAllPlayerViews((p) => ({ screen: final ? 'finalMe' : 'scoresMe', score: scores.get(p.id), place: ranking.filter((r) => r.score > scores.get(p.id)).length + 1, of: ranking.length }));
-      if (final) ctx.finish(ranking);
+      if (final) ctx.finish(ranking, { kind: 'podium' });
       else ctx.after(7, next);
     }
 

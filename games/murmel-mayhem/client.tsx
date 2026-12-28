@@ -1292,7 +1292,9 @@ function HostFinal({ view, t, player }: HostViewProps) {
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', gap: 16, padding: '30px 56px', background: BG }}>
       <Title />
-      <Podium ranking={view.ranking} player={player} pointsLabel={t('common.points')} />
+      <div style={{ flex: 1, minHeight: 0, marginTop: 18, display: 'flex' }}>
+        <Podium ranking={view.ranking} player={player} pointsLabel={t('common.points')} />
+      </div>
     </div>
   );
 }

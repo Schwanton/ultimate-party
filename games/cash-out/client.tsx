@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ControllerViewProps, GameClientModule, HostViewProps, Translate } from '@up/sdk';
-import { Avatar, Confetti, HostHeader, PhoneWait, sfx, useServerNow, vibrate } from '@up/ui';
+import { FinaleCards, Avatar, Confetti, HostHeader, PhoneWait, sfx, useServerNow, vibrate } from '@up/ui';
 import { STEP, fallAt, floor2, heatAt, multAt } from './curve';
 import { allBusted, arrivalAt, flowFraction, tallyAt, totalAt, type TallyData, type TallyRound } from './tally';
 
@@ -551,10 +551,11 @@ function HostTally({ view, t, player, room }: HostViewProps) {
             </>
           )}
           {at.stage === 'done' && player(winner) && (
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 10, animation: 'upPop .5s ease-out both', textAlign: 'center' }}>
-              <Avatar player={player(winner)!} size={140} />
+            <div style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 10, animation: 'upPop .5s ease-out both', textAlign: 'center' }}>
+              <Avatar player={player(winner)!} size={room.finished ? 104 : 140} />
               <h1 style={{ fontSize: 42, color: 'var(--yellow)' }}>{t('tally.winner', { name: player(winner)!.name })}</h1>
               <span className="display" style={{ fontSize: 34, fontWeight: 800 }}>{totals[winner].toLocaleString(LOCALE)}</span>
+              {room.finished && <div style={{ width: '100%', marginTop: 14 }}><FinaleCards player={player} t={t} x="41%" /></div>}
             </div>
           )}
         </section>

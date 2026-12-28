@@ -169,7 +169,7 @@ export default {
       const ranking = scores.ranking();
       ctx.setHostView({ screen: 'final', ranking, winner: winner ?? null, throwsBy: Object.fromEntries(throwsBy) });
       ctx.setAllPlayerViews((p) => ({ screen: 'finalMe', won: p.id === winner, score: scores.get(p.id), place: ranking.filter((r) => r.score > scores.get(p.id)).length + 1, of: ranking.length }));
-      ctx.finish(ranking);
+      ctx.finish(ranking, { kind: 'podium' });
     }
 
     return {

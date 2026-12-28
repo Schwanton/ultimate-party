@@ -265,7 +265,7 @@ export default {
       ctx.after(T.end, () => {
         const ranking = scores.ranking();
         ctx.setHostView({ screen: 'final', ranking });
-        ctx.finish(ranking);
+        ctx.finish(ranking, { kind: 'podium' });
       });
       return true;
     }

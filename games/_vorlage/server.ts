@@ -59,7 +59,7 @@ export default {
     function finish() {
       ctx.setHostView({ screen: 'final', ranking: scores.ranking() });
       ctx.setAllPlayerViews(() => ({ screen: 'final' }));
-      ctx.finish(scores.ranking());
+      ctx.finish(scores.ranking(), { kind: 'podium' });
     }
 
     return {

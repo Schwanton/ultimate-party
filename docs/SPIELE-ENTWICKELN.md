@@ -128,7 +128,7 @@ export default {
 | `ctx.secret(id)` | geheime Einstellung lesen, z. B. einen API-Schlüssel (im Manifest unter `secrets` deklarieren; der Host trägt ihn in den Einstellungen ein) |
 | `ctx.setSecret(id, wert)` | geheime Einstellung speichern, z. B. wenn der Schlüssel im Spiel eingegeben wird |
 | `ctx.store.get(schlüssel)` / `ctx.store.set(schlüssel, wert)` | dauerhaft speichern, auch über Neustarts hinweg (`.up-data/store/<spiel>.json`), z. B. einen laufenden Run. In Tests wird nichts geschrieben. |
-| `ctx.finish(ranking)` | Spiel beendet; Rangliste wird gemeldet (Olympia-Modus vergibt danach Medaillen) |
+| `ctx.finish(ranking, finale?)` | Spiel beendet; Rangliste wird gemeldet (Olympia-Modus vergibt danach Medaillen). Mit `{ kind: 'podium' }` enthüllt `<Podium>` die Plätze nacheinander, und die Handys verraten bis dahin nichts. `cards` = Statistik-Karten, am einfachsten mit `pickCards()` aus `@up/sdk`; ihre Texte stehen in der i18n des Spiels als `card.<id>.title`, `.big` und `.text`, dazu `<Podium t={t} …>` |
 | `ctx.log(...)` | Meldung in der Konsole des Servers, mit Spielname davor |
 
 **Pause:** Der VIP und der TV können jedes Spiel pausieren. Die Plattform hält dann alle Timer aus `ctx.timer`, `ctx.timerAt` und `ctx.after` an und ignoriert Aktionen. Während eines Spiel-Aufrufs liefert `Date.now()` die Spiel-Uhr (ohne Pausen), auf den Geräten `useServerNow()` bzw. `gameNow()` aus `@up/ui`. Dein Spiel muss dafür nichts tun, solange es Zeiten nur so bildet und auf dem Server keine eigenen `setTimeout`/`setInterval` nutzt.
@@ -179,7 +179,8 @@ Der TV ist immer eine **1280 × 720 Bühne**, die automatisch auf jeden Bildschi
 | `TextAnswer`, `ChoiceList` | Texteingabe und große Auswahl-Buttons fürs Handy |
 | `PhoneWait` | „Warte …“-Bildschirm |
 | `VoterChips` | Wer hat wofür gestimmt (passt sich der Gruppengröße an) |
-| `Scoreboard`, `Podium` | Zwischenstand mit Balken, Siegerehrung |
+| `Scoreboard`, `Podium` | Zwischenstand mit Balken, Siegerehrung (mit `wall` füllen Bilder oder Texte die rechte Seite) |
+| `FinaleCards` | nur die Statistik-Karten, für Spiele mit eigenem Schlussbild (`kind: 'cards'`) |
 | `Confetti` | Konfetti (mit Jubel-Sound, `silent` schaltet ihn ab) |
 | `sfx` | Sounds: `sfx.play('ding')` – u. a. `pop`, `whoosh`, `ding`, `wrong`, `stamp`, `fanfare`, `cheer`, `drumroll`, `beep`, `go`, `reveal`, `sneaky`. Timer-Ticken, Übergänge und Jubel kommen automatisch; mit `"autoSounds": false` im Manifest abschalten und eigene Sounds mit `sfx.play(name, { always: true })` spielen. Ganz eigene Klänge: `sfx.custom((s) => s.tone(440, 0.1, { type: 'square' }))` (auch `s.noise(…)`); eigene Hintergrundmusik: `sfx.startMusic({ bpm: () => 110, step(s, i) { … } })` und `sfx.stopMusic()` – Beispiel in `games/schwarmsinn/client.tsx`. |
 | `DrawCanvas`, `Drawing` | Zeichnen auf dem Handy, Zeichnung anzeigen |

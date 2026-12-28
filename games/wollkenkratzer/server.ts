@@ -188,7 +188,7 @@ export default {
       const winners = list.filter((r) => r.score === list[0].score).map((r) => r.playerId);
       ctx.setHostView({ screen: 'final', ranking: list, winners });
       phones((id) => ({ screen: 'final', money: person(s, id).money, won: winners.includes(id), shared: winners.length > 1 }));
-      ctx.finish(list);
+      ctx.finish(list, { kind: 'podium' });
     }
 
     return {

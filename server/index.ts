@@ -275,6 +275,9 @@ function handle(ws: WebSocket, msg: any) {
     case 'lobby':
       if (room && (isHost || isVip)) room.backToLobby();
       return;
+    case 'finale:skip':
+      if (room && (isHost || isVip)) room.skipFinale();
+      return;
     case 'pause':
       if (room && (isHost || isVip)) room.setPaused(!!msg.paused, isHost ? 'tv' : String(s.playerId));
       return;

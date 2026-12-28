@@ -540,7 +540,7 @@ export default {
       const ranking = scores.ranking();
       ctx.setHostView({ screen: 'final', ranking, designs: designOf() });
       ctx.setAllPlayerViews((p) => ({ screen: 'final', color: colorOf(p.id), design: designs.get(p.id), score: scores.get(p.id), place: ranking.findIndex((x) => x.playerId === p.id) + 1, of: ranking.length }));
-      ctx.finish(ranking);
+      ctx.finish(ranking, { kind: 'podium' });
     }
 
     return {

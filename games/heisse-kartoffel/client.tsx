@@ -145,10 +145,9 @@ function Host(props: HostViewProps) {
     case 'boom':
       return <HostCircle {...props} />;
     case 'final': {
-      const w = view.winner ? player(view.winner) : null;
       return (
         <>
-          <HostHeader title={t('title')} color={ORANGE} info={w ? t('final.winner', { name: w.name }) : t('final.title')} />
+          <HostHeader title={t('title')} color={ORANGE} info={t('final.title')} />
           <Podium ranking={view.ranking} player={player} pointsLabel={t('common.points')} />
         </>
       );

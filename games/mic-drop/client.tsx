@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { voterSchedule, votersSeconds } from './timing';
 import type { ControllerViewProps, GameClientModule, HostViewProps, PlayerInfo } from '@up/sdk';
 import {
-  Avatar, ChoiceList, Confetti, Crown, HostHeader, HostPrompt, HostTimer, OwnQuestionsHost, OwnQuestionsPhone, PhoneTimer, PhoneWait, Podium, Scoreboard, TextAnswer, VoterChips, sfx, useServerNow,
+  Avatar, ChoiceList, Confetti, Crown, HostHeader, HostPrompt, HostTimer, OwnQuestionsHost, OwnQuestionsPhone, PhoneTimer, PhoneWait, Podium, Scoreboard, TextAnswer, VoterChips, WallHead, sfx, useServerNow, useStream, useWallPages, vibrate,
 } from '@up/ui';
 
 const PINK = '#E8336F';
@@ -366,7 +366,8 @@ function HostScores({ view, t, player }: HostViewProps) {
     return (
       <>
         <HostHeader title={t('title')} color={PINK} info={t('final.title')} />
-        <Podium ranking={view.ranking} player={player} pointsLabel={t('common.points')} />
+        <Podium ranking={view.ranking} player={player} pointsLabel={t('common.points')} t={t}
+          wall={view.archive?.length ? <AnswerWall view={view} t={t} player={player} /> : undefined} />
       </>
     );
   }
@@ -380,7 +381,139 @@ function HostScores({ view, t, player }: HostViewProps) {
   );
 }
 
+/* ---------- Antworten des Abends: nachlesen und Herzen geben ---------- */
+
+interface ArchiveQuestion { prompt: string; answers: { text: string; authorId: string }[] }
+interface WallAnswer { text: string; authorId: string; i: number }
+
+const HEART = 'M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3.1 1.7-1.9 3.1-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z';
+
+/** Antworten mit fortlaufender Nummer (so zählt der Server die Herzen) */
+function numbered(archive: ArchiveQuestion[]): { prompt: string; answers: WallAnswer[] }[] {
+  let i = 0;
+  return archive.map((q) => ({ prompt: q.prompt, answers: q.answers.map((a) => ({ ...a, i: i++ })) }));
+}
+
+/** Herzen kommen live vom Server; bis dahin gilt der Stand aus der Ansicht */
+function useHearts(start: number[]): number[] {
+  const live = useStream<{ g?: string; h?: number[] }>();
+  return live?.g === 'hearts' && live.h?.length === start.length ? live.h : start;
+}
+
+/** Meiste Herzen = „Antwort des Abends“ (bei Gleichstand bis zu drei) */
+function favorites(hearts: number[]): Set<number> {
+  const max = Math.max(0, ...hearts);
+  const top = hearts.flatMap((h, i) => (h === max && max > 0 ? [i] : []));
+  return new Set(top.length <= 3 ? top : []);
+}
+
+/** Seiten für den TV: zwei Duelle pro Seite, Fragen mit vielen Antworten bekommen eigene Seiten mit je vier */
+function wallPages(questions: { prompt: string; answers: WallAnswer[] }[]) {
+  const pages: { prompt: string; answers: WallAnswer[] }[][] = [];
+  let half: { prompt: string; answers: WallAnswer[] } | null = null;
+  for (const q of questions) {
+    if (q.answers.length > 2) {
+      for (let k = 0; k < q.answers.length; k += 4) pages.push([{ prompt: q.prompt, answers: q.answers.slice(k, k + 4) }]);
+    } else if (half) {
+      pages.push([half, q]);
+      half = null;
+    } else half = q;
+  }
+  if (half) pages.push([half]);
+  return pages;
+}
+
+function AnswerWall({ view, t, player }: Pick<HostViewProps, 'view' | 't' | 'player'>) {
+  const hearts = useHearts(view.hearts);
+  const pages = wallPages(numbered(view.archive));
+  const page = useWallPages(pages.length);
+  const best = favorites(hearts);
+  return (
+    <>
+      <WallHead title={t('wall.title')} hint={t('wall.hint')} page={page} pages={pages.length} />
+      <div key={page} className="anim-fade" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 9 }}>
+        {pages[page].map((q) => (
+          <section key={q.answers[0].i} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 5 }}>
+            <h2 className="muted" style={{ flex: 'none', fontFamily: 'var(--body)', fontSize: 18, lineHeight: 1.2, fontWeight: 700, letterSpacing: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{q.prompt}</h2>
+            <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gridAutoRows: 'minmax(0, 1fr)', gap: 12 }}>
+              {q.answers.map((a) => {
+                const p = player(a.authorId);
+                const fav = best.has(a.i);
+                return (
+                  <div key={a.i} style={{ minWidth: 0, background: '#fff', color: '#110D24', borderRadius: 14, padding: '10px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 4, boxShadow: fav ? '0 0 0 5px var(--yellow)' : undefined, transition: 'box-shadow .3s' }}>
+                    <span className="display" style={{ fontSize: a.text.length > 44 ? 18 : a.text.length > 26 ? 21 : 25, fontWeight: 800, lineHeight: 1.12, overflowWrap: 'anywhere' }}>{a.text}</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 700 }}>
+                      {p && <Avatar player={p} size={24} flat />}
+                      <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p?.name ?? '?'}</span>
+                      {fav && <span className="anim-pop" style={{ flex: 'none', background: 'var(--yellow)', borderRadius: 7, padding: '2px 7px', fontSize: 14, fontWeight: 800 }}>{t('wall.best')}</span>}
+                      <span style={{ flex: 1 }} />
+                      <span key={hearts[a.i]} className="display anim-pop" style={{ flex: 'none', background: '#A81B4B', color: '#fff', borderRadius: 999, padding: '2px 10px', fontSize: 18, fontWeight: 800 }}>♥ {hearts[a.i] ?? 0}</span>
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}
+
 /* ================= Handy ================= */
+
+/** Endstand am Handy: eigener Platz, darunter alle Antworten zum Nachlesen mit Herzen */
+function PhoneAnswers({ view, t, player, me, send }: ControllerViewProps) {
+  const [mine, setMine] = useState<boolean[]>(() => view.mine);
+  const hearts = useHearts(view.hearts);
+  const best = favorites(hearts);
+  const toggle = (i: number) => {
+    const on = !mine[i];
+    setMine((m) => m.map((x, k) => (k === i ? on : x)));
+    if (on) vibrate(15);
+    send({ type: 'heart', i, on });
+  };
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {view.player && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <div style={{ position: 'relative' }}><Avatar player={me} size={56} />{view.place === 1 && <Crown size={28} style={{ position: 'absolute', top: -15, left: 14 }} />}</div>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span className="display" style={{ fontWeight: 800, fontSize: 24 }}>{t('me.place', { place: view.place, of: view.of })}</span>
+            <span className="muted" style={{ fontWeight: 700 }}>{t('me.score', { n: view.score })}</span>
+          </div>
+        </div>
+      )}
+      <div>
+        <h1 style={{ fontSize: 26, lineHeight: 1.1 }}>{t('wall.title')}</h1>
+        <p className="muted" style={{ fontSize: 16, lineHeight: 1.35, marginTop: 6 }}>{t('wall.phoneText')}</p>
+      </div>
+      {numbered(view.archive).map((q) => (
+        <section key={q.answers[0].i} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <h2 className="muted" style={{ fontFamily: 'var(--body)', fontSize: 16, lineHeight: 1.3, fontWeight: 700, letterSpacing: 0 }}>{q.prompt}</h2>
+          {q.answers.map((a) => {
+            const own = a.authorId === me.id;
+            const on = !!mine[a.i];
+            return (
+              <div key={a.i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 10px 10px 16px', borderRadius: 16, background: '#fff', color: '#110D24', boxShadow: best.has(a.i) ? '0 0 0 4px var(--yellow)' : undefined }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div className="display" style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.2, overflowWrap: 'anywhere' }}>{a.text}</div>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: '#4A4378' }}>{player(a.authorId)?.name ?? '?'}{own ? ` (${t('wall.own')})` : ''}</div>
+                </div>
+                <button type="button" aria-label={t('wall.heart')} aria-pressed={on} disabled={own} onClick={() => toggle(a.i)} style={{
+                  flex: 'none', minWidth: 72, height: 48, borderRadius: 14, border: own ? '2px solid transparent' : '2px solid #A81B4B', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
+                  background: on ? '#A81B4B' : '#fff', color: on ? '#fff' : '#A81B4B', fontWeight: 800, fontSize: 18,
+                }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={HEART} /></svg>{hearts[a.i] ?? 0}
+                </button>
+              </div>
+            );
+          })}
+        </section>
+      ))}
+    </div>
+  );
+}
 
 function PhoneVote({ view, t, send }: ControllerViewProps) {
   const now = useServerNow(100);
@@ -476,11 +609,12 @@ function Controller(props: ControllerViewProps) {
     case 'advanced':
       return <PhoneWait title={t('advanced.title')} text={t('advanced.text')} emoji={<Avatar player={me} size={110} />} />;
     case 'scoresMe':
-    case 'finalMe':
       return (
         <PhoneWait title={t('me.place', { place: view.place, of: view.of })} text={t('me.score', { n: view.score })}
           emoji={<div style={{ position: 'relative' }}><Avatar player={me} size={110} />{view.place === 1 && <Crown size={44} style={{ position: 'absolute', top: -24, left: 33 }} />}</div>} />
       );
+    case 'finalMe':
+      return <PhoneAnswers {...props} />;
     default:
       return <PhoneWait title={t('lookAtTv')} emoji={<Avatar player={me} size={96} />} />;
   }

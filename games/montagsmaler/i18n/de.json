@@ -106,5 +106,16 @@
  "gallery.heart": "Herz geben",
  "gallery.shareAll": "Alle teilen",
  "final.withGallery": "Endstand · {n} Bilder",
- "final.heartsHint": "Herzen gibt's am Handy"
+ "final.heartsHint": "Herzen gibt's am Handy",
+ "card.blitzmerker.title": "Blitzmerker",
+ "card.blitzmerker.big": "{s} s",
+ "card.blitzmerker.text": "bis zum Treffer",
+ "card.raetselkunst.title": "Rätselkunst",
+ "card.raetselkunst.big": "0 von {total}",
+ "card.raetselkunst.text": "haben das Bild erkannt",
+ "card.tippfinger.title": "Tippfinger",
+ "card.tippfinger.big": "{n}",
+ "card.tippfinger.text": "falsche Tipps",
+ "wall.title": "Die Bilder",
+ "wall.best": "Lieblingsbild"
 }

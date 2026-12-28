@@ -2,6 +2,14 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.79.0
+
+- **Neue Siegerehrung in allen Spielen mit Treppchen:** Die Plätze erscheinen von hinten, dann kommen Platz 3, Platz 2, ein Trommelwirbel und der Sieger. Alle Punkte sind jetzt gut lesbar, auch ab Platz 4. Bei Gleichstand teilt ihr euch eine Stufe
+- **Statistik-Karten:** Bei Mic Drop, Montagsmaler, Hochstapler und Cash Out or Crash Out gibt es Auszeichnungen wie „Guter Riecher“, „Blitzmerker“, „Pokerface“ oder „Haarscharf“. Sie knallen groß ins Bild, wenn die Person dran ist
+- **Mic Drop: Antworten nachlesen:** Am Ende könnt ihr auf dem Handy alle Antworten noch einmal lesen und Herzen vergeben. Die meisten Herzen machen eine Antwort zur „Antwort des Abends“
+- **Montagsmaler:** Treppchen, Bilder und Karten stehen zusammen auf einem Bildschirm. Bei mehr als 10 Bildern blättert der Fernseher weiter, das Bild mit den meisten Herzen wird „Lieblingsbild“
+- **Das Handy verrät nichts mehr:** Euren Platz seht ihr dort erst, wenn der Sieger am Fernseher steht. Wer es eilig hat: Der VIP kann die Enthüllung überspringen
+
 ## 0.78.2
 
 - **Cash Out or Crash Out:** Die Linie mit dem Höchststand ist wieder die ganze Runde zu sehen, auch wenn alle raus sind

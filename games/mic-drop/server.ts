@@ -6,7 +6,7 @@
  */
 
 import { votersSeconds } from './timing';
-import { INPUT_GRACE, Scores, cleanText, deckByStufe, ownQuestionsPhase, pick, shuffle, splitEvenly, stufeOf, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
+import { INPUT_GRACE, Scores, cleanText, deckByStufe, ownQuestionsPhase, pick, pickCards, placeOf, shuffle, splitEvenly, stufeOf, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
 
 interface Prompt extends ContentItem {
   id: string;
@@ -16,6 +16,8 @@ interface Prompt extends ContentItem {
 
 const DUEL_LIMIT = 12;
 const LAST_CHANCE = 5;
+/** So viele Antworten je Frage bleiben am Ende zum Nachlesen (bei großen Gruppen die mit den meisten Stimmen) */
+const ARCHIVE_MAX = 12;
 const MAX_LEN = 60;
 const T = { answerDuel: 80, answerSingle: 55, vote: 20, heat: 25, finalVote: 30 };
 /** Sekunden, in denen zuerst nur die Frage zu sehen ist, bevor die Antworten kommen */
@@ -74,6 +76,15 @@ export default {
     let eligibleVoters = new Set<string>();
     let onVotesComplete: (() => void) | null = null;
     let roundStart: Record<string, number> = {};
+    /** Alle Fragen des Abends mit ihren Antworten: am Ende zum Nachlesen und für die Herzen */
+    const archive: { prompt: string; answers: { text: string; authorId: string }[] }[] = [];
+    /** Herzen je Antwort (fortlaufend über alle Fragen nummeriert) */
+    const hearts = new Map<number, Set<string>>();
+    let done = false;
+    /** für die Statistik-Karten: Stimme → Autor, Stimmen für die Siegerantwort, bestes Ergebnis je Autor */
+    const fanOf = new Map<string, Map<string, number>>();
+    const goodNose = new Map<string, number>();
+    const bestHit = new Map<string, { n: number; total: number }>();
     let answerDeadline = 0;
     let answerDuration = 0;
     let answering = false;
@@ -313,6 +324,63 @@ export default {
       return out;
     }
 
+    /** Ergebnis einer Abstimmung für Nachlese und Statistik merken (nur Stimmen von Mitspielern zählen) */
+    function remember(prompt: string, rows: { text: string | null; authorId: string; voters: string[] }[], winnerId: string | null) {
+      const answered = rows.filter((r) => r.text).map((r) => ({ text: r.text!, authorId: r.authorId, votes: r.voters.length }));
+      if (answered.length) archive.push({ prompt, answers: answered.sort((x, y) => y.votes - x.votes).slice(0, ARCHIVE_MAX).map(({ text, authorId }) => ({ text, authorId })) });
+      const all = rows.flatMap((r) => r.voters.map((voter) => ({ voter, authorId: r.authorId })));
+      for (const { voter, authorId } of all) {
+        const m = fanOf.get(voter) ?? new Map<string, number>();
+        m.set(authorId, (m.get(authorId) ?? 0) + 1);
+        fanOf.set(voter, m);
+        if (authorId === winnerId) goodNose.set(voter, (goodNose.get(voter) ?? 0) + 1);
+      }
+      for (const r of rows) {
+        const total = all.filter((v) => v.voter !== r.authorId).length;
+        const old = bestHit.get(r.authorId);
+        if (total >= 2 && r.voters.length && (!old || r.voters.length / total > old.n / old.total || (r.voters.length / total === old.n / old.total && total > old.total))) {
+          bestHit.set(r.authorId, { n: r.voters.length, total });
+        }
+      }
+    }
+
+    /** Statistik-Karten für den Endbildschirm */
+    function statCards() {
+      const fans = [...fanOf].map(([playerId, m]) => {
+        const [star, n] = [...m].sort((a, b) => b[1] - a[1])[0];
+        return { playerId, value: n, vars: { n, name: ctx.player(star)?.name ?? '?' } };
+      });
+      return pickCards([
+        { id: 'volltreffer', list: [...bestHit].filter(([, h]) => h.n >= 2 && h.n / h.total >= 0.6).map(([playerId, h]) => ({ playerId, value: h.n / h.total + h.total / 1000, vars: { n: h.n, total: h.total } })) },
+        { id: 'riecher', list: [...goodNose].filter(([, n]) => n >= 2).map(([playerId, n]) => ({ playerId, value: n, vars: { n } })) },
+        { id: 'fan', list: fans.filter((f) => f.value >= 2) },
+      ], scores.ranking(), 3);
+    }
+
+    const flatAnswers = () => archive.flatMap((q) => q.answers);
+    const heartCounts = () => flatAnswers().map((_, i) => hearts.get(i)?.size ?? 0);
+
+    function onHeart(id: string, i: number, on: boolean) {
+      const a = flatAnswers()[i];
+      if (!done || !Number.isInteger(i) || !a || a.authorId === id) return;
+      const set = hearts.get(i) ?? new Set<string>();
+      if (on) set.add(id);
+      else set.delete(id);
+      hearts.set(i, set);
+      ctx.stream({ g: 'hearts', h: heartCounts() }, { phones: true });
+      ctx.setPlayerView(id, finalPhone(id)); // damit die eigenen Herzen ein Neuladen überstehen
+    }
+
+    /** Endstand am Handy: Platz, alle Antworten und die eigenen Herzen */
+    function finalPhone(id: string) {
+      const ranking = scores.ranking();
+      const score = isPlayer(id) ? scores.get(id) : 0;
+      return {
+        screen: 'finalMe', player: isPlayer(id), score, place: placeOf(ranking, score), of: ranking.length,
+        archive, hearts: heartCounts(), mine: flatAnswers().map((_, i) => !!hearts.get(i)?.has(id)),
+      };
+    }
+
     /* ---------- Duelle ---------- */
 
     /** Zufällige Reihenfolge, in der möglichst niemand zweimal direkt nacheinander dran ist (ab 5 Spielern immer möglich) */
@@ -364,6 +432,7 @@ export default {
       const bonusB = winner === 'b' ? (sweep ? POINTS.sweep * mult : 0) + (!a.text ? POINTS.vote * mult : 0) : 0;
       scores.add(a.authorId, pa + bonusA);
       scores.add(b.authorId, pb + bonusB);
+      remember(prompt, [{ ...a, voters: ra.players }, { ...b, voters: rb.players }], winner === 'a' ? a.authorId : winner === 'b' ? b.authorId : null);
       ctx.setHostView({
         screen: 'duelResult', round, totalRounds, mult, prompt, n: i + 1, total: pids.length, winner, sweep: !!sweep,
         a: { text: a.text, authorId: a.authorId, voters: ra.players, audience: ra.audience.length, points: pa + bonusA },
@@ -405,6 +474,7 @@ export default {
       }).sort((x, y) => y.points - x.points);
       const winnerId = rows[0] && rows[0].points > 0 ? rows[0].authorId : null;
       rows.forEach((r) => scores.add(r.authorId, r.points + (champion && r.authorId === winnerId ? POINTS.champion * mult : 0)));
+      remember(prompt, rows, winnerId);
       if (champion && rows[0] && winnerId) rows[0].points += POINTS.champion * mult;
       ctx.setHostView({ screen: 'multiResult', round, totalRounds, mult, prompt, rows, winnerId, crowd: members().length });
       for (const r of rows) ctx.setPlayerView(r.authorId, { screen: 'duelOutcome', won: r.authorId === winnerId, points: r.points, sweep: false, text: r.text, total: scores.get(r.authorId) });
@@ -464,12 +534,19 @@ export default {
 
     function showScores() {
       const last = round >= totalRounds;
-      ctx.setHostView({ screen: last ? 'final' : 'scores', round, totalRounds, before: roundStart, after: scores.snapshot(), ranking: scores.ranking() });
       const ranking = scores.ranking();
-      ctx.setAllPlayerViews((p) => ({ screen: last ? 'finalMe' : 'scoresMe', score: scores.get(p.id), place: ranking.findIndex((r) => r.playerId === p.id) + 1, of: ranking.length }));
+      if (last) {
+        done = true;
+        ctx.setHostView({ screen: 'final', ranking, archive, hearts: heartCounts() });
+        ctx.setAllPlayerViews((p) => finalPhone(p.id));
+        ctx.setAudienceView((a) => finalPhone(a.id));
+        ctx.finish(ranking, { kind: 'podium', cards: statCards() });
+        return;
+      }
+      ctx.setHostView({ screen: 'scores', round, totalRounds, before: roundStart, after: scores.snapshot(), ranking });
+      ctx.setAllPlayerViews((p) => ({ screen: 'scoresMe', score: scores.get(p.id), place: placeOf(ranking, scores.get(p.id)), of: ranking.length }));
       ctx.setAudienceView({ screen: 'lookAtTv' });
-      if (last) ctx.finish(ranking);
-      else ctx.after(9, startRound);
+      ctx.after(9, startRound);
     }
 
     return {
@@ -485,14 +562,16 @@ export default {
           if (assigned.get(id)?.includes(pid) && (!answerOf(id, pid) || editing.get(id) === pid)) drafts.set(`${id}|${pid}`, String(action.text ?? '').slice(0, 200));
         }
         else if (action.type === 'vote') onVote(id, action.choice);
+        else if (action.type === 'heart') onHeart(id, Number(action.i), action.on !== false);
       },
       onAudienceJoin(id) {
-        ctx.setPlayerView(id, { screen: 'audienceWait' });
+        ctx.setPlayerView(id, done ? finalPhone(id) : { screen: 'audienceWait' });
       },
       bot(id, view) {
         if (view.screen === 'ownQuestions') return own.bot(id, view);
         if (view.screen === 'answer') return { type: 'answer', promptId: view.promptId, text: pick(BOT_ANSWERS[ctx.lang] ?? BOT_ANSWERS.en) };
         if (view.screen === 'vote' && !view.selected && view.options?.length) return { type: 'vote', choice: pick(view.options as { id: string }[]).id };
+        if (view.screen === 'finalMe' && Math.random() < 0.5) return { type: 'heart', i: Math.floor(Math.random() * flatAnswers().length) };
         void id;
         return null;
       },

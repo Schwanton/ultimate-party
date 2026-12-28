@@ -325,7 +325,7 @@ export default {
         screen: 'finalMe', mode, victory, score: scores.get(p.id), kills: kills.get(p.id) ?? 0,
         place: ranking.filter((x) => x.score > scores.get(p.id)).length + 1, of: ranking.length,
       }));
-      ctx.finish(ranking);
+      ctx.finish(ranking, { kind: 'podium' });
     }
 
     function stream() {

@@ -366,7 +366,7 @@ export default {
         phase = 'final';
         ctx.setHostView({ screen: 'final', ranking: scores.ranking(), before: roundStart, after: scores.snapshot() });
       }
-      ctx.finish(scores.ranking());
+      ctx.finish(scores.ranking(), { kind: 'podium' });
     }
 
     /* ---------- Bots ---------- */

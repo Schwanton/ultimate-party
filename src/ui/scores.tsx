@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { PlayerInfo } from '@up/sdk';
-import { Avatar, Crown } from './Avatar';
-import { Confetti } from './layout';
+import { Avatar } from './Avatar';
 import { sfx } from './sound';
 
 /**
@@ -92,56 +91,5 @@ export function Scoreboard({ rows, max = 8 }: { rows: ScoreRow[]; max?: number }
       })}
       {sorted.length > max && <li className="faint" style={{ textAlign: 'center', fontSize: 16 }}>+ {sorted.length - max}</li>}
     </ol>
-  );
-}
-
-/** Siegerehrung mit Podest und Konfetti. */
-export function Podium({ ranking, player, pointsLabel }: { ranking: { playerId: string; score: number }[]; player: (id: string) => PlayerInfo | undefined; pointsLabel: string }) {
-  useEffect(() => {
-    sfx.play('drumroll');
-    const t = setTimeout(() => sfx.play('fanfare'), 1700);
-    return () => clearTimeout(t);
-  }, []);
-  const top = ranking.slice(0, 3);
-  const order = [1, 0, 2].filter((i) => top[i]);
-  const heights = [220, 160, 120];
-  const colors = ['var(--yellow)', '#C9C6DD', '#E59A5C'];
-  const rest = ranking.slice(3, 9);
-  return (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 18 }}>
-      <Confetti pieces={36} loop silent />
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 24 }}>
-        {order.map((i) => {
-          const e = top[i];
-          const p = player(e.playerId);
-          if (!p) return null;
-          return (
-            <div key={e.playerId} style={{ width: 220, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, animation: `upSlideUp .7s ease-out ${(0.5 + (2 - i) * 0.6).toFixed(1)}s both` }}>
-              <div style={{ position: 'relative' }}>
-                <Avatar player={p} size={i === 0 ? 120 : 92} />
-                {i === 0 && <Crown size={52} style={{ position: 'absolute', top: -34, left: 34 }} />}
-              </div>
-              <span className="display" style={{ fontSize: i === 0 ? 30 : 24, fontWeight: 800 }}>{p.name}</span>
-              <div style={{ width: '100%', height: heights[i], borderRadius: '20px 20px 0 0', background: colors[i], color: '#110D24', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 14, gap: 4 }}>
-                <span className="display" style={{ fontSize: 44, fontWeight: 800 }}>{i + 1}</span>
-                <span style={{ fontSize: 18, fontWeight: 700 }}>{e.score} {pointsLabel}</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      {rest.length > 0 && (
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }} className="anim-fade">
-          {rest.map((e, i) => {
-            const p = player(e.playerId);
-            return p ? (
-              <span key={e.playerId} className="up-chip" style={{ fontSize: 16 }}>
-                {i + 4}. <Avatar player={p} size={28} flat /> <b>{p.name}</b> {e.score}
-              </span>
-            ) : null;
-          })}
-        </div>
-      )}
-    </div>
   );
 }

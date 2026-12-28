@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import type { ControllerViewProps, GameClientModule, HostViewProps, PlayerInfo, Translate } from '@up/sdk';
-import { Confetti, PhoneTimer, PhoneWait, Podium, HostTimer, useServerNow, useStream } from '@up/ui';
+import { PhoneTimer, PhoneWait, Podium, HostTimer, useServerNow, useStream } from '@up/ui';
 import { placeProblem, routeFor, type Kind, type Rock, type ZoneKind } from './engine';
 
 /* ================= Farben und Formen ================= */
@@ -702,9 +702,7 @@ function HostFinal({ view, t, player }: HostViewProps) {
   const rows: any[] = view.rows;
   return (
     <Stage>
-      <Confetti />
-      <Title text={t('final.winner', { name: player(rows[0]?.id)?.name ?? '?' })} />
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ flex: 1, minHeight: 0, marginTop: 62, display: 'flex' }}>
         <Podium ranking={rows.map((r) => ({ playerId: r.id, score: r.kills }))} player={player} pointsLabel={t('game.kills')} />
       </div>
     </Stage>

@@ -5,6 +5,7 @@ import { guessLang, useT } from '../i18n';
 import { clientGame } from '../registry';
 import { Avatar, Logo, useKeepAwake, vibrate } from '../ui';
 import { OlympiaPhone, olympiaRunning } from './Olympia';
+import { useFinaleRunning } from './finale';
 import { PhoneIntro, PhoneLobby, listGames } from './PhoneLobby';
 import { PauseIcon, PhonePause, PlayIcon } from './Pause';
 
@@ -147,8 +148,20 @@ function InRoom() {
     lastScreen.current = key;
   }, [s.view]);
 
+  // Enthüllung am Spielende: Das Handy verrät den Platz erst, wenn der Sieger am TV steht
+  const secret = useFinaleRunning(room, 'winner') && !room.finale?.known;
+  const revealing = useFinaleRunning(room, 'total');
+
   let content;
-  if (room.phase === 'game' && room.gameId) {
+  if (secret) {
+    content = (
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18, textAlign: 'center' }}>
+        <Avatar player={me} size={120} />
+        <h1 style={{ fontSize: 32, lineHeight: 1.15 }}>{t('finale.look')}</h1>
+        <p className="muted" style={{ fontSize: 18, lineHeight: 1.35 }}>{t('finale.lookText')}</p>
+      </div>
+    );
+  } else if (room.phase === 'game' && room.gameId) {
     const Controller = clientGame(room.gameId)?.client.Controller;
     content = s.view && Controller ? (
       <Controller key={room.gameId} view={s.view} room={room} me={me} t={t} player={player} send={send} />
@@ -181,7 +194,10 @@ function InRoom() {
       {room.phase === 'game' && room.finished && olympiaRunning(room) && (
         <p className="muted" style={{ textAlign: 'center' }}>{t('olympia.medalsSoonPhone')}</p>
       )}
-      {room.phase === 'game' && room.finished && !olympiaRunning(room) && (
+      {room.phase === 'game' && room.finished && !olympiaRunning(room) && revealing && isVip && (
+        <button className="up-btn ghost full" onClick={() => net.send('finale:skip')}>{t('finale.skip')}</button>
+      )}
+      {room.phase === 'game' && room.finished && !olympiaRunning(room) && !revealing && (
         isVip ? (
           <div style={{ display: 'flex', gap: 10 }} className="anim-up">
             <button className="up-btn full" onClick={() => net.request('start')}>{t('game.again')}</button>

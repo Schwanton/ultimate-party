@@ -247,7 +247,7 @@ export default {
       roundStart = scores.snapshot();
       ctx.setAllPlayerViews((p) => ({ screen: final ? 'finalMe' : 'scoresMe', score: scores.get(p.id), place: ranking.filter((r) => r.score > scores.get(p.id)).length + 1, of: ranking.length }));
       ctx.setAudienceView({ screen: 'lookAtTv' });
-      if (final) ctx.finish(ranking);
+      if (final) ctx.finish(ranking, { kind: 'podium' });
       else ctx.after(7, () => {
         round--;
         next();

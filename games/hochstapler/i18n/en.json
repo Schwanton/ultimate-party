@@ -87,5 +87,17 @@
   "me.allGames": "All games over!",
   "me.wasFaker": "You were undercover {n}×.",
   "tally.allGames": "Results across {n} games",
-  "tally.game": "Game {n}"
+  "tally.game": "Game {n}",
+  "card.pokerface.title": "Poker face",
+  "card.pokerface.big": "{n} rounds",
+  "card.pokerface.text": "without being caught",
+  "card.spuernase.title": "Good detective",
+  "card.spuernase.big": "{n} of {total}",
+  "card.spuernase.text": "votes were right",
+  "card.faehrte.title": "Red herring",
+  "card.faehrte.big": "{n} times",
+  "card.faehrte.text": "wrongly suspected",
+  "card.holzweg.title": "Barking up the wrong tree",
+  "card.holzweg.big": "0 of {total}",
+  "card.holzweg.text": "guesses were right"
 }

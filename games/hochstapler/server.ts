@@ -10,7 +10,7 @@
  * (je Spiel ein neuer, zufälliger Hochstapler; Punkte über alle Spiele, Auszählung ganz am Ende).
  */
 
-import { Scores, pick, shuffle, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
+import { Scores, pick, pickCards, shuffle, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
 
 type Category = 'hands' | 'number' | 'point';
 type Outcome = 'caught' | 'wrong' | 'none';
@@ -256,8 +256,34 @@ export default {
       });
       ctx.after(tallyMs / 1000, () => {
         ctx.setHostView({ screen: 'final', ranking });
-        ctx.finish(ranking);
+        // Plätze und Punkte standen schon in der Auszählung – die Handys müssen nichts mehr verheimlichen
+        ctx.finish(ranking, { kind: 'podium', known: true, cards: statCards(ranking) });
       });
+    }
+
+    /** Statistik-Karten für den Endbildschirm */
+    function statCards(ranking: ReturnType<Scores['ranking']>) {
+      const stats = ids.map((id) => {
+        let hidden = 0, hits = 0, tips = 0, blamed = 0;
+        for (const g of games) {
+          const faker = g.fakers.includes(id);
+          if (faker) hidden = Math.max(hidden, id in g.caughtIn ? g.caughtIn[id] - 1 : g.rounds.length);
+          for (const r of g.rounds) {
+            if (!faker && r.votes[id]) {
+              tips++;
+              if (g.fakers.includes(r.votes[id])) hits++;
+            }
+            if (!faker) blamed += Object.values(r.votes).filter((v) => v === id).length;
+          }
+        }
+        return { id, hidden, hits, tips, blamed };
+      });
+      return pickCards([
+        { id: 'pokerface', list: stats.filter((s) => s.hidden >= 2).map((s) => ({ playerId: s.id, value: s.hidden, vars: { n: s.hidden } })) },
+        { id: 'spuernase', list: stats.filter((s) => s.tips >= 2 && s.hits >= 1 && s.hits * 2 >= s.tips).map((s) => ({ playerId: s.id, value: s.hits, vars: { n: s.hits, total: s.tips } })) },
+        { id: 'faehrte', list: stats.filter((s) => s.blamed >= 2).map((s) => ({ playerId: s.id, value: s.blamed, vars: { n: s.blamed } })) },
+        { id: 'holzweg', list: stats.filter((s) => s.tips >= 2 && s.hits === 0).map((s) => ({ playerId: s.id, value: s.tips, vars: { total: s.tips } })) },
+      ], ranking);
     }
 
     return {

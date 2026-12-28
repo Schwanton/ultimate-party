@@ -87,5 +87,17 @@
   "me.allGames": "Alle Spiele vorbei!",
   "me.wasFaker": "Du warst {n}× Hochstapler.",
   "tally.allGames": "Auszählung über {n} Spiele",
-  "tally.game": "Spiel {n}"
+  "tally.game": "Spiel {n}",
+  "card.pokerface.title": "Pokerface",
+  "card.pokerface.big": "{n} Runden",
+  "card.pokerface.text": "unentdeckt geblieben",
+  "card.spuernase.title": "Spürnase",
+  "card.spuernase.big": "{n} von {total}",
+  "card.spuernase.text": "Stimmen waren richtig",
+  "card.faehrte.title": "Falsche Fährte",
+  "card.faehrte.big": "{n}-mal",
+  "card.faehrte.text": "zu Unrecht verdächtigt",
+  "card.holzweg.title": "Auf dem Holzweg",
+  "card.holzweg.big": "0 von {total}",
+  "card.holzweg.text": "Tipps waren richtig"
 }

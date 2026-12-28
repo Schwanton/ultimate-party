@@ -51,5 +51,20 @@
   "me.score": "{n} Punkte",
   "audience.wait": "Du bist im Publikum. Gleich darfst du mit abstimmen!",
   "lookAtTv": "Schau auf den Fernseher.",
-  "vote.soon": "Gleich kommen die Antworten …"
+  "vote.soon": "Gleich kommen die Antworten …",
+  "card.volltreffer.title": "Volltreffer",
+  "card.volltreffer.big": "{n} von {total}",
+  "card.volltreffer.text": "Stimmen für eine Antwort",
+  "card.riecher.title": "Guter Riecher",
+  "card.riecher.big": "{n}-mal",
+  "card.riecher.text": "die Siegerantwort gewählt",
+  "card.fan.title": "Größter Fan",
+  "card.fan.big": "{n}-mal",
+  "card.fan.text": "für {name} gestimmt",
+  "wall.title": "Die Antworten",
+  "wall.hint": "Herzen gibt’s am Handy",
+  "wall.best": "Antwort des Abends",
+  "wall.phoneText": "Gib deinen Lieblingen ein Herz. Die meisten Herzen gewinnen „Antwort des Abends“.",
+  "wall.heart": "Herz geben",
+  "wall.own": "deine"
 }

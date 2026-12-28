@@ -111,7 +111,7 @@ function Host(props: HostViewProps) {
         <>
           <HostHeader title={t('title')} color={PINK} info={t('final.title')} />
           <div style={{ flex: 1, display: 'flex', gap: 36, alignItems: 'center', minHeight: 0 }}>
-            <div style={{ flex: 1, minWidth: 0 }}><Podium ranking={view.ranking} player={player} pointsLabel={t('common.points')} /></div>
+            <div style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', display: 'flex' }}><Podium stacked ranking={view.ranking} player={player} pointsLabel={t('common.points')} /></div>
             {view.master && (
               <div className="anim-pop" style={{ width: 300, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '22px 18px', borderRadius: 26, background: 'var(--surface)', boxShadow: `0 8px 0 ${PINK}`, textAlign: 'center', animationDelay: '1.4s' }}>
                 <span style={{ fontSize: 46 }} aria-hidden="true">🥸</span>

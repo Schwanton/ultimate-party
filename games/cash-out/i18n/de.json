@@ -63,5 +63,17 @@
  "panel.gone": "weg",
  "panel.best": "Beste Ausstiege",
  "panel.double": "doppelt",
- "bet.noMoney": "Du hast gerade kein eigenes Geld und spielst mit den {n} Gratis-Punkten."
+ "bet.noMoney": "Du hast gerade kein eigenes Geld und spielst mit den {n} Gratis-Punkten.",
+ "card.nerven.title": "Nerven aus Stahl",
+ "card.nerven.big": "{m}",
+ "card.nerven.text": "beim Aussteigen",
+ "card.haarscharf.title": "Haarscharf",
+ "card.haarscharf.big": "{gap}",
+ "card.haarscharf.text": "vor dem Crash ausgestiegen",
+ "card.risiko.title": "Volles Risiko",
+ "card.risiko.big": "{n}-mal",
+ "card.risiko.text": "alles gesetzt",
+ "card.bruchpilot.title": "Bruchpilot",
+ "card.bruchpilot.big": "{n} von {total}",
+ "card.bruchpilot.text": "Runden gecrasht"
 }

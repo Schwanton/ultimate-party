@@ -398,7 +398,7 @@ export default {
       rs.forEach((r, i) => { ps.get(r.id)!.place = i + 1; });
       hostView(true);
       sendPhones(true);
-      ctx.finish(rs.map((r) => ({ playerId: r.id, score: r.kills })));
+      ctx.finish(rs.map((r) => ({ playerId: r.id, score: r.kills })), { kind: 'podium' });
     }
 
     /* ---------- Bots ---------- */

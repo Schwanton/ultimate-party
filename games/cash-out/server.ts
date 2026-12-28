@@ -10,7 +10,7 @@
  * Modi: open (man sieht, wer aussteigt), half (nur, dass jemand aussteigt), secret (nichts).
  */
 
-import { Scores, type GameContext, type GameServerModule } from '@up/sdk';
+import { localNumber, pickCards, Scores, type GameContext, type GameServerModule } from '@up/sdk';
 import { crashTime as rollCrashTime, crashTimeRisk, floor2, multAt, newSeed } from './curve';
 import { tallyDuration, type TallyData } from './tally';
 
@@ -191,8 +191,28 @@ export default {
           screen: 'finalMe', score: money.get(p.id), place: ranking.filter((r) => r.score > money.get(p.id)).length + 1, of: ranking.length,
           extra: extraSum.get(p.id) ?? 0,
         }));
-        ctx.finish(ranking);
+        // Der Sieger steht nach der Auszählung schon fest: jetzt kommen nur noch die Statistik-Karten
+        ctx.finish(ranking, { kind: 'cards', known: true, cards: statCards(ranking) });
       });
+    }
+
+    /** Statistik-Karten für den Endbildschirm */
+    function statCards(ranking: ReturnType<Scores['ranking']>) {
+      const x = (n: number) => `${localNumber(n, ctx.lang, 2)}×`;
+      const stats = ids.map((id) => {
+        const outs = tally.rounds.filter((r) => r.cm?.[id] != null).map((r) => ({ m: r.cm![id], crash: r.crashAt, gap: Math.max(0, r.crashAt - r.cm![id]) }));
+        return {
+          id, outs, best: Math.max(0, ...outs.map((o) => o.m)), close: [...outs].sort((a, b) => a.gap - b.gap)[0],
+          allIn: tally.rounds.filter((r) => r.pct?.[id] === 100).length, crashed: tally.rounds.length - outs.length,
+        };
+      });
+      const total = tally.rounds.length;
+      return pickCards([
+        { id: 'haarscharf', list: stats.filter((s) => s.close && s.close.gap <= 0.3).map((s) => ({ playerId: s.id, value: 1 / (s.close.gap + 0.01), vars: { gap: s.close.gap < 0.01 ? `< ${x(0.01)}` : x(s.close.gap) } })) },
+        { id: 'nerven', list: stats.filter((s) => s.best >= 2).map((s) => ({ playerId: s.id, value: s.best, vars: { m: x(s.best) } })) },
+        { id: 'risiko', list: stats.filter((s) => s.allIn >= 2).map((s) => ({ playerId: s.id, value: s.allIn, vars: { n: s.allIn } })) },
+        { id: 'bruchpilot', list: stats.filter((s) => s.crashed >= 2).map((s) => ({ playerId: s.id, value: s.crashed, vars: { n: s.crashed, total } })) },
+      ], ranking);
     }
 
     function cashOut(id: string) {

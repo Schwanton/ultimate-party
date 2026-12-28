@@ -11,6 +11,8 @@
  * Ausführliche Anleitung: docs/SPIELE-ENTWICKELN.md
  */
 
+import type { FinaleInfo, FinaleOptions } from './finale';
+
 export const SDK_VERSION = 1;
 
 /** Nachfrist (Sekunden) für Eingabephasen: so lange nach Ablauf werden Entwürfe noch angenommen. */
@@ -241,8 +243,12 @@ export interface GameContext {
   /** Alle laufenden Timer abbrechen */
   clearTimers(): void;
 
-  /** Spiel ist fertig: Rangliste melden (wird für den Olympia-Modus genutzt). */
-  finish(ranking: RankingEntry[]): void;
+  /**
+   * Spiel ist fertig: Rangliste melden (auch für den Olympia-Modus).
+   * Mit `finale` läuft der Endbildschirm als Enthüllung: <Podium> (bzw. <FinaleCards>) am TV zeigt Plätze und
+   * Statistik-Karten nacheinander, die Handys verraten bis zum Sieger nichts. Siehe docs/SPIELE-ENTWICKELN.md.
+   */
+  finish(ranking: RankingEntry[], finale?: FinaleOptions): void;
 
   /** Geheime Einstellung lesen (siehe manifest.secrets) – nur auf dem Server */
   secret(id: string): string | undefined;
@@ -286,6 +292,8 @@ export interface RoomSnapshot {
   gameId: string | null;
   selectedGameId: string | null;
   finished: boolean;
+  /** Enthüllung am Spielende (null = keine) */
+  finale?: FinaleInfo | null;
   settings: RoomSettings;
   joinUrl: string;
   dev: boolean;

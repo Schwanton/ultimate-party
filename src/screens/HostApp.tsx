@@ -11,6 +11,7 @@ import { UpdateBanner } from './Update';
 import { GameCover, GameLibrary, HeartCount, fitOf, gameDesc, gameName, gameTags, playersLabel } from './GameLibrary';
 import { HostVoteBoard, PickModeSwitch, PickedBadge, SlotReel, VoteOptions, pickModeOf, useRoll } from './PickMode';
 import { OlympiaGameBadge, OlympiaHost, OlympiaSetup, olympiaRunning } from './Olympia';
+import { useFinaleRunning } from './finale';
 import { HostPause, PauseIcon, PlayIcon } from './Pause';
 
 async function connectHost() {
@@ -187,6 +188,12 @@ function GameMenu({ finished, vip }: { finished: boolean; vip?: PlayerInfo }) {
   const s = useNet();
   const t = useT(s.room!.lang);
   const [open, setOpen] = useState<false | 'menu' | 'end'>(false);
+  const revealing = useFinaleRunning(s.room!, 'total');
+  if (finished && revealing) {
+    return (
+      <button className="up-btn ghost small anim-fade" style={{ position: 'absolute', top: 34, right: 56, zIndex: 45 }} onClick={() => net.send('finale:skip')}>{t('finale.skip')}</button>
+    );
+  }
   if (finished) {
     return (
       <div className="anim-fade" style={{ position: 'absolute', top: 30, right: 56, zIndex: 45, display: 'flex', gap: 12, alignItems: 'center', background: 'var(--surface)', padding: '10px 12px 10px 20px', borderRadius: 22 }}>

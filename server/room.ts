@@ -12,6 +12,7 @@ import {
   OLYMPIA_MAX, OLYMPIA_MIN, cleanOlympiaSettings, makeTeams, olympiaAllowed, olympiaOptions, resolvePicks,
   scoreDiscipline, smallestTeam, standingsOf,
 } from '../sdk/olympia';
+import { finalePlan, type FinaleInfo } from '../sdk/finale';
 import { allGames, getGame, type LoadedGame } from './registry';
 import { BOOT_ID, DEV, QUIET, TIME_SCALE } from './config';
 import { getSecret, secretStatus, setSecret } from './secrets';
@@ -56,6 +57,8 @@ interface RunningGame {
   timers: Set<GameTimer>;
   finished: boolean;
   ranking: RankingEntry[] | null;
+  /** Enthüllung am Spielende */
+  finale: FinaleInfo | null;
   memberIds: Set<string>;
   /** Pause: Zeitpunkt (echte Zeit), seit wann pausiert ist; null = läuft */
   pausedAt: number | null;
@@ -549,7 +552,7 @@ export class Room {
     }
     players.forEach((p) => (p.info.role = 'player'));
     const g: RunningGame = {
-      id: m.id, loaded, server: null, hostView: null, timers: new Set(), finished: false, ranking: null, pausedAt: null, pausedBy: null, shift: 0,
+      id: m.id, loaded, server: null, hostView: null, timers: new Set(), finished: false, ranking: null, finale: null, pausedAt: null, pausedBy: null, shift: 0,
       memberIds: new Set([...players, ...(m.audience ? rest : [])].map((p) => p.info.id)),
     };
     this.game = g;
@@ -907,10 +910,12 @@ export class Room {
     d.status = 'done';
     this.updateStandings();
     // Kurz das Endergebnis des Spiels zeigen, dann Medaillen
+    // (nach einer Enthüllung bleibt der Endstand noch lange genug zum Lesen stehen)
     this.clearOlympiaTimer();
-    o.deadline = Date.now() + 6000 * TIME_SCALE;
-    o.duration = 6000 * TIME_SCALE;
-    this.olympiaTimer = setTimeout(() => { this.olympiaTimer = null; this.olympiaMedals(); }, 6000 * TIME_SCALE);
+    const ms = Math.max(6000, (this.game?.finale?.totalMs ?? 0) + 4500) * TIME_SCALE;
+    o.deadline = Date.now() + ms;
+    o.duration = ms;
+    this.olympiaTimer = setTimeout(() => { this.olympiaTimer = null; this.olympiaMedals(); }, ms);
   }
 
   /** Disziplin abgebrochen (Spiel beendet oder abgestürzt): ohne Medaillen weiter */
@@ -996,6 +1001,14 @@ export class Room {
     const g = this.game;
     if (!g || !g.server || !g.memberIds.has(playerId) || g.pausedAt !== null) return;
     this.safe(() => g.server?.onAction(playerId, action));
+  }
+
+  /** Enthüllung am Spielende überspringen (VIP oder TV): alles steht sofort da */
+  skipFinale() {
+    const f = this.game?.finale;
+    if (!f || f.skipped) return;
+    this.game!.finale = { ...f, skipped: true };
+    this.touch();
   }
 
   /** Spiel anhalten oder fortsetzen (VIP oder TV). Geplante Abläufe des Spiels warten, die Spiel-Uhr steht. */
@@ -1154,10 +1167,20 @@ export class Room {
         g.timers.forEach((t) => t.handle && clearTimeout(t.handle));
         g.timers.clear();
       },
-      finish(ranking) {
+      finish(ranking, finale) {
         if (!alive()) return;
         g.finished = true;
         g.ranking = ranking;
+        if (finale) {
+          const kind = finale.kind ?? 'podium';
+          const cards = finale.cards ?? [];
+          const fast = room.olympia?.phase === 'playing';
+          const plan = finalePlan(ranking, cards, kind, fast);
+          g.finale = {
+            kind, cards, ranking, fast, known: !!finale.known, startAt: Date.now(),
+            winnerMs: plan.winnerAt * 1000, totalMs: plan.total * 1000, skipped: false,
+          };
+        }
         room.results.push({ gameId: g.id, ranking });
         room.olympiaGameFinished(g.id, ranking);
         room.touch();
@@ -1283,6 +1306,7 @@ export class Room {
       gameId: this.game?.id ?? null,
       selectedGameId: this.selectedGameId,
       finished: !!this.game?.finished,
+      finale: this.game?.finale ?? null,
       settings: this.settings,
       joinUrl: this.joinUrl,
       dev: DEV,

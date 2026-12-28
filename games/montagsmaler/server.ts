@@ -6,7 +6,7 @@
  * Views, der gerade entstehende Strich geht per ctx.stream an TV und alle Handys.
  */
 
-import { Scores, levenshtein, normalizeAnswer, pick, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
+import { localNumber, pickCards, Scores, levenshtein, normalizeAnswer, pick, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
 
 interface Word extends ContentItem {
   id: string;
@@ -102,6 +102,10 @@ export default {
     const lastEmoteAt = new Map<string, number>();
     let emoteFlush: ReturnType<typeof setTimeout> | null = null;
     /** Herzen für die Bilder in der Galerie (Bild-Nummer → wer) */
+    /** für die Statistik-Karten */
+    const wrongTips = new Map<string, number>();
+    const fastest = new Map<string, number>();
+    const unsolved = new Map<string, number>();
     const hearts = new Map<number, Set<string>>();
     const heartCounts = () => gallery.map((_, i) => hearts.get(i)?.size ?? 0);
     let roundStartScores = scores.snapshot();
@@ -258,6 +262,9 @@ export default {
         word: word?.word ?? '?', strokes, drawerId: drawer, firstId: solved[0]?.id ?? null, firstMs: solved[0]?.ms ?? null,
         stolen: stolenBy, cheated: cheat,
       });
+      // Statistik: schnellster Treffer je Person, Bilder, die niemand erkannt hat
+      for (const s of solved) fastest.set(s.id, Math.min(fastest.get(s.id) ?? Infinity, s.ms));
+      if (!solved.length && !cheat && strokes.length) unsolved.set(drawer, Math.max(unsolved.get(drawer) ?? 0, guessers().length));
       phase = 'reveal';
       revealView = { drawerPoints, cheat };
       broadcast();
@@ -280,8 +287,17 @@ export default {
       phase = final ? 'final' : 'scores';
       broadcast();
       roundStartScores = scores.snapshot();
-      if (final) ctx.finish(scores.ranking());
+      if (final) ctx.finish(scores.ranking(), { kind: teamMode ? 'team' : 'podium', cards: statCards() });
       else ctx.after(T.scores, nextRound);
+    }
+
+    /** Statistik-Karten für den Endbildschirm */
+    function statCards() {
+      return pickCards([
+        { id: 'blitzmerker', list: [...fastest].map(([playerId, ms]) => ({ playerId, value: 1 / ms, vars: { s: localNumber(ms / 1000, ctx.lang, 1) } })) },
+        { id: 'raetselkunst', list: [...unsolved].filter(([, n]) => n >= 1).map(([playerId, n]) => ({ playerId, value: n, vars: { total: n } })) },
+        { id: 'tippfinger', list: [...wrongTips].filter(([, n]) => n >= 5).map(([playerId, n]) => ({ playerId, value: n, vars: { n } })) },
+      ], scores.ranking(), 3);
     }
 
     /** Ende: Endstand und Galerie zusammen auf einem Bildschirm (die Galerie bleibt stehen) */
@@ -325,6 +341,7 @@ export default {
         maybeEndEarly();
         return;
       }
+      wrongTips.set(id, (wrongTips.get(id) ?? 0) + 1);
       const close = g.some((x) => wordForms.some((w) => {
         if (x.length < 3) return false;
         const d = levenshtein(x, w);
@@ -433,7 +450,7 @@ export default {
           // Am Ende: alle Bilder aufs Handy – zum Ansehen, Speichern und Teilen
           const ranking = scores.ranking();
           return {
-            screen: 'gallery', ...base, final: phase === 'final', score: scores.get(id), place: ranking.findIndex((r) => r.playerId === id) + 1, of: ranking.length,
+            screen: 'gallery', ...base, final: phase === 'final', score: scores.get(id), place: ranking.filter((r) => r.score > scores.get(id)).length + 1, of: ranking.length,
             pics: gallery.map((g) => ({ word: g.word, strokes: g.strokes, drawerId: g.drawerId })),
             hearts: heartCounts(), mine: gallery.map((_, i) => !!hearts.get(i)?.has(id)),
           };

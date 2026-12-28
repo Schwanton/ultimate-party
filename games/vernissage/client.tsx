@@ -113,7 +113,7 @@ function Host(props: HostViewProps) {
         <>
           <HostHeader title={t('title')} color={YELLOW} info={t('final.title')} />
           <div style={{ flex: 1, display: 'flex', gap: 36, alignItems: 'center', minHeight: 0 }}>
-            <div style={{ flex: 1, minWidth: 0 }}><Podium ranking={view.ranking} player={player} pointsLabel={t('common.points')} /></div>
+            <div style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', display: 'flex' }}><Podium stacked ranking={view.ranking} player={player} pointsLabel={t('common.points')} /></div>
             {fav && fav.pics.length > 0 && (
               <div className="anim-pop" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, animationDelay: '1.2s' }}>
                 <span className="up-label" style={{ color: HEART }}>{t('fav.title')}</span>

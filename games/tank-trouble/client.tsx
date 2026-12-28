@@ -123,7 +123,7 @@ function Host(props: HostViewProps) {
               </h1>
             )}
             {view.victory && <Confetti />}
-            <Podium ranking={view.ranking} player={player} pointsLabel={t('common.points')} />
+            <Podium ranking={view.ranking} player={player} pointsLabel={t('common.points')} title={view.mode === 'kampagne' ? null : undefined} />
           </div>
         </Screen>
       );

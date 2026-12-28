@@ -63,5 +63,17 @@
  "panel.gone": "gone",
  "panel.best": "Best cash-outs",
  "panel.double": "double",
- "bet.noMoney": "You have no money of your own right now, so you play with the {n} free points."
+ "bet.noMoney": "You have no money of your own right now, so you play with the {n} free points.",
+ "card.nerven.title": "Nerves of steel",
+ "card.nerven.big": "{m}",
+ "card.nerven.text": "when cashing out",
+ "card.haarscharf.title": "Close call",
+ "card.haarscharf.big": "{gap}",
+ "card.haarscharf.text": "before the crash",
+ "card.risiko.title": "All in",
+ "card.risiko.big": "{n} times",
+ "card.risiko.text": "bet everything",
+ "card.bruchpilot.title": "Crash pilot",
+ "card.bruchpilot.big": "{n} of {total}",
+ "card.bruchpilot.text": "rounds crashed"
 }

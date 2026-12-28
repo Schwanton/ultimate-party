@@ -462,7 +462,6 @@ function Bets({ view, t, player }: HostViewProps) {
 
 export function Host(props: HostViewProps) {
   const { view, t, player } = props;
-  const name = (id: string) => player(id)?.name ?? '?';
   // Alle Bilder vorab laden, damit beim ersten Hüpfen nichts flackert
   useEffect(() => {
     for (const k of ['rosi', 'bert', 'gerti', 'goldie', 'wolke']) {
@@ -479,8 +478,7 @@ export function Host(props: HostViewProps) {
     screen = (
       <>
         <div style={{ position: 'absolute', inset: 0 }}><Village t={t} /><div style={{ position: 'absolute', inset: 0, background: 'rgba(16,6,46,.72)' }} /></div>
-        <h1 style={{ ...big(44, GOLD, { textShadow: `0 4px 0 ${INK}` }), position: 'relative' }}>{view.winners?.length > 1 ? t('final.shared', { names: view.winners.map(name).join(', ') }) : t('final')}</h1>
-        <div style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column' }}><Podium ranking={view.ranking} player={player} pointsLabel={t('leaves')} /></div>
+        <div style={{ position: 'relative', flex: 1, minHeight: 0, marginTop: 58, display: 'flex', flexDirection: 'column' }}><Podium ranking={view.ranking} player={player} pointsLabel={t('leaves')} /></div>
       </>
     );
   }
