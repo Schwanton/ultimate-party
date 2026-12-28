@@ -2,6 +2,11 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.91.3
+
+- **Hochstapler besser getarnt:** Der Hinweis „Du bist der Hochstapler“ sieht am Handy jetzt aus wie eine ganz normale Aufgabe, ohne violette Schrift. Lest eure Aufgabe also genau!
+- **Auch danach verrät das Handy nichts mehr:** Bei „JETZT!“, beim Abstimmen und nach jeder Runde sehen alle Handys gleich aus
+
 ## 0.91.2
 
 - **Fähnchen statt Textzeile:** „Hier hakt was“ ist am Handy jetzt ein kleines Fähnchen ganz oben, in der Lobby und nach dem Spiel

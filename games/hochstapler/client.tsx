@@ -438,8 +438,8 @@ function HostTally({ view, t, player }: HostViewProps) {
 /* ================= Handy ================= */
 
 /**
- * Aufgabe bzw. Hochstapler-Hinweis. Beide sehen von Weitem gleich aus (gleiche Farbe, gleiches Piktogramm),
- * damit niemand den Hochstapler am Handy erkennt.
+ * Aufgabe bzw. Hochstapler-Hinweis. Beide sind gleich aufgebaut (Farbe, Schrift, Textlänge, Satzanfang, Vibration):
+ * Der Hinweis steht wie eine normale Aufgabe da, damit niemand den Hochstapler am Handy erkennt.
  */
 function TaskScreen({ view, t }: ControllerViewProps) {
   const isFaker = view.screen === 'faker';
@@ -448,8 +448,8 @@ function TaskScreen({ view, t }: ControllerViewProps) {
   const go = view.go && view.goAt && now >= view.goAt;
   const toGo = view.goAt ? Math.ceil((view.goAt - now) / 1000) : 0;
   useEffect(() => {
-    if (go) vibrate(isFaker ? [120, 60, 120] : 150);
-  }, [go, isFaker]);
+    if (go) vibrate(150);
+  }, [go]);
   useEffect(() => {
     if (toGo > 0 && toGo <= 3) vibrate(40);
   }, [toGo]);
@@ -463,22 +463,10 @@ function TaskScreen({ view, t }: ControllerViewProps) {
         {!go && toGo > 3 && <SmallCount seconds={toGo} size={50} color={INK} />}
       </div>
       {!go && toGo > 0 && toGo <= 3 && <p key={toGo} className="display" style={{ fontSize: 110, fontWeight: 800, textAlign: 'center', lineHeight: 1, animation: 'upPop .5s ease-out both' }}>{toGo}</p>}
-      {go && <p className="display anim-pop" style={{ fontSize: 54, fontWeight: 800, textAlign: 'center', lineHeight: 1 }}>{isFaker ? t('go.fakerNow') : t('go.now')}</p>}
+      {go && <p className="display anim-pop" style={{ fontSize: 54, fontWeight: 800, textAlign: 'center', lineHeight: 1 }}>{t('go.now')}</p>}
       <div className="anim-pop" style={{ background: '#fff', borderRadius: 24, padding: 22, boxShadow: `0 8px 0 ${c.dark}`, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {isFaker ? (
-          <>
-            <h1 style={{ fontSize: 30, color: '#6B4FD1' }}>{t('faker.title')}</h1>
-            <p style={{ fontSize: 17, fontWeight: 500 }}>{t(`faker.${view.category}`)}</p>
-            <ol style={{ margin: 0, paddingLeft: 22, fontSize: 17, fontWeight: 700, lineHeight: 1.6 }}>
-              <li>{t('faker.step1')}</li><li>{t('faker.step2')}</li><li>{t('faker.step3')}</li>
-            </ol>
-          </>
-        ) : (
-          <>
-            <span className="up-label" style={{ color: '#6E6890' }}>{t('task.label')}</span>
-            <h1 style={{ fontSize: 28, lineHeight: 1.2 }}>{view.task}</h1>
-          </>
-        )}
+        <span className="up-label" style={{ color: '#6E6890' }}>{t('task.label')}</span>
+        <h1 style={{ fontSize: 28, lineHeight: 1.2 }}>{isFaker ? t(`faker.${view.category}`) : view.task}</h1>
       </div>
       <p style={{ textAlign: 'center', fontWeight: 700, opacity: 0.75, marginTop: 'auto' }}>{t('task.secret')}</p>
     </div>
@@ -505,14 +493,13 @@ function Controller(props: ControllerViewProps) {
             </div>
           )}
           <h1 style={{ fontSize: 26 }}>{t('vote.title')}</h1>
-          {view.isFaker && <p style={{ fontSize: 15, color: PURPLE, fontWeight: 700 }}>{t('faker.vote')}</p>}
           <ChoiceList
             options={(view.options as string[]).map((id) => {
               const p = player(id);
               return { id, text: <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>{p && <Avatar player={p} size={36} flat />}{p?.name ?? '?'}</span> };
             })}
             selected={view.selected} onPick={(id) => send({ type: 'vote', target: id })} />
-          <p className="muted" style={{ textAlign: 'center', marginTop: 'auto' }}>{view.selected ? `${t('vote.done')} · ${t('vote.change')}` : t('vote.pick')}</p>
+          <p className="muted" style={{ textAlign: 'center', marginTop: 'auto' }}>{view.selected ? `${t('vote.done')} · ${t('vote.change')}` : t(view.isFaker ? 'faker.vote' : 'vote.pick')}</p>
         </>
       );
     case 'outcome': {
@@ -521,7 +508,6 @@ function Controller(props: ControllerViewProps) {
       if (view.last) { title = view.outcome === 'caught' ? t('result.caught') : t('me.lastRound'); text = view.final === false ? '' : t('me.tallySoon'); }
       else if (view.oneLeft) { title = view.accusedMe ? t('me.caught') : t('result.caught'); text = t('result.oneLeft'); }
       else if (view.accusedMe) { title = t('me.innocent'); text = t('me.next'); }
-      else if (view.isFaker) { title = t('me.stillHidden'); text = view.accusedName ? t('result.wrongText', { name: view.accusedName }) : ''; }
       else if (view.accusedName) text = t('result.wrongText', { name: view.accusedName });
       return (
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, textAlign: 'center' }} className="anim-fade">
