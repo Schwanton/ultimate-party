@@ -13,6 +13,7 @@ import {
   scoreDiscipline, smallestTeam, standingsOf,
 } from '../sdk/olympia';
 import { finalePlan, type FinaleInfo, type FinaleOptions } from '../sdk/finale';
+import { PARTY_VIEWS, type PartyTv, type PartyView } from '../sdk/party';
 import { allGames, getGame, type LoadedGame } from './registry';
 import { BOOT_ID, DEV, QUIET, TIME_SCALE } from './config';
 import { getSecret, secretStatus, setSecret } from './secrets';
@@ -63,6 +64,8 @@ interface RunningGame {
   /** Enthüllung am Spielende */
   finale: FinaleInfo | null;
   memberIds: Set<string>;
+  /** wo das Spiel im Rückblick steht, sobald es gezählt ist */
+  counted?: { party: Party; index: number };
   /** Pause: Zeitpunkt (echte Zeit), seit wann pausiert ist; null = läuft */
   pausedAt: number | null;
   /** wer pausiert hat: 'tv' oder die Spieler-ID */
@@ -108,7 +111,9 @@ export class Room {
   /** Laufende oder gerade beendete Party (Rückblick) */
   party: Party | null = null;
   /** Fernseher zeigt den Rückblick */
-  private partyTv: { by: string | null } | null = null;
+  private partyTv: PartyTv | null = null;
+  /** Show am Ende der Party: Beginn */
+  private partyShowAt: number | null = null;
   /** Abstimmung über das nächste Spiel (nur in der Lobby) */
   vote: GameVote | null = null;
   roll: { reel: string[]; at: number } | null = null;
@@ -597,6 +602,12 @@ export class Room {
     if (!g) return;
     g.timers.forEach((t) => t.handle && clearTimeout(t.handle));
     g.timers.clear();
+    try {
+      const list = g.counted && g.server?.souvenirs?.();
+      if (list) g.counted!.party.addSouvenirs(g.counted!.index, list);
+    } catch (e) {
+      console.error(`[UP!] Andenken aus "${g.id}" nicht gespeichert:`, e);
+    }
     try { g.server?.dispose?.(); } catch { /* egal */ }
     this.game = null;
   }
@@ -1023,7 +1034,8 @@ export class Room {
     if (humans.length < 2 || g.loaded.manifest.hidden) return;
     if (!this.party || this.party.ended || this.party.expired) this.party = Party.create(this.code);
     const own = ranking.filter((r) => humans.some((p) => p.info.id === r.playerId));
-    this.party.addGame(g.id, own, finale?.cards ?? [], !!(g.loaded.manifest.coop || finale?.coop), humans, this.isConnected);
+    const index = this.party.addGame(g.id, own, finale?.cards ?? [], !!(g.loaded.manifest.coop || finale?.coop), humans, this.isConnected);
+    g.counted = { party: this.party, index };
   }
 
   private partyOlympia() {
@@ -1034,17 +1046,45 @@ export class Room {
   }
 
   /** Rückblick am Fernseher öffnen (by = VIP am Handy, null = am Fernseher) oder schließen */
-  showParty(open: boolean, by: string | null) {
-    if (this.phase !== 'lobby' || this.intro || (open && (!this.party || this.olympia))) return;
-    this.partyTv = open ? { by } : null;
+  showParty(msg: { open?: unknown; view?: unknown; item?: unknown; filter?: unknown }, by: string | null) {
+    if (this.phase !== 'lobby' || this.intro || (msg.open && (!this.party || this.olympia))) return;
+    this.partyShowAt = null;
+    this.partyTv = msg.open ? {
+      by,
+      view: PARTY_VIEWS.includes(msg.view as PartyView) ? msg.view as PartyView : 'stand',
+      item: typeof msg.item === 'string' && this.party!.has(msg.item) ? msg.item : null,
+      filter: typeof msg.filter === 'string' ? msg.filter.slice(0, 60) : null,
+    } : null;
     this.touch();
   }
 
-  /** „Party beenden“: Der Fernseher zeigt den Endstand, das nächste Spiel beginnt eine neue Party */
+  partyHeart(playerId: string, item: string, on: boolean) {
+    if (!this.party || this.phase !== 'lobby') return;
+    this.party.heart(item, playerId, on);
+    this.touch();
+  }
+
+  /** VIP oder Fernseher entfernt ein Bild oder eine Antwort */
+  partyRemove(item: string) {
+    if (!this.party || this.phase !== 'lobby') return;
+    this.party.removeItem(item);
+    if (this.partyTv?.item === item) this.partyTv.item = null;
+    this.touch();
+  }
+
+  /** Show überspringen: gleich zum Endstand */
+  skipPartyShow() {
+    if (this.partyShowAt === null) return;
+    this.partyShowAt = null;
+    this.touch();
+  }
+
+  /** „Party beenden“: Der Fernseher zeigt die Show und danach den Endstand, das nächste Spiel beginnt eine neue Party */
   endParty() {
     if (!this.party || this.party.ended || this.phase !== 'lobby' || this.intro || this.olympia) return;
     this.party.end();
-    this.partyTv = { by: null };
+    this.partyTv = { by: null, view: 'stand', item: null, filter: null };
+    this.partyShowAt = Date.now();
     this.touch();
   }
 
@@ -1382,7 +1422,7 @@ export class Room {
       intro: this.intro,
       hearts: this.heartsByGame(),
       olympia: this.olympia,
-      party: this.phase === 'lobby' ? this.party?.state(this.humans(), this.partyTv) ?? null : null,
+      party: this.phase === 'lobby' ? this.party?.state(this.humans(), this.partyTv, this.partyTv ? this.partyShowAt : null) ?? null : null,
       pause: this.game && this.game.pausedAt !== null ? { at: this.game.pausedAt, shift: this.game.shift, by: this.game.pausedBy } : null,
       clockShift: this.game ? this.game.shift : 0,
     };

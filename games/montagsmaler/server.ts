@@ -513,6 +513,7 @@ export default {
 
     return {
       start: intro,
+      souvenirs: () => gallery.map((g, i) => ({ kind: 'pic' as const, by: g.drawerId, text: g.word, strokes: g.strokes, hearts: [...(hearts.get(i) ?? [])].filter((id) => id !== g.drawerId) })),
       dispose() {
         if (emoteFlush) clearTimeout(emoteFlush);
       },

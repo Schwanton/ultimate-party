@@ -132,6 +132,8 @@ export default {
 | `ctx.finish(ranking, finale?)` | Spiel beendet; Rangliste wird gemeldet (Olympia-Modus vergibt danach Medaillen). Mit `{ kind: 'podium' }` enthüllt `<Podium>` die Plätze nacheinander, und die Handys verraten bis dahin nichts. `cards` = Statistik-Karten, am einfachsten mit `pickCards()` aus `@up/sdk`; ihre Texte stehen in der i18n des Spiels als `card.<id>.title`, `.big` und `.text`, dazu `<Podium t={t} …>` |
 | `ctx.log(...)` | Meldung in der Konsole des Servers, mit Spielname davor |
 
+**Galerie im Rückblick:** Ein Spiel mit gemalten Bildern oder lustigen Antworten kann neben `action`, `hostView` usw. `souvenirs()` anbieten. Es liefert nach dem Spiel eine Liste `{ kind: 'pic', by, text, strokes, hearts? }` oder `{ kind: 'quote', by, text, prompt?, hearts?, fooled? }` (`by` und `hearts` sind Spieler-IDs). UP! speichert sie und zeigt sie in der Galerie der Party.
+
 **Pause:** Der VIP und der TV können jedes Spiel pausieren. Die Plattform hält dann alle Timer aus `ctx.timer`, `ctx.timerAt` und `ctx.after` an und ignoriert Aktionen. Während eines Spiel-Aufrufs liefert `Date.now()` die Spiel-Uhr (ohne Pausen), auf den Geräten `useServerNow()` bzw. `gameNow()` aus `@up/ui`. Dein Spiel muss dafür nichts tun, solange es Zeiten nur so bildet und auf dem Server keine eigenen `setTimeout`/`setInterval` nutzt.
 
 Eigenschaften in Ansichten mit Sonderbedeutung: `input: true` lässt das Handy kurz vibrieren (neue Aufgabe).

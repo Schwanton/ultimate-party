@@ -7,7 +7,8 @@ import { Avatar, Logo, useKeepAwake, vibrate } from '../ui';
 import { OlympiaPhone, olympiaRunning } from './Olympia';
 import { useFinaleRunning } from './finale';
 import { PhoneIntro, PhoneLobby, listGames } from './PhoneLobby';
-import { PhoneParty } from './Rueckblick';
+import { PhoneParty, PhoneShow } from './Rueckblick';
+import { useShowRunning } from './RueckblickShow';
 import { PauseIcon, PhonePause, PlayIcon } from './Pause';
 
 const params = new URLSearchParams(location.search);
@@ -170,8 +171,12 @@ function InRoom() {
   const secret = useFinaleRunning(room, 'winner') && !room.finale?.known;
   const revealing = useFinaleRunning(room, 'total');
 
+  const partyShow = useShowRunning(room.party);
+
   let content;
-  if (secret) {
+  if (partyShow) {
+    content = <PhoneShow me={me} isVip={isVip} t={t} />;
+  } else if (secret) {
     content = (
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18, textAlign: 'center' }}>
         <Avatar player={me} size={120} />

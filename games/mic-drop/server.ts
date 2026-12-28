@@ -551,6 +551,10 @@ export default {
 
     return {
       start: intro,
+      // die beliebtesten Antworten
+      souvenirs: () => archive.flatMap((q) => q.answers.map((a) => ({ ...a, prompt: q.prompt })))
+        .map((a, i) => ({ kind: 'quote' as const, by: a.authorId, text: a.text, prompt: a.prompt, hearts: [...(hearts.get(i) ?? [])] }))
+        .filter((a) => a.hearts.length).sort((a, b) => b.hearts.length - a.hearts.length).slice(0, 6),
       onAction(id, action) {
         if (!action || typeof action !== 'object') return;
         if (own.onAction(id, action)) return;

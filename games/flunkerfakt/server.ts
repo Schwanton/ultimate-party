@@ -111,6 +111,8 @@ export default {
 
     /** Lieblingslüge: wer hat welcher Antwort sein Herz gegeben */
     let favs = new Map<string, string>();
+    /** Lügen, auf die jemand reingefallen ist (für die Galerie im Rückblick) */
+    const lies: { kind: 'quote'; by: string; text: string; prompt: string; fooled: number }[] = [];
 
     function startReveal() {
       timer?.cancel();
@@ -147,10 +149,10 @@ export default {
         const it = shown.find((x) => x.id === opt);
         if (it) it.hearts++;
       }
-      const lies = shown.filter((x) => x.kind === 'lie' && x.authors.some(isPlayer));
-      const top = Math.max(0, ...lies.map((x) => x.hearts));
+      const playerLies = shown.filter((x) => x.kind === 'lie' && x.authors.some(isPlayer));
+      const top = Math.max(0, ...playerLies.map((x) => x.hearts));
       if (top >= FAV_MIN) {
-        const winners = lies.filter((x) => x.hearts === top);
+        const winners = playerLies.filter((x) => x.hearts === top);
         const each = Math.round(POINTS.favorite / winners.length);
         for (const w of winners) {
           w.fav = each;
@@ -158,6 +160,7 @@ export default {
           w.authors.forEach((a) => add(a, per));
         }
       }
+      for (const l of playerLies) if (l.pickers.length) lies.push({ kind: 'quote', by: l.authors.find(isPlayer)!, text: l.text, prompt: fact.question, fooled: l.pickers.length });
       favs = new Map();
       ctx.setHostView({ screen: 'reveal', ...hostBase(), items: shown, source: fact.source ?? null, step: REVEAL_STEP });
       for (const id of choosers()) {
@@ -189,6 +192,7 @@ export default {
     }
 
     return {
+      souvenirs: () => [...lies].sort((a, b) => b.fooled - a.fooled).slice(0, 6),
       start() {
         roundStart = scores.snapshot();
         intro();

@@ -1,35 +1,15 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
+import { DRAW_COLORS, DRAW_PAPER, DRAW_WIDTHS, strokePath, type Stroke } from '@up/sdk';
 
-/** Ein Strich: Farbe, Stärke und Punkte (x,y abwechselnd, 0–1000). */
-export interface Stroke {
-  c: number;
-  w: number;
-  p: number[];
-}
-
-/** Farben (die Reihenfolge nicht ändern – gespeicherte Zeichnungen nutzen die Nummer). Letzte = Radierer. */
-export const DRAW_COLORS = [
-  '#110D24', '#E8336F', '#1A97B0', '#E8A400', '#FF3B4E', '#FF9F43', '#2EB872', '#5B8CFF',
-  '#9B7BFF', '#8A5A2B', '#F2B48A', '#8F88B8', '#FFFDF7',
-];
+export { DRAW_COLORS, DRAW_WIDTHS };
+export type { Stroke };
 export const ERASER = DRAW_COLORS.length - 1;
-/** Strichstärken (Index im Strich). Kritzelei nutzt 0–1, Montagsmaler 0–2. */
-export const DRAW_WIDTHS = [7, 18, 38];
-
-function strokePath(s: Stroke): string {
-  const p = s.p;
-  if (p.length < 2) return '';
-  if (p.length === 2) return `M${p[0]} ${p[1]}l0.1 0`;
-  let d = `M${p[0]} ${p[1]}`;
-  for (let i = 2; i < p.length; i += 2) d += `L${p[i]} ${p[i + 1]}`;
-  return d;
-}
 
 /** Zeichnung anzeigen (TV oder Handy) */
 export function Drawing({ strokes, size = 360, style }: { strokes: Stroke[]; size?: number; style?: CSSProperties }) {
   return (
     <svg width={size} height={size} viewBox="0 0 1000 1000" role="img" aria-label="Zeichnung"
-      style={{ background: '#FFFDF7', borderRadius: 24, flex: 'none', ...style }}>
+      style={{ background: DRAW_PAPER, borderRadius: 24, flex: 'none', ...style }}>
       {strokes.map((s, i) => (
         <path key={i} d={strokePath(s)} fill="none" stroke={DRAW_COLORS[s.c] ?? DRAW_COLORS[0]} strokeWidth={DRAW_WIDTHS[s.w] ?? DRAW_WIDTHS[0]} strokeLinecap="round" strokeLinejoin="round" />
       ))}

@@ -52,7 +52,7 @@ export default {
     let choices = new Map<string, [string, string]>();
     const chosen = new Set<string>();
     /** alle Bilder der Partie für die Galerie am Ende */
-    const gallery: { word: string; strokes: Stroke[]; artistId: string }[] = [];
+    const gallery: { word: string; strokes: Stroke[]; artistId: string; /** falscher Titel, auf den die meisten reingefallen sind */ lie?: { text: string; by: string } }[] = [];
     /** Galerie: wer hat welchem Bild sein Herz gegeben */
     const hearts = new Map<string, number>();
     let favorite: { pics: number[]; points: number; count: number } | null = null;
@@ -209,6 +209,9 @@ export default {
         }
         return { ...it, points };
       });
+      const topLie = items.filter((it) => it.kind === 'lie' && it.pickers.length && it.authors.length).sort((x, y) => y.pickers.length - x.pickers.length)[0];
+      const entry = [...gallery].reverse().find((g) => g.artistId === a);
+      if (topLie && entry) entry.lie = { text: topLie.text, by: topLie.authors[0] };
       const word = secret.get(a)!;
       if (finders) stats.best('linie', a, finders / voters, { n: finders, total: voters, word });
       else if (voters) stats.best('kunst', a, voters, { total: voters, word });
@@ -272,6 +275,7 @@ export default {
 
     return {
       start: intro,
+      souvenirs: () => gallery.map((g, i) => ({ kind: 'pic' as const, by: g.artistId, text: g.word, strokes: g.strokes, sub: g.lie, hearts: [...hearts].filter(([, v]) => v === i).map(([id]) => id) })),
       onAction(id, action) {
         if (!action || typeof action !== 'object') return;
         if ((action.type === 'drawing' || action.type === 'sketch') && phase === 'draw' && isPlayer(id) && !submitted.has(id)) {

@@ -14,8 +14,8 @@ import { sfx } from './sound';
 type Player = (id: string) => PlayerInfo | undefined;
 
 const INK = '#110D24';
-const CARD_COLORS = ['#FFD447', '#7FD3FF', '#6BEBB4', '#FFB06B', '#CDB4FF'];
-const STEP_COLORS: Record<number, string> = { 1: '#FFD447', 2: '#C9C6DD', 3: '#E59A5C' };
+export const CARD_COLORS = ['#FFD447', '#7FD3FF', '#6BEBB4', '#FFB06B', '#CDB4FF'];
+export const STEP_COLORS: Record<number, string> = { 1: '#FFD447', 2: '#C9C6DD', 3: '#E59A5C' };
 
 const TEXT = {
   de: {
@@ -103,7 +103,7 @@ function Rays({ color }: { color: string }) {
 }
 
 /** Große Karte im Rampenlicht. x/y = Mitte innerhalb des umgebenden Bereichs */
-function BigCard({ card, color, player, t, x, y }: { card: FinaleCard; color: string; player: Player; t: Translate; x: string; y: string }) {
+export function BigCard({ card, color, player, t, x, y }: { card: FinaleCard; color: string; player: Player; t: Translate; x: string; y: string }) {
   const p = player(card.playerId);
   if (!p) return null;
   const dur = `${CARD_SEC}s`;

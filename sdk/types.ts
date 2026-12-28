@@ -12,7 +12,7 @@
  */
 
 import type { FinaleInfo, FinaleOptions } from './finale';
-import type { PartyState } from './party';
+import type { PartyState, Souvenir } from './party';
 
 export const SDK_VERSION = 1;
 
@@ -277,6 +277,11 @@ export interface GameServer {
    * null = nichts tun.
    */
   bot?(playerId: string, view: any): any | null;
+  /**
+   * Andenken für die Galerie im Rückblick: gemalte Bilder und die besten Antworten.
+   * Wird abgeholt, wenn das beendete Spiel verlassen wird, also mit allen Herzen vom Endbildschirm.
+   */
+  souvenirs?(): Souvenir[];
   dispose?(): void;
 }
 

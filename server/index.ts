@@ -79,6 +79,15 @@ const server = http.createServer((req, res) => {
     return void res.end(p.buf);
   }
 
+  // Gemalte Bilder im Rückblick: /party-bild/<raum>/<bild>.svg
+  const pic = /^\/party-bild\/([A-Z]{4})\/([\w-]+)\.svg$/.exec(url.pathname);
+  if (pic) {
+    const svg = getRoom(pic[1])?.party?.pic(pic[2]);
+    if (!svg) return void res.writeHead(404).end();
+    res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'private, max-age=86400' });
+    return void res.end(svg);
+  }
+
   if (url.pathname === '/api/info') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return void res.end(JSON.stringify({ baseUrl: joinBaseUrl(), dev: DEV, version: updateStatus().current, boot: BOOT_ID }));
@@ -286,7 +295,16 @@ function handle(ws: WebSocket, msg: any) {
 
     /* ---- Rückblick auf die Party (Host oder VIP) ---- */
     case 'party:tv':
-      if (room && (isHost || isVip)) room.showParty(!!msg.open, isHost ? null : String(s.playerId));
+      if (room && (isHost || isVip)) room.showParty(msg, isHost ? null : String(s.playerId));
+      return;
+    case 'party:heart':
+      if (room && s.playerId) room.partyHeart(s.playerId, String(msg.item), !!msg.on);
+      return;
+    case 'party:remove':
+      if (room && (isHost || isVip)) room.partyRemove(String(msg.item));
+      return;
+    case 'party:skip':
+      if (room && (isHost || isVip)) room.skipPartyShow();
       return;
     case 'party:end':
       if (room && (isHost || isVip)) room.endParty();

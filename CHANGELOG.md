@@ -2,6 +2,15 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.83.0
+
+- **Neu im Rückblick: die Galerie.** Alle Bilder aus Montagsmaler und Vernissage, die beliebtesten Antworten aus Mic Drop und die besten Lügen aus Flunkerfakt an einem Ort. Gebt am Handy Herzen: Das beliebteste Bild wird „Bild der Party“
+- **Bilder aufs Handy speichern:** einzeln in der Galerie oder unter „Ich“ alle eigenen auf einmal
+- **Neu im Rückblick: Momente.** Alle Statistik-Karten der Party und Titel wie Seriensieger, Comeback, Hofmaler oder Lieblingsgegner
+- **Show zum Schluss:** „Party beenden“ startet am Fernseher eine kleine Show mit euren Bildern, den Titeln und der Siegerehrung. Sie lässt sich überspringen
+- **VIP als Fernbedienung:** Der Fernseher zeigt, was der VIP am Handy öffnet. Der VIP kann auch Bilder und Antworten entfernen
+- **Endstand nachlesen:** Im Stand am Handy ein Spiel antippen, um alle Plätze zu sehen
+
 ## 0.82.0
 
 - **Neu: Rückblick auf eure Party:** UP! zählt jetzt über alle Spiele mit, wer wie oft gewonnen hat. Nach dem ersten Spiel findet ihr den Rückblick am Fernseher oben links und am Handy unter eurem Profil
