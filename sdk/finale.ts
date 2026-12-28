@@ -88,12 +88,13 @@ export function finalePlan(ranking: RankingEntry[], cards: FinaleCard[], kind: F
     plan.cards[i] = { big: t, slot: t + CARD_SEC - 0.2 };
     t += CARD_SEC;
   };
-  const cardOf = (id: string) => cards.findIndex((c) => c.playerId === id);
+  /** alle Karten dieser Leute, der Reihe nach */
+  const cardsOf = (ids: string[]) => (fast ? [] : ids.flatMap((id) => cards.flatMap((c, i) => (c.playerId === id ? [i] : []))));
   const show = (id: string, step: number) => {
     plan.shows[id] = t;
-    const i = cardOf(id);
-    if (i >= 0 && !fast) playCard(i, 0.5);
-    else t += step;
+    const own = cardsOf([id]);
+    own.forEach((i, k) => playCard(i, k ? 0 : 0.5));
+    if (!own.length) t += step;
   };
 
   if (kind === 'podium') {
@@ -103,7 +104,7 @@ export function finalePlan(ranking: RankingEntry[], cards: FinaleCard[], kind: F
     const steps = [...groups].reverse();
     for (const g of steps.slice(0, -1)) {
       g.ids.forEach((id) => (plan.shows[id] = t));
-      const withCard = fast ? [] : g.ids.map(cardOf).filter((i) => i >= 0);
+      const withCard = cardsOf(g.ids);
       withCard.forEach((i, k) => playCard(i, k ? 0 : 0.8));
       if (!withCard.length) t += fast ? 0.5 : 1.2;
     }
@@ -111,7 +112,7 @@ export function finalePlan(ranking: RankingEntry[], cards: FinaleCard[], kind: F
     plan.winnerAt = t;
     const first = groups[0]?.ids ?? [];
     first.forEach((id) => (plan.shows[id] = t));
-    const winnerCards = fast ? [] : first.map(cardOf).filter((i) => i >= 0);
+    const winnerCards = cardsOf(first);
     winnerCards.forEach((i, k) => playCard(i, k ? 0 : 1.8));
   } else {
     if (kind === 'team') t += fast ? 0.6 : 1.7;
@@ -133,21 +134,18 @@ export interface CardCandidate {
 }
 
 /**
- * Karten verteilen: höchstens eine pro Person; bei gleichem Wert zuerst Leute, die nicht auf dem Treppchen stehen.
- * Hat die beste Person schon eine Karte, darf die nächste ran, solange ihr Wert noch in der Nähe liegt.
+ * Karten verteilen: Es gewinnt immer der höchste Wert, eine Person kann also mehrere Karten bekommen.
+ * Nur bei gleichem Wert zählt, wer weniger Karten hat, danach, wer nicht auf dem Treppchen steht.
  */
 export function pickCards(kinds: { id: string; list: CardCandidate[] }[], ranking: RankingEntry[], max = 4): FinaleCard[] {
   const place = new Map(ranking.map((r) => [r.playerId, placeOf(ranking, r.score)]));
-  const taken = new Set<string>();
   const out: FinaleCard[] = [];
   for (const k of kinds) {
     if (out.length >= max) break;
-    const best = Math.max(-Infinity, ...k.list.map((c) => c.value));
-    const hit = k.list
-      .filter((c) => !taken.has(c.playerId) && c.value >= best * 0.7)
-      .sort((a, b) => b.value - a.value || Number((place.get(b.playerId) ?? 9) > 3) - Number((place.get(a.playerId) ?? 9) > 3))[0];
+    const has = (id: string) => out.filter((c) => c.playerId === id).length;
+    const hit = [...k.list]
+      .sort((a, b) => b.value - a.value || has(a.playerId) - has(b.playerId) || Number((place.get(b.playerId) ?? 9) > 3) - Number((place.get(a.playerId) ?? 9) > 3))[0];
     if (!hit) continue;
-    taken.add(hit.playerId);
     out.push({ id: k.id, playerId: hit.playerId, vars: hit.vars });
   }
   return out;

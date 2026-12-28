@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.80.2
+
+- **Mehrere Statistik-Karten pro Person:** Wer in mehreren Dingen vorne liegt, bekommt jetzt auch mehrere Karten. Sie erscheinen direkt nacheinander
+
 ## 0.80.1
 
 - **Statistik-Karten ohne feste Grenzen:** Die Karte bekommt, wer etwas in eurer Runde am häufigsten oder am besten gemacht hat, auch in kurzen Partien. Auf der Karte steht immer der echte Wert
