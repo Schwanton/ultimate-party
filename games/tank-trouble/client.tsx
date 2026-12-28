@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import type { ControllerViewProps, GameClientModule, HostViewProps, PlayerInfo } from '@up/sdk';
 import { Avatar, Confetti, Crown, Joystick, PhoneWait, Podium, Scoreboard, sfx, useServerNow, useStream, vibrate } from '@up/ui';
 import { COLS, ROWS } from './levels';
@@ -733,59 +733,117 @@ function useLandscape() {
   return land;
 }
 
-function FireButton({ size, onFire, label, disabled }: { size: number; onFire: () => void; label: string; disabled: boolean }) {
-  const [down, setDown] = useState(false);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const fireRef = useRef(onFire);
-  fireRef.current = onFire;
-  const stop = () => { setDown(false); if (timer.current) clearInterval(timer.current); timer.current = null; };
-  useEffect(() => stop, []);
+const AIM_DEAD = 0.3;
+const FIRE_COLOR = '#FF4F7B';
+
+/**
+ * Ziel-Stick, der auch schießt: Loslassen feuert in die gezielte Richtung, kurzes Tippen feuert noch einmal
+ * in die letzte Richtung. Wer vor dem Loslassen zur Mitte zurückgeht, bricht ab.
+ */
+function AimStick({ size, color, bullets, maxBullets, label, zoneStyle, onAim, onFire }: {
+  size: number; color: string; bullets: number; maxBullets: number; label: string; zoneStyle: CSSProperties;
+  onAim: (a: number) => void; onFire: (a?: number) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [knob, setKnob] = useState<[number, number]>([0, 0]);
+  const [origin, setOrigin] = useState<[number, number] | null>(null);
+  const hold = useRef<{ id: number; x: number; y: number; at: number; left: boolean; armed: boolean; sent: number; trail: { at: number; a: number }[] } | null>(null);
+  const aimRef = useRef(onAim);
+  aimRef.current = onAim;
+  const reach = size * 0.4;
+  useEffect(() => {
+    // Beim ruhigen Halten weiter senden, damit die Ziellinie am Fernseher stehen bleibt
+    const id = setInterval(() => {
+      const h = hold.current;
+      if (h?.armed) aimRef.current(h.trail[h.trail.length - 1].a);
+    }, 400);
+    return () => clearInterval(id);
+  }, []);
+
+  const end = (e: RPointerEvent, shoot: boolean) => {
+    const h = hold.current;
+    if (!h || h.id !== e.pointerId) return;
+    hold.current = null;
+    setOrigin(null);
+    setKnob([0, 0]);
+    if (!shoot) return;
+    const now = performance.now();
+    if (h.armed) {
+      // Richtung kurz vor dem Loslassen: Das Abheben des Daumens soll den Schuss nicht verziehen
+      const steady = h.trail.filter((x) => now - x.at >= 50).pop() ?? h.trail[h.trail.length - 1];
+      onFire(steady.a);
+    } else if (!h.left && now - h.at < 300) onFire();
+  };
+  const rect = ref.current?.getBoundingClientRect();
+  const armed = !!origin && Math.hypot(...knob) >= AIM_DEAD;
+  const empty = bullets <= 0;
+  const c = empty ? '#7C869E' : armed ? FIRE_COLOR : color;
+  const k = size * 0.4;
   return (
-    <button type="button" aria-label={label}
+    <div ref={ref} role="application" aria-label={label}
       onPointerDown={(e) => {
+        if (hold.current) return;
         e.preventDefault();
         e.currentTarget.setPointerCapture?.(e.pointerId);
-        setDown(true);
-        fireRef.current();
-        if (timer.current) clearInterval(timer.current);
-        timer.current = setInterval(() => fireRef.current(), 320);
+        hold.current = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now(), left: false, armed: false, sent: 0, trail: [] };
+        setOrigin([e.clientX, e.clientY]);
+        setKnob([0, 0]);
       }}
-      onPointerUp={stop} onPointerCancel={stop} onContextMenu={(e) => e.preventDefault()}
-      style={{
-        width: size, height: size, borderRadius: '50%', border: '3px solid #FF4F7B', flex: 'none',
-        background: down ? '#FF4F7B' : 'rgba(255,79,123,.2)', color: down ? '#0A0F1E' : '#fff',
-        boxShadow: `0 0 ${down ? 36 : 24}px rgba(255,79,123,.5)`, fontFamily: DISPLAY, fontWeight: 700, fontSize: Math.max(16, size * 0.17), letterSpacing: 2,
-        touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', opacity: disabled ? 0.5 : 1, transform: down ? 'scale(.95)' : undefined, transition: 'transform .06s',
-      }}>{label}</button>
+      onPointerMove={(e) => {
+        const h = hold.current;
+        if (!h || h.id !== e.pointerId) return;
+        let x = (e.clientX - h.x) / reach, y = (e.clientY - h.y) / reach;
+        const len = Math.hypot(x, y);
+        if (len > 1) [x, y] = [x / len, y / len];
+        setKnob([x, y]);
+        h.armed = len >= AIM_DEAD;
+        if (!h.armed) { h.trail = []; return; }
+        h.left = true;
+        const at = performance.now(), a = Math.round(Math.atan2(y, x) * 1000) / 1000;
+        h.trail = [...h.trail.slice(-29), { at, a }];
+        if (at - h.sent >= 45) { h.sent = at; onAim(a); }
+      }}
+      onPointerUp={(e) => end(e, true)} onPointerCancel={(e) => end(e, false)}
+      onContextMenu={(e) => e.preventDefault()}
+      style={{ position: 'relative', touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', ...zoneStyle }}>
+      <div style={{
+        position: 'absolute', width: size, height: size, borderRadius: '50%', pointerEvents: 'none',
+        left: origin && rect ? origin[0] - rect.left : '50%', top: origin && rect ? origin[1] - rect.top : '50%', transform: 'translate(-50%, -50%)',
+        background: 'radial-gradient(circle, rgba(255,255,255,.06) 0 60%, rgba(255,255,255,.02) 61%)',
+        boxShadow: origin ? `inset 0 0 0 3px ${c}aa, 0 0 22px ${c}44` : `inset 0 0 0 2px ${c}44`, opacity: origin ? 1 : 0.7,
+      }}>
+        {/* Mitte = abbrechen */}
+        {origin && <div style={{ position: 'absolute', left: '50%', top: '50%', width: reach * AIM_DEAD * 2, height: reach * AIM_DEAD * 2, borderRadius: '50%', border: '2px dashed rgba(255,255,255,.45)', transform: 'translate(-50%, -50%)' }} />}
+        <div style={{
+          position: 'absolute', left: '50%', top: '50%', width: k, height: k, borderRadius: '50%', background: c,
+          boxShadow: `0 0 ${origin ? 22 : 10}px ${c}`, opacity: origin ? 0.9 : 0.55,
+          transform: `translate(calc(-50% + ${knob[0] * reach}px), calc(-50% + ${knob[1] * reach}px))`,
+        }} />
+        {Array.from({ length: maxBullets }, (_, i) => {
+          const w = ((-90 + (i - (maxBullets - 1) / 2) * 20) * Math.PI) / 180, r = size / 2 + 13;
+          return <span key={i} style={{
+            position: 'absolute', left: size / 2 + Math.cos(w) * r, top: size / 2 + Math.sin(w) * r, width: 13, height: 13, borderRadius: '50%', transform: 'translate(-50%, -50%)',
+            background: i < bullets ? color : 'transparent', border: `2px solid ${i < bullets ? color : '#7C869E'}`,
+          }} />;
+        })}
+      </div>
+      <span style={{ position: 'absolute', left: 0, right: 0, bottom: 4, textAlign: 'center', fontSize: 13, fontWeight: 700, letterSpacing: 1, color: 'rgba(255,255,255,.5)', pointerEvents: 'none' }}>{label}</span>
+    </div>
   );
 }
 
-function MineButton({ label, count, onPress, compact }: { label: string; count: number; onPress: () => void; compact?: boolean }) {
+function MineButton({ label, count, onPress, style }: { label: string; count: number; onPress: () => void; style?: CSSProperties }) {
   const [down, setDown] = useState(false);
-  if (compact) {
-    return (
-      <button type="button" aria-label={`${label} (${count})`}
-        onPointerDown={(e) => { e.preventDefault(); setDown(true); onPress(); }}
-        onPointerUp={() => setDown(false)} onPointerCancel={() => setDown(false)} onContextMenu={(e) => e.preventDefault()}
-        style={{
-          width: 62, height: 62, borderRadius: '50%', border: '2px solid #FFD23F', background: down ? '#FFD23F' : 'rgba(255,210,63,.13)', flex: 'none', alignSelf: 'flex-end', marginBottom: 18,
-          color: down ? '#0A0F1E' : '#FFD23F', fontFamily: DISPLAY, fontWeight: 700, fontSize: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1,
-          touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', opacity: count > 0 ? 1 : 0.45, padding: 0,
-        }}>
-        <PowerIcon kind="mine" size={20} color={down ? '#0A0F1E' : '#FFD23F'} />{count}
-      </button>
-    );
-  }
   return (
-    <button type="button" aria-label={label}
+    <button type="button" aria-label={`${label} (${count})`}
       onPointerDown={(e) => { e.preventDefault(); setDown(true); onPress(); }}
-      onPointerUp={() => setDown(false)} onPointerCancel={() => setDown(false)} onContextMenu={(e) => e.preventDefault()}
+      onPointerUp={() => setDown(false)} onPointerCancel={() => setDown(false)} onPointerLeave={() => setDown(false)} onContextMenu={(e) => e.preventDefault()}
       style={{
-        height: 50, padding: '0 22px', borderRadius: 999, border: '2px solid #FFD23F', background: down ? '#FFD23F' : 'rgba(255,210,63,.13)',
-        color: down ? '#0A0F1E' : '#FFD23F', fontFamily: DISPLAY, fontWeight: 700, fontSize: 15, letterSpacing: 1, display: 'flex', alignItems: 'center', gap: 8,
-        touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', opacity: count > 0 ? 1 : 0.45, flex: 'none',
+        width: 76, height: 76, borderRadius: '50%', border: '2px solid #FFD23F', background: down ? '#FFD23F' : 'rgba(255,210,63,.13)', flex: 'none',
+        color: down ? '#0A0F1E' : '#FFD23F', fontFamily: DISPLAY, fontWeight: 700, fontSize: 13, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1,
+        touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', opacity: count > 0 ? 1 : 0.45, padding: 0, ...style,
       }}>
-      <PowerIcon kind="mine" color={down ? '#0A0F1E' : '#FFD23F'} />{label} · {count}
+      <PowerIcon kind="mine" size={22} color={down ? '#0A0F1E' : '#FFD23F'} />{label} {count}
     </button>
   );
 }
@@ -797,17 +855,17 @@ function PlayController({ view, t, send, me }: ControllerViewProps) {
   sendRef.current = send;
   const color = (view.color as string) ?? me.color;
   const onMove = useRef((x: number, y: number) => sendRef.current({ type: 'move', x, y })).current;
-  const onAim = useRef((x: number, y: number) => {
-    if (Math.hypot(x, y) < 0.3) return;
-    sendRef.current({ type: 'aim', a: Math.round(Math.atan2(y, x) * 1000) / 1000 });
-  }).current;
-  const fire = () => { vibrate(12); sendRef.current({ type: 'fire' }); };
+  const bullets = (view.bullets as number) ?? 0;
+  const aim = (a: number) => sendRef.current({ type: 'aim', a });
+  const fire = (a?: number) => {
+    if (view.live && bullets > 0) vibrate(12);
+    sendRef.current(a === undefined ? { type: 'fire' } : { type: 'fire', a });
+  };
   const mine = () => { vibrate(25); sendRef.current({ type: 'mine' }); };
   const count = view.startAt && now < view.startAt ? Math.ceil((view.startAt - now) / 1000) : 0;
   const ammo = view.ammo ? String(view.ammo).split(':') : null;
   const vh = window.innerHeight, vw = window.innerWidth;
   const stick = land ? Math.min(vh * 0.5, 200) : Math.min(vw * 0.36, 160);
-  const fireSize = land ? Math.min(vh * 0.6, vw * 0.27, 240) : Math.min(vw * 0.64, vh * 0.33, 280);
 
   const top = (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', paddingLeft: 40 }}>
@@ -821,44 +879,26 @@ function PlayController({ view, t, send, me }: ControllerViewProps) {
         {ammo && <Chip color={POWER_COLOR[ammo[0]]}><PowerIcon kind={ammo[0]} />{t(`p.${ammo[0]}`)} ×{ammo[1]}</Chip>}
         {view.turbo && <Chip color={POWER_COLOR.turbo}><PowerIcon kind="turbo" />{t('p.turbo')}</Chip>}
       </div>
-      <div style={{ fontFamily: DISPLAY, fontSize: 15, color: MUTED, display: 'flex', alignItems: 'center', gap: 6 }}>
-        {t('phone.bullets')}
-        <span style={{ display: 'inline-flex', gap: 3 }}>
-          {Array.from({ length: view.maxBullets ?? 5 }, (_, i) => <span key={i} style={{ width: 9, height: 9, borderRadius: '50%', background: i < (view.bullets ?? 0) ? color : 'transparent', border: `1.5px solid ${color}` }} />)}
-        </span>
-      </div>
     </div>
   );
-  const center = (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-      {count > 0 ? <span key={count} className="anim-pop" style={{ fontFamily: DISPLAY, fontSize: land ? 40 : 56, fontWeight: 700, position: land ? 'absolute' : undefined, top: land ? 52 : undefined }}>{count}</span> : null}
-      <FireButton size={fireSize} label={t('phone.fire')} onFire={fire} disabled={!view.live || (view.bullets ?? 0) <= 0} />
-      {land && <MineButton label={t('phone.mine')} count={view.mines ?? 0} onPress={mine} />}
-    </div>
-  );
-  const driveStick = <Joystick onMove={onMove} color={color} size={stick} label={t('phone.drive')} ariaLabel={t('phone.drive')} zoneStyle={land ? { flex: 1, height: '100%', width: 'auto' } : { flex: 1, height: stick * 1.5, width: 'auto' }} />;
-  const aimStick = <Joystick onMove={onAim} color={color} size={stick} label={t('phone.aim')} ariaLabel={t('phone.aim')} zoneStyle={land ? { flex: 1, height: '100%', width: 'auto' } : { flex: 1, height: stick * 1.5, width: 'auto' }} />;
+  const zone: CSSProperties = land ? { flex: 1, height: '100%', width: 'auto' } : { flex: 1, height: stick * 1.9, width: 'auto' };
+  const mineButton = (style: CSSProperties) => <MineButton label={t('phone.mine')} count={view.mines ?? 0} onPress={mine} style={style} />;
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 20, background: BG, color: TEXT, display: 'flex', flexDirection: 'column', gap: 8, padding: land ? '10px max(18px, env(safe-area-inset-right)) 10px max(18px, env(safe-area-inset-left))' : 'max(16px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom))', touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}>
       {top}
-      {land ? (
-        <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, minHeight: 0 }}>
-          {driveStick}
-          {center}
-          {aimStick}
+      {!land && (
+        <div style={{ flex: 1, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
+          <p style={{ color: MUTED, fontSize: 14, alignSelf: 'center', flex: 1, textAlign: 'center' }}>{t('phone.rotate')}</p>
+          {mineButton({ marginRight: 8 })}
         </div>
-      ) : (
-        <>
-          <p style={{ textAlign: 'center', color: MUTED, fontSize: 14 }}>{t('phone.rotate')}</p>
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{center}</div>
-          <div style={{ display: 'flex', gap: 4, alignItems: 'stretch' }}>
-            {driveStick}
-            <MineButton compact label={t('phone.mine')} count={view.mines ?? 0} onPress={mine} />
-            {aimStick}
-          </div>
-        </>
       )}
+      <div style={{ flex: land ? 1 : 'none', display: 'flex', alignItems: 'center', minHeight: 0, position: 'relative' }}>
+        <Joystick onMove={onMove} color={color} size={stick} label={t('phone.drive')} ariaLabel={t('phone.drive')} zoneStyle={zone} />
+        <AimStick onAim={aim} onFire={fire} color={color} size={stick} bullets={bullets} maxBullets={view.maxBullets ?? 5} label={t('phone.aim')} zoneStyle={zone} />
+        {land && mineButton({ position: 'absolute', right: 0, top: 0 })}
+      </div>
+      {count > 0 && <span key={count} className="anim-pop" style={{ position: 'absolute', left: 0, right: 0, top: land ? '38%' : '30%', textAlign: 'center', pointerEvents: 'none', fontFamily: DISPLAY, fontSize: 56, fontWeight: 700 }}>{count}</span>}
     </div>
   );
 }

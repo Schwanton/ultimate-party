@@ -7,7 +7,7 @@
 
 import { CardStats, pickCards, Scores, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
 import { DUEL_MAPS, ENEMY_LETTER, MISSIONS, mirror } from './levels';
-import { BOT_SPEC, CELL, ENEMIES, H, PLAYER_SPEC, POWERUPS, W, World, type Bullet, type Ev, type Spec, type Tank } from './engine';
+import { BOT_SPEC, CELL, ENEMIES, FIRE_BUFFER, H, PLAYER_SPEC, POWERUPS, W, World, type Bullet, type Ev, type Spec, type Tank } from './engine';
 import { aiStep } from './ai';
 
 const TICK = 1 / 30;
@@ -375,8 +375,12 @@ export default {
         } else if (action.type === 'aim') {
           const a = Number(action.a);
           if (Number.isFinite(a)) { tk.aim = a; tk.turret = a; tk.aimedAt = world!.t; }
-        } else if (action.type === 'fire') tk.wantFire = true;
-        else if (action.type === 'mine') tk.wantMine = true;
+        } else if (action.type === 'fire') {
+          const a = Number(action.a ?? tk.turret);
+          if (Number.isFinite(a)) { tk.aim = a; tk.turret = a; }
+          tk.aimedAt = world!.t;
+          tk.fireBy = world!.t + FIRE_BUFFER;
+        } else if (action.type === 'mine') tk.wantMine = true;
       },
       onPlayerRejoin(id) {
         hud.delete(id);

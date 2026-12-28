@@ -44,6 +44,8 @@ export interface Spec {
   points: number;
 }
 
+/** So lange (s) wartet ein Schuss vom Handy, wenn das Rohr noch nachlädt. */
+export const FIRE_BUFFER = 0.3;
 export const PLAYER_SPEC: Spec = { speed: 125, fireCd: 0.3, shot: SHOT.normal, maxBullets: 5, maxMines: 2, mineRate: 0, aim: 'direct', err: 0, turn: 40, dodge: false, roam: 0, points: 100 };
 export const BOT_SPEC: Spec = { ...PLAYER_SPEC, fireCd: 0.55, mineRate: 0.03, aim: 'bounce', err: 0.05, turn: 6, dodge: true, roam: 6, aggressive: true };
 
@@ -87,6 +89,8 @@ export interface Tank {
   wantFire: boolean; wantMine: boolean;
   aimedAt: number;
   fireReady: number;
+  /** Schuss vom Handy: Fällt er in die Nachladezeit, wird er bis zu diesem Zeitpunkt nachgeholt. */
+  fireBy?: number;
   shield: boolean;
   ammo: { kind: 'rakete' | 'abprall'; n: number } | null;
   turboUntil: number;
@@ -182,7 +186,8 @@ export class World {
     for (const tk of this.tanks) if (tk.alive) this.moveTank(tk, dt);
     this.separateTanks();
     for (const tk of this.tanks) {
-      if (!tk.alive) { tk.wantFire = tk.wantMine = false; continue; }
+      if (!tk.alive) { tk.wantFire = tk.wantMine = false; tk.fireBy = undefined; continue; }
+      if (tk.fireBy !== undefined && (this.t > tk.fireBy || this.fire(tk))) tk.fireBy = undefined;
       if (tk.wantFire) { tk.wantFire = false; this.fire(tk); }
       if (tk.wantMine) { tk.wantMine = false; this.layMine(tk); }
     }

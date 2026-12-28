@@ -2,6 +2,12 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.92.0
+
+- **Tank Trouble liegt besser in der Hand:** Der Feuer-Knopf in der Mitte ist weg. Der rechte Daumen zielt und schießt jetzt mit demselben Stick: ziehen, zielen, loslassen. Kurz tippen schießt noch einmal in dieselbe Richtung
+- **Doch nicht schießen?** Den Stick vor dem Loslassen zurück zur Mitte schieben
+- **Mehr Platz am Handy:** Links fahren, rechts zielen, der Minen-Knopf sitzt rechts oben. Eure freien Kugeln seht ihr als Punkte am Ziel-Stick
+
 ## 0.91.4
 
 - **Montagsmaler, auch beim Malen geschützt:** Das gewählte Wort steht jetzt klein und unauffällig über eurem Bild statt groß und gelb
