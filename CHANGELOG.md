@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.91.1
+
+- **Montagsmaler, besser vor Seitenblicken geschützt:** Die drei Begriffe zur Auswahl stehen jetzt viel kleiner auf dem Handy, damit eure Nachbarn sie nicht so leicht mitlesen
+
 ## 0.91.0
 
 - **Neuer Knopf „Hier hakt was“:** Hängt etwas, ist etwas unklar oder unfair, oder habt ihr eine Idee? Tippt am Handy auf „Hier hakt was“, in der Lobby und nach jedem Spiel. Der VIP findet den Knopf auch während des Spiels im Spielmenü oben links

@@ -1157,7 +1157,8 @@ function PickScreen({ view, t, send }: ControllerViewProps) {
             <button key={w.i} type="button" onClick={() => send({ type: 'pick', i: w.i })} className="anim-pop"
               style={{ minHeight: 112, border: 0, borderRadius: 22, background: bg, color: fg, boxShadow: `0 6px 0 ${sh}`, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: 6, padding: '0 22px', textAlign: 'left', animationDelay: `${k * 0.08}s` }}>
               <span style={{ fontSize: 14, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>{t(`pick.level${w.level}`)}</span>
-              <span className="display" style={{ fontWeight: 800, fontSize: 30, lineHeight: 1 }}>{w.word}</span>
+              {/* Absichtlich klein: Wer daneben sitzt, soll die Begriffe nicht mitlesen können */}
+              <span style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.2, overflowWrap: 'anywhere' }}>{w.word}</span>
               <span style={{ fontSize: 15, fontWeight: 700 }}>{t('pick.points', { n: w.points })}</span>
             </button>
           );
