@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ANIMALS, type Animal, type Avatar as AvatarData } from '@up/sdk';
-import { net, useNet, loadSession, saveSession } from '../net';
+import { ANIMALS, type Animal } from '@up/sdk';
+import { net, useNet, loadLook, loadSession, saveLook, saveSession } from '../net';
 import { guessLang, useT } from '../i18n';
 import { clientGame } from '../registry';
 import { Avatar, Logo, useKeepAwake, vibrate } from '../ui';
@@ -19,12 +19,14 @@ async function tryResume(): Promise<boolean> {
   const code = params.get('r')?.toUpperCase();
   if (!saved || (code && saved.code !== code)) return false;
   let res = await net.request('resume', saved);
-  // UP! wurde neu gestartet (z. B. Update): mit gleichem Namen und Tier automatisch wieder beitreten
+  // UP! wurde neu gestartet (z. B. Update): mit gleichem Namen und Bild automatisch wieder beitreten
   if (!res.ok && (res.error === 'room_not_found' || res.error === 'room_restarted') && saved.name) {
+    const look = loadLook();
+    const avatar = look.animal ? { kind: 'animal', animal: look.animal } : saved.avatar;
     for (let i = 0; i < 8; i++) {
-      const j = await net.request('join', { code: saved.code, name: saved.name, avatar: saved.avatar });
+      const j = await net.request('join', { code: saved.code, name: saved.name, avatar, photo: look.photo });
       if (j.ok) {
-        saveSession('player', { code: j.code, token: j.token, name: saved.name, avatar: saved.avatar });
+        saveSession('player', { code: j.code, token: j.token, name: saved.name, avatar });
         return true;
       }
       if (j.error !== 'room_not_found') break;
@@ -80,18 +82,21 @@ function JoinForm({ onJoined }: { onJoined: () => void }) {
   const t = useT(lang);
   const [code, setCode] = useState((params.get('r') ?? '').toUpperCase().slice(0, 4));
   const [name, setName] = useState(params.get('name') ?? (() => { try { return localStorage.getItem('up:name') ?? ''; } catch { return ''; } })());
-  const [animal] = useState<Animal>(() => ANIMALS[Math.floor(Math.random() * ANIMALS.length)]);
+  // Bild vom letzten Mal behalten, sonst ein zufälliges Tier
+  const [look] = useState(loadLook);
+  const [animal] = useState<Animal>(() => look.animal ?? ANIMALS[Math.floor(Math.random() * ANIMALS.length)]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const join = async () => {
     setBusy(true);
     setError(null);
-    const res = await net.request('join', { code, name, avatar: { kind: 'animal', animal } });
+    const res = await net.request('join', { code, name, avatar: { kind: 'animal', animal }, photo: look.photo });
     setBusy(false);
     if (!res.ok) return setError(t(`error.${res.error}`));
     try { localStorage.setItem('up:name', name.trim()); } catch { /* egal */ }
     saveSession('player', { code: res.code, token: res.token, name: name.trim(), avatar: { kind: 'animal', animal } });
+    saveLook({ ...look, animal });
     onJoined();
   };
 
@@ -109,7 +114,9 @@ function JoinForm({ onJoined }: { onJoined: () => void }) {
       <div style={{ display: 'flex', justifyContent: 'center', padding: '28px 0 8px' }}><Logo size={56} /></div>
       <h1 style={{ fontSize: 34, fontWeight: 800, textAlign: 'center' }}>{t('join.title')}</h1>
       <div style={{ display: 'flex', justifyContent: 'center' }}>
-        <Avatar avatar={{ kind: 'animal', animal }} color="#FFD447" size={96} />
+        {look.photo
+          ? <img src={look.photo} alt="" width={96} height={96} style={{ borderRadius: '50%', objectFit: 'cover', border: '4px solid #FFD447' }} />
+          : <Avatar avatar={{ kind: 'animal', animal }} color="#FFD447" size={96} />}
       </div>
       <label className="up-label" htmlFor="code">{t('join.code')}</label>
       <input id="code" className="up-input display" value={code} maxLength={4} autoCapitalize="characters" autoComplete="off" inputMode="text"
@@ -282,7 +289,10 @@ function AvatarPicker({ onDone }: { onDone: () => void }) {
   const uploadRef = useRef<HTMLInputElement>(null);
   const current = me.avatar;
 
-  const pick = (avatar: AvatarData) => net.send('profile', { avatar });
+  const pick = (animal: Animal) => {
+    net.send('profile', { avatar: { kind: 'animal', animal } });
+    saveLook({ animal });
+  };
   // Name ändern: Entwurf lokal, gesendet beim Verlassen des Felds, mit Enter oder „Fertig“
   const [nameDraft, setNameDraft] = useState(me.name);
   const [nameFocus, setNameFocus] = useState(false);
@@ -300,7 +310,8 @@ function AvatarPicker({ onDone }: { onDone: () => void }) {
     try {
       const dataUrl = await resizeImage(file);
       const res = await net.request('photo', { dataUrl });
-      if (!res.ok) setError(t(`error.${res.error}`));
+      if (res.ok) saveLook({ ...loadLook(), photo: dataUrl });
+      else setError(t(`error.${res.error}`));
     } catch {
       setError(t('error.invalid_image'));
     }
@@ -327,7 +338,7 @@ function AvatarPicker({ onDone }: { onDone: () => void }) {
         {ANIMALS.map((a) => {
           const sel = current.kind === 'animal' && current.animal === a;
           return (
-            <button key={a} type="button" role="radio" aria-checked={sel} onClick={() => pick({ kind: 'animal', animal: a })}
+            <button key={a} type="button" role="radio" aria-checked={sel} onClick={() => pick(a)}
               style={{ minHeight: 96, padding: '8px 2px', borderRadius: 18, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, background: sel ? 'var(--surface-2)' : 'transparent', border: `3px solid ${sel ? '#fff' : 'transparent'}` }}>
               <Avatar avatar={{ kind: 'animal', animal: a }} color={me.color} size={58} />
               <span style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.2, textAlign: 'center', hyphens: 'auto' }} lang={room.lang}>{t(`animal.${a}`)}</span>

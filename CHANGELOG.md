@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.80.3
+
+- **Profilbild bleibt erhalten:** Wer die Verbindung verliert und neu beitritt, behält sein Foto oder Tier. Euer Handy merkt es sich auch für den nächsten Abend
+
 ## 0.80.2
 
 - **Mehrere Statistik-Karten pro Person:** Wer in mehreren Dingen vorne liegt, bekommt jetzt auch mehrere Karten. Sie erscheinen direkt nacheinander

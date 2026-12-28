@@ -226,6 +226,8 @@ function handle(ws: WebSocket, msg: any) {
       if (!r) return reply(ws, msg, { ok: false, error: 'room_not_found' });
       const { player, error } = r.join(msg.name, msg.avatar, ws);
       if (!player) return reply(ws, msg, { ok: false, error });
+      // Handy bringt sein gemerktes Foto mit; sind Fotos aus, bleibt das Tier
+      if (msg.photo) r.setPhoto(player.info.id, msg.photo);
       Object.assign(s, { room: r, role: 'player', playerId: player.info.id });
       log(`${player.info.name} ist Raum ${r.code} beigetreten`);
       return reply(ws, msg, { ok: true, code: r.code, token: player.token, playerId: player.info.id });

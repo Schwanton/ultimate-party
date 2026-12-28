@@ -1,7 +1,7 @@
 /** Verbindung zum UP!-Server (WebSocket) mit automatischem Wiederverbinden. */
 
 import { useSyncExternalStore } from 'react';
-import type { GameManifest, PlayerInfo, RoomSnapshot } from '@up/sdk';
+import { ANIMALS, type Animal, type GameManifest, type PlayerInfo, type RoomSnapshot } from '@up/sdk';
 
 export interface PackInfo {
   key: string;
@@ -239,6 +239,36 @@ export function saveSession(kind: 'host' | 'player', data: Session | null) {
     const store = new URLSearchParams(location.search).get('slot') ? sessionStorage : localStorage;
     if (data) store.setItem(storageKey(kind), JSON.stringify(data));
     else store.removeItem(storageKey(kind));
+  } catch {
+    /* privater Modus */
+  }
+}
+
+/** Zuletzt gewähltes Profilbild – bleibt auf dem Handy, damit man es nach einem Abbruch oder am nächsten Abend behält. */
+export interface SavedLook {
+  /** gewähltes Tier (mit Foto: Ersatz, falls Fotos im Raum ausgeschaltet sind) */
+  animal?: Animal;
+  /** eigenes Foto als verkleinerte Bilddatei (data:-URL) */
+  photo?: string;
+}
+
+const lookStore = () => (new URLSearchParams(location.search).get('slot') ? sessionStorage : localStorage);
+
+export function loadLook(): SavedLook {
+  try {
+    const raw = JSON.parse(lookStore().getItem('up:look') ?? '{}') ?? {};
+    return {
+      animal: ANIMALS.includes(raw.animal) ? raw.animal : undefined,
+      photo: typeof raw.photo === 'string' && raw.photo.startsWith('data:image/') ? raw.photo : undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
+export function saveLook(look: SavedLook) {
+  try {
+    lookStore().setItem('up:look', JSON.stringify(look));
   } catch {
     /* privater Modus */
   }
