@@ -12,6 +12,7 @@ Grafiken, Symbole und Texte in UP! sind eigene Umsetzungen; der Name „Regicide
 ## Wollkenkratzer
 
 Bilder und Texte sind eigene Arbeiten für UP! (Zeichnungen: `scripts/wollkenkratzer/`).
+Das Titelbild wurde für UP! mit einer Bild-KI erzeugt; Beschreibung: UP!.
 Die Schrift „Lilita One“ (`games/wollkenkratzer/schriften/`) von Juan Montoreano steht unter der
 [SIL Open Font License 1.1](https://openfontlicense.org).
 

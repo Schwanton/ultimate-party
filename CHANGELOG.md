@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.78.1
+
+- **Wollkenkratzer: neues Titelbild:** Die fünf Schafe stapeln sich hoch über den Wolken
+
 ## 0.78.0
 
 - **Aus Trödelturm wird Wollkenkratzer:** neuer Name und ein komplett neuer Look. Das Rennen läuft jetzt nachts auf dem Dorffest, und die fünf Schafe Rosi, Bert, Gerti, Goldie und Wolke haben jedes einen eigenen Charakter
