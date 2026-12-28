@@ -37,5 +37,17 @@
   "assign.waiting": "Done! You can still change until time runs out.",
   "master.title": "Master of disguise",
   "master.text": "Wrongly guessed {n}×",
-  "master.me": "You are the master of disguise!"
+  "master.me": "You are the master of disguise!",
+  "card.tarnung.title": "Master of disguise",
+  "card.tarnung.big": "{n}×",
+  "card.tarnung.text": "mistaken for someone else",
+  "card.kenner.title": "People person",
+  "card.kenner.big": "{n}×",
+  "card.kenner.text": "matched correctly",
+  "card.buch.title": "Open book",
+  "card.buch.big": "{n}×",
+  "card.buch.text": "recognized by others",
+  "card.seele.title": "Soulmates",
+  "card.seele.big": "{n}×",
+  "card.seele.text": "recognized {name}"
 }

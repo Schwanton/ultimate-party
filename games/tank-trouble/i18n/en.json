@@ -76,5 +76,17 @@
   "lookAtTv": "Look at the TV.",
   "teamWin1": "Team Red wins the round!",
   "teamWin2": "Team Blue wins the round!",
-  "intro.teams": "Two teams: Red vs Blue. Careful – your shots can hit your own team too!"
+  "intro.teams": "Two teams: Red vs Blue. Careful – your shots can hit your own team too!",
+  "card.scharf.title": "Sharpshooter",
+  "card.scharf.big": "{n}×",
+  "card.scharf.text": "on target, shots needed: {total}",
+  "card.bande.title": "Bank shot pro",
+  "card.bande.big": "{n}×",
+  "card.bande.text": "hit with a ricochet",
+  "card.dauerfeuer.title": "Trigger-happy",
+  "card.dauerfeuer.big": "{n}×",
+  "card.dauerfeuer.text": "fired",
+  "card.eigentor.title": "Own goal",
+  "card.eigentor.big": "{n}×",
+  "card.eigentor.text": "hit themselves"
 }

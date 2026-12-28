@@ -80,5 +80,20 @@
   "hl.phone": "Hat das zweite Video mehr oder weniger Aufrufe als das erste?",
   "hl.right": "Richtig!",
   "hl.wrong": "Daneben!",
-  "hl.intro": "Höher oder tiefer: Hat das neue Video mehr oder weniger Aufrufe als das bekannte? Richtig: +500, letzte Runde doppelt."
+  "hl.intro": "Höher oder tiefer: Hat das neue Video mehr oder weniger Aufrufe als das bekannte? Richtig: +500, letzte Runde doppelt.",
+  "card.fluesterer.title": "Algorithmus-Flüsterer",
+  "card.fluesterer.big": "{n} %",
+  "card.fluesterer.text": "neben der echten Klickzahl",
+  "card.traum.title": "Viraler Traum",
+  "card.traum.big": "{n}×",
+  "card.traum.text": "so viele Klicks wie in echt",
+  "card.kennt.title": "Kennt doch keiner",
+  "card.kennt.big": "{n}×",
+  "card.kennt.text": "so viele hatte es in echt",
+  "card.treffer.title": "Algorithmus-Flüsterer",
+  "card.treffer.big": "{n}-mal",
+  "card.treffer.text": "richtig getippt",
+  "card.lauf.title": "Lauf",
+  "card.lauf.big": "{n} in Folge",
+  "card.lauf.text": "richtig getippt"
 }

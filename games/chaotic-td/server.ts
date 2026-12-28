@@ -5,7 +5,7 @@
  * Ablauf: Kartenabstimmung → (Bauphase ↔ Welle) … → Letzter übrig gewinnt.
  */
 
-import { type GameContext, type GameServerModule } from '@up/sdk';
+import { CardStats, pickCards, type GameContext, type GameServerModule } from '@up/sdk';
 import { Board, INCOME_STEP, MONSTERS, MONSTER_KEYS, TYPES, boostAt, generateMap, waveInfo, type Kind, type Leg, type MapDef, type TowerType } from './engine';
 
 const TICK = 0.1;
@@ -63,6 +63,7 @@ export default {
     let map: MapDef = maps[0];
     let chosen = 0;
     const ps = new Map<string, PState>();
+    const stats = new CardStats();
     let wave = 0;
     let stage: 'build' | 'wave' = 'build';
     let deadline = 0, duration = 0;
@@ -323,7 +324,7 @@ export default {
       wave++;
       if (wave > MAX_WAVES) return final();
       stage = 'wave';
-      for (const id of active()) { const p = ps.get(id)!; p.ready = false; p.bonus = 0; p.board.startWave(wave); }
+      for (const id of active()) { const p = ps.get(id)!; p.ready = false; p.bonus = 0; p.board.startWave(wave); countBuildings(p); }
       hostView(true);
       sendPhones(true);
       const my = ++loop;
@@ -335,6 +336,14 @@ export default {
       ctx.after(TICK, tick);
     }
 
+    /** für die Statistik-Karten: Weg der Monster und Türme zu Beginn der Welle */
+    function countBuildings(p: PState) {
+      const b = p.board;
+      const towers = [...b.buildings.values()].filter((x) => x.kind === 'tower').length;
+      if (towers) stats.best('turmherr', p.id, towers, { n: towers });
+      if (b.ground) stats.best('labyrinth', p.id, b.ground.len, { n: Math.round(b.ground.len) });
+    }
+
     function step() {
       tickN++;
       elapsed += TICK;
@@ -343,6 +352,7 @@ export default {
         const b = ps.get(id)!.board;
         if (b.waveDone) continue;
         b.step(TICK);
+        if (b.waveKills) stats.best('welle', id, b.waveKills, { n: b.waveKills });
         if (b.waveDone) {
           b.applyPending(Date.now() / 1000);
           b.money += b.income();
@@ -398,7 +408,9 @@ export default {
       rs.forEach((r, i) => { ps.get(r.id)!.place = i + 1; });
       hostView(true);
       sendPhones(true);
-      ctx.finish(rs.map((r) => ({ playerId: r.id, score: r.kills })), { kind: 'podium' });
+      for (const id of ids) stats.add('spreng', id, ps.get(id)!.board.blasts);
+      const ranking = rs.map((r) => ({ playerId: r.id, score: r.kills }));
+      ctx.finish(ranking, { kind: 'podium', cards: pickCards(['labyrinth', 'welle', 'turmherr', 'spreng'].map((k) => stats.card(k)), ranking) });
     }
 
     /* ---------- Bots ---------- */

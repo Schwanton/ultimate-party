@@ -182,5 +182,17 @@
   "route.via1": "Route with 1 stop at your star.",
   "phase.break": "Time-out",
   "tv.break": "Time-out – time stands still! {time}",
-  "plan.doneBreak": "Done – continue when everyone is"
+  "plan.doneBreak": "Done – continue when everyone is",
+  "card.eroberer.title": "Conqueror",
+  "card.eroberer.big": "{n}×",
+  "card.eroberer.text": "conquered a star",
+  "card.admiral.title": "Admiral",
+  "card.admiral.big": "{n} ships",
+  "card.admiral.text": "in service at once",
+  "card.wendehals.title": "Turncoat",
+  "card.wendehals.big": "{n}×",
+  "card.wendehals.text": "took a star from a chat partner",
+  "card.plauder.title": "Chatterbox",
+  "card.plauder.big": "{n}×",
+  "card.plauder.text": "wrote in the chat"
 }

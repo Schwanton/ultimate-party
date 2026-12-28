@@ -88,5 +88,17 @@
   "approve.btnYes": "Ja",
   "approve.btnNo": "Nein",
   "approve.youYes": "Du bist dafür",
-  "approve.youNo": "Du bist dagegen"
+  "approve.youNo": "Du bist dagegen",
+  "card.instinkt.title": "Guter Instinkt",
+  "card.instinkt.big": "{n}-mal",
+  "card.instinkt.text": "für einen Verräter gestimmt",
+  "card.saboteur.title": "Saboteur",
+  "card.saboteur.big": "{n}-mal",
+  "card.saboteur.text": "eine Mission sabotiert",
+  "card.suendenbock.title": "Sündenbock",
+  "card.suendenbock.big": "{n}-mal",
+  "card.suendenbock.text": "verdächtigt, obwohl loyal",
+  "card.dauergast.title": "Dauergast",
+  "card.dauergast.big": "{n}-mal",
+  "card.dauergast.text": "im Missionsteam"
 }

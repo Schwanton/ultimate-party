@@ -37,5 +37,17 @@
   "author.optional": "Antwort (freiwillig)",
   "author.error": "Bitte eine Frage (mind. 5 Zeichen) und mindestens 2 verschiedene Antworten eingeben.",
   "author.send": "Frage stellen",
-  "author.wait": "{name} schreibt eine Frage …"
+  "author.wait": "{name} schreibt eine Frage …",
+  "card.hellseher.title": "Hellseher",
+  "card.hellseher.big": "{n}-mal",
+  "card.hellseher.text": "die Mehrheit richtig erraten",
+  "card.herdentier.title": "Herdentier",
+  "card.herdentier.big": "{n}-mal",
+  "card.herdentier.text": "selbst in der Mehrheit",
+  "card.strom.title": "Gegen den Strom",
+  "card.strom.big": "{n}-mal",
+  "card.strom.text": "in der Minderheit",
+  "card.einzelstueck.title": "Einzelstück",
+  "card.einzelstueck.big": "{n}-mal",
+  "card.einzelstueck.text": "als Einziger diese Antwort"
 }

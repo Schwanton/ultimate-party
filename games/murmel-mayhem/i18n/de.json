@@ -186,5 +186,17 @@
   "bet.done": "Tipp abgegeben – du kannst noch wechseln.",
   "bet.won": "Tipp richtig! +{n}",
   "bet.lost": "Tipp leider falsch",
-  "result.betChip": "Tipp"
+  "result.betChip": "Tipp",
+  "card.blitz.title": "Blitzmurmel",
+  "card.blitz.big": "{n} Sek.",
+  "card.blitz.text": "bis ins Ziel",
+  "card.falle.title": "Fallensteller",
+  "card.falle.big": "{n}-mal",
+  "card.falle.text": "mit eigenen Teilen zugeschlagen",
+  "card.klappe.title": "Klappenkönig",
+  "card.klappe.big": "{n}-mal",
+  "card.klappe.text": "Klappen umgelegt",
+  "card.rille.title": "Letzte Rille",
+  "card.rille.big": "{n}-mal",
+  "card.rille.text": "die letzte Murmel im Ziel"
 }

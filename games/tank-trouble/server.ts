@@ -5,9 +5,9 @@
  * Der Server rechnet alles 30× pro Sekunde (engine.ts, ai.ts) und schickt die Positionen über ctx.stream an den TV.
  */
 
-import { Scores, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
+import { CardStats, pickCards, Scores, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
 import { DUEL_MAPS, ENEMY_LETTER, MISSIONS, mirror } from './levels';
-import { BOT_SPEC, CELL, ENEMIES, H, PLAYER_SPEC, POWERUPS, W, World, type Ev, type Spec, type Tank } from './engine';
+import { BOT_SPEC, CELL, ENEMIES, H, PLAYER_SPEC, POWERUPS, W, World, type Bullet, type Ev, type Spec, type Tank } from './engine';
 import { aiStep } from './ai';
 
 const TICK = 1 / 30;
@@ -36,6 +36,7 @@ export default {
     };
     const lives = new Map(ids.map((id) => [id, startLives]));
     const kills = new Map(ids.map((id) => [id, 0]));
+    const stats = new CardStats();
     const isBot = (id: string) => !!ctx.player(id)?.isBot;
     let cpuCount = mode === 'duell' ? Number(ctx.options.cpu) || 0 : 0;
     // Team-Duell: zwei Teams, zufällig und gleich groß eingeteilt
@@ -160,7 +161,14 @@ export default {
       winners = [];
     }
 
-    function onKill(victim: Tank, by: Tank | null) {
+    function onKill(victim: Tank, by: Tank | null, shot?: Bullet) {
+      if (by?.pid) {
+        if (by === victim) stats.add('eigentor', by.pid);
+        else if (by.team !== victim.team && shot) {
+          stats.add('treffer', by.pid);
+          if (shot.bounced) stats.add('bande', by.pid);
+        }
+      }
       if (mode === 'kampagne') {
         if (victim.kind === 'player' && victim.pid) lives.set(victim.pid, Math.max(0, (lives.get(victim.pid) ?? 0) - 1));
         else if (victim.kind === 'enemy' && by?.kind === 'player' && by.pid) {
@@ -241,7 +249,11 @@ export default {
       }
       w.step(TICK);
       if (w.gridChanged) { w.gridChanged = false; hostView(); }
-      for (const e of w.events) recent.push({ at: w.t, e });
+      for (const e of w.events) {
+        recent.push({ at: w.t, e });
+        const shooter = e[1] === 'shot' ? w.tanks[e[4]]?.pid : null;
+        if (shooter) stats.add('dauerfeuer', shooter);
+      }
       w.events = [];
       recent = recent.filter((r) => w.t - r.at < 0.7);
       stream();
@@ -320,12 +332,16 @@ export default {
       stop();
       phase = 'final';
       const ranking = scores.ranking();
+      const sharp = ids.filter((id) => stats.get('treffer', id) > 0).map((id) => {
+        const n = stats.get('treffer', id), total = Math.max(n, stats.get('dauerfeuer', id));
+        return { playerId: id, value: n / total, vars: { n, total } };
+      });
       ctx.setHostView({ screen: 'final', mode, ranking, victory, mission: Math.min(mission, MISSIONS.length), missions: MISSIONS.length, kills: Object.fromEntries(kills) });
       ctx.setAllPlayerViews((p) => ({
         screen: 'finalMe', mode, victory, score: scores.get(p.id), kills: kills.get(p.id) ?? 0,
         place: ranking.filter((x) => x.score > scores.get(p.id)).length + 1, of: ranking.length,
       }));
-      ctx.finish(ranking, { kind: 'podium' });
+      ctx.finish(ranking, { kind: 'podium', cards: pickCards([{ id: 'scharf', list: sharp }, stats.card('bande'), stats.card('dauerfeuer'), stats.card('eigentor')], ranking) });
     }
 
     function stream() {

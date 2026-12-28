@@ -6,7 +6,7 @@
  * Punkte: jede überlebte Explosion +100, Sieg +500.
  */
 
-import { Scores, pick, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
+import { CardStats, PairStats, Scores, localNumber, pickCards, pick, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
 
 const T = { intro: 9, boom: 5, start: 3 };
 const POINTS = { survive: 100, win: 500 };
@@ -66,6 +66,11 @@ export default {
     let roundStart = 0;
     let passes = 0;
     let fuse: { cancel(): void } | null = null;
+    const stats = new CardStats();
+    const pairs = new PairStats();
+    const sec = (n: number) => localNumber(n, ctx.lang, 1);
+    /** wie lange die Kartoffel schon in der Hand liegt (Sekunden) */
+    const heldFor = (pot: Pot) => Math.max(0, (Date.now() - pot.lastThrowAt) / 1000);
     const throwsBy = new Map<string, number>();
 
     const alive = () => ids.filter((id) => (lives.get(id) ?? 0) > 0);
@@ -139,6 +144,11 @@ export default {
       if (phase !== 'play') return;
       phase = 'boom';
       const victims = pots.map((p) => p.holder);
+      for (const pot of pots) {
+        const held = heldFor(pot);
+        stats.add('magnet', pot.holder, held);
+        if (pot.prev) stats.best('druecker', pot.prev, -held, { n: sec(held) });
+      }
       const outs: string[] = [];
       for (const v of victims) {
         lives.set(v, Math.max(0, (lives.get(v) ?? 1) - 1));
@@ -169,7 +179,7 @@ export default {
       const ranking = scores.ranking();
       ctx.setHostView({ screen: 'final', ranking, winner: winner ?? null, throwsBy: Object.fromEntries(throwsBy) });
       ctx.setAllPlayerViews((p) => ({ screen: 'finalMe', won: p.id === winner, score: scores.get(p.id), place: ranking.filter((r) => r.score > scores.get(p.id)).length + 1, of: ranking.length }));
-      ctx.finish(ranking, { kind: 'podium' });
+      ctx.finish(ranking, { kind: 'podium', cards: pickCards([stats.card('finger'), stats.card('druecker'), pairs.card('ziel', (p) => ctx.player(p)?.name ?? '?'), stats.card('magnet', (n) => ({ n: Math.round(n) }))], ranking) });
     }
 
     return {
@@ -185,6 +195,10 @@ export default {
           const target = String(action.target);
           if (!targetsFor(id, pot).includes(target)) return;
           throwsBy.set(id, (throwsBy.get(id) ?? 0) + 1);
+          const held = heldFor(pot);
+          stats.add('magnet', id, held);
+          if (held > 0) stats.best('finger', id, -held, { n: sec(held) });
+          pairs.add(id, target);
           pot.prev = id;
           pot.holder = target;
           pot.lastThrowAt = Date.now();

@@ -5,7 +5,7 @@
  * Entfernung als Faktor; Jahreszahlen relativ dazu, wie lange es her ist. Gleich nah = gleicher Platz.
  */
 
-import { INPUT_GRACE, Scores, shuffle, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
+import { CardStats, INPUT_GRACE, Scores, localNumber, pickCards, shuffle, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
 import { answerSeconds, revealSeconds, type PlanOptions } from './reveal';
 import { MODES, factor, scoreRound, type ScoringMode } from './scoring';
 
@@ -42,6 +42,7 @@ export default {
     const plan = (): PlanOptions => ({ log: true, showAll: MODE !== 'best', ...(isYear(item(), NOW) ? { yearNow: NOW } : {}) });
     const items = ctx.deck<Item>({ filter: (it) => Number.isFinite(Number(it.answer)) && Number(it.answer) >= 0 }).drawMany(total);
     let q = -1;
+    const stats = new CardStats();
     let guesses = new Map<string, number>();
     /** eingetippt, aber nicht abgeschickt – der neueste Stand zählt bei Zeitablauf */
     let drafts = new Map<string, number>();
@@ -56,6 +57,10 @@ export default {
     const item = () => items[q];
     const mult = () => (q === items.length - 1 && items.length > 1 ? 2 : 1);
     const base = () => ({ n: q + 1, total: items.length, mult: mult(), question: item().question, unit: item().unit ?? '' });
+
+    /** 0,02 → „2“, 0,004 → „0,4“; mal-Werte: 1,3 / 40 */
+    const percent = (f: number) => localNumber(f * 100, ctx.lang, f > 0 && f < 0.0995 ? 1 : 0);
+    const times = (f: number) => localNumber(f, ctx.lang, f < 9.95 ? 1 : 0);
 
     function intro() {
       ctx.setHostView({ screen: 'intro', mode: MODE, loose: LOOSE });
@@ -133,11 +138,19 @@ export default {
       const placed = scoreRound([...guesses].map(([playerId, guess]) => ({ playerId, guess })), truth, MODE, LOOSE, opts)
         .map((e) => ({ ...e, points: e.points * m }));
       placed.forEach((e) => { if (e.points) scores.add(e.playerId, e.points); });
+      const year = !!opts.yearNow;
+      for (const e of placed) {
+        const off = Math.abs(e.guess - truth);
+        if (year) stats.best('punktlandung', e.playerId, -e.dist, { n: off }, off === 1 ? 'punktlandung_j1' : 'punktlandung_j');
+        else if (truth > 0) stats.best('punktlandung', e.playerId, -e.dist, { n: percent(off / truth) });
+        if (e.guess < truth) stats.add('tiefstapler', e.playerId);
+        if (e.guess > truth && truth > 0 && !year) stats.best('mondpreis', e.playerId, e.guess / truth, { n: times(e.guess / truth) });
+      }
       // Wetten: richtig, wenn die gewählte Schätzung am nächsten lag (bei Gleichstand alle gleich nahen)
       const winVals = new Set(placed.filter((e) => e.place === 1).map((e) => e.guess));
       const betPoints = BET.points * m;
       const betWinners = BETS ? [...bets].filter(([, v]) => winVals.has(v)).map(([id]) => id) : [];
-      betWinners.forEach((id) => scores.add(id, betPoints));
+      betWinners.forEach((id) => { scores.add(id, betPoints); stats.add('zockerglueck', id); });
       // Gemischt schicken: Die Reihenfolge auf dem Strahl darf nichts verraten
       const shown = shuffle(placed.map(({ playerId, guess, place, points, exact }) => ({ playerId, guess, place, points, exact })));
       const startAt = Date.now() + 300;
@@ -163,7 +176,7 @@ export default {
       ctx.setHostView({ screen: final ? 'final' : 'scores', before: roundStart, after: scores.snapshot(), ranking });
       roundStart = scores.snapshot();
       ctx.setAllPlayerViews((p) => ({ screen: final ? 'finalMe' : 'scoresMe', score: scores.get(p.id), place: ranking.filter((r) => r.score > scores.get(p.id)).length + 1, of: ranking.length }));
-      if (final) ctx.finish(ranking, { kind: 'podium' });
+      if (final) ctx.finish(ranking, { kind: 'podium', cards: pickCards([stats.card('punktlandung'), stats.card('mondpreis'), stats.card('zockerglueck'), stats.card('tiefstapler')], ranking) });
       else ctx.after(7, next);
     }
 

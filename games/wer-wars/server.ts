@@ -6,7 +6,7 @@
  * Punkte: richtig geraten 500, als Autor 200 für jeden, der falsch geraten hat. Letzte Runde ×2.
  */
 
-import { INPUT_GRACE, Scores, cleanText, drawByStufe, mixOwnQuestions, ownQuestionsPhase, pick, shuffle, stufeOf, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
+import { CardStats, INPUT_GRACE, PairStats, Scores, cleanText, drawByStufe, mixOwnQuestions, ownQuestionsPhase, pick, pickCards, shuffle, stufeOf, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
 import { votersSeconds } from './timing';
 
 interface Item extends ContentItem {
@@ -132,6 +132,8 @@ export default {
 
     /** wie oft die Antworten jeder Person falsch zugeordnet wurden */
     const disguise = new Map<string, number>();
+    const stats = new CardStats();
+    const pairs = new PairStats();
 
     function revealNext() {
       k++;
@@ -149,6 +151,11 @@ export default {
       const correct = [...guesses].filter(([, g]) => g === author).map(([v]) => v);
       const fooled = guesses.size - correct.length;
       correct.forEach((id) => scores.add(id, POINTS.correct * m));
+      for (const id of correct) {
+        stats.add('kenner', id);
+        stats.add('buch', author);
+        pairs.add(id, author);
+      }
       if (fooled) scores.add(author, fooled * POINTS.fooled * m);
       disguise.set(author, (disguise.get(author) ?? 0) + fooled);
       const voteCount = guesses.size;
@@ -172,9 +179,9 @@ export default {
       const top = Math.max(0, ...disguise.values());
       const masters = top > 0 ? ids.filter((id) => disguise.get(id) === top) : [];
       const master = final && masters.length ? { ids: masters, n: top } : null;
-      ctx.setHostView({ screen: final ? 'final' : 'scores', before: roundStart, after: scores.snapshot(), ranking, master });
+      ctx.setHostView({ screen: final ? 'final' : 'scores', before: roundStart, after: scores.snapshot(), ranking });
       ctx.setAllPlayerViews((p) => ({ screen: final ? 'finalMe' : 'scoresMe', score: scores.get(p.id), place: ranking.filter((r) => r.score > scores.get(p.id)).length + 1, of: ranking.length, master: !!master?.ids.includes(p.id) }));
-      if (final) ctx.finish(ranking, { kind: 'podium' });
+      if (final) ctx.finish(ranking, { kind: 'podium', cards: pickCards([{ id: 'tarnung', list: [...disguise].filter(([, n]) => n > 0).map(([playerId, n]) => ({ playerId, value: n, vars: { n } })) }, stats.card('kenner'), stats.card('buch'), pairs.card('seele', (p) => ctx.player(p)?.name ?? '?')], ranking) });
       else ctx.after(7, nextRound);
     }
 

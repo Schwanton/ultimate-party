@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { ControllerViewProps, GameClientModule, HostViewProps, Translate } from '@up/sdk';
-import { Avatar, Confetti, PhoneWait, sfx, useServerNow, vibrate } from '@up/ui';
+import { Avatar, Confetti, FinaleCards, PhoneWait, sfx, useServerNow, vibrate } from '@up/ui';
 import { FLIGHT, PIRATE_RANGE, TECHS, YEAR, buildLinks, findRoute, hopTime, blocked, techCost, type Links, type Nebula, type Tech } from './engine';
 
 /* ---------- Farben ---------- */
@@ -573,7 +573,7 @@ function TvFinal({ v, t, player }: { v: any; t: Translate; player: HostViewProps
   const win = res[0] ? v.emp[res[0].e] as Emp : null;
   useEffect(() => { sfx.play('fanfare'); }, []);
   const small = res.length > 6;
-  const tiny = res.length > 9;
+  const tiny = res.length > 7;
   return (
     <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 50% 30%, #16204a 0%, #070b1a 70%)', color: INK, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '26px 50px', gap: 14 }}>
       <Confetti silent />
@@ -617,6 +617,7 @@ function TvFinal({ v, t, player }: { v: any; t: Translate; player: HostViewProps
           );
         })}
       </div>
+      <div style={{ width: 1100, marginTop: 'auto' }}><FinaleCards player={player} t={t} columns={4} /></div>
     </div>
   );
 }

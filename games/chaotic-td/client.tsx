@@ -702,8 +702,8 @@ function HostFinal({ view, t, player }: HostViewProps) {
   const rows: any[] = view.rows;
   return (
     <Stage>
-      <div style={{ flex: 1, minHeight: 0, marginTop: 62, display: 'flex' }}>
-        <Podium ranking={rows.map((r) => ({ playerId: r.id, score: r.kills }))} player={player} pointsLabel={t('game.kills')} />
+      <div style={{ flex: 1, minHeight: 0, marginTop: 62, paddingLeft: 24, display: 'flex' }}>
+        <Podium t={t} ranking={rows.map((r) => ({ playerId: r.id, score: r.kills }))} player={player} pointsLabel={t('game.kills')} />
       </div>
     </Stage>
   );

@@ -88,5 +88,17 @@
   "approve.btnYes": "Yes",
   "approve.btnNo": "No",
   "approve.youYes": "You voted yes",
-  "approve.youNo": "You voted no"
+  "approve.youNo": "You voted no",
+  "card.instinkt.title": "Good instinct",
+  "card.instinkt.big": "{n}×",
+  "card.instinkt.text": "voted for a traitor",
+  "card.saboteur.title": "Saboteur",
+  "card.saboteur.big": "{n}×",
+  "card.saboteur.text": "sabotaged a mission",
+  "card.suendenbock.title": "Scapegoat",
+  "card.suendenbock.big": "{n}×",
+  "card.suendenbock.text": "suspected despite being loyal",
+  "card.dauergast.title": "Regular",
+  "card.dauergast.big": "{n}×",
+  "card.dauergast.text": "on the mission team"
 }

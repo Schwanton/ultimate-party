@@ -678,7 +678,7 @@ export function Host(props: HostViewProps) {
     screen = (
       <>
         <div style={{ position: 'absolute', inset: 0 }}><Village t={t} /><div style={{ position: 'absolute', inset: 0, background: 'rgba(16,6,46,.72)' }} /></div>
-        <div style={{ position: 'relative', flex: 1, minHeight: 0, marginTop: 58, display: 'flex', flexDirection: 'column' }}><Podium ranking={view.ranking} player={player} pointsLabel={t('leaves')} /></div>
+        <div style={{ position: 'relative', flex: 1, minHeight: 0, marginTop: 58, display: 'flex', flexDirection: 'column' }}><Podium t={t} ranking={view.ranking} player={player} pointsLabel={t('leaves')} /></div>
       </>
     );
   }

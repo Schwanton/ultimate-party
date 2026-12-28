@@ -182,5 +182,17 @@
   "route.via1": "Weg mit 1 Zwischenhalt auf deinem Stern.",
   "phase.break": "Bedenkpause",
   "tv.break": "Bedenkpause – die Zeit steht! {time}",
-  "plan.doneBreak": "Fertig – weiter, wenn alle fertig sind"
+  "plan.doneBreak": "Fertig – weiter, wenn alle fertig sind",
+  "card.eroberer.title": "Eroberer",
+  "card.eroberer.big": "{n}-mal",
+  "card.eroberer.text": "einen Stern erobert",
+  "card.admiral.title": "Admiral",
+  "card.admiral.big": "{n} Schiffe",
+  "card.admiral.text": "gleichzeitig im Einsatz",
+  "card.wendehals.title": "Wendehals",
+  "card.wendehals.big": "{n}-mal",
+  "card.wendehals.text": "Chatpartnern einen Stern geklaut",
+  "card.plauder.title": "Plaudertasche",
+  "card.plauder.big": "{n}-mal",
+  "card.plauder.text": "in den Chat geschrieben"
 }

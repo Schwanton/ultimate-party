@@ -191,5 +191,17 @@
  "p.tv.board": "Rangliste",
  "p.tv.obs": "Beobachter",
  "p.shareAll": "Allen freigeben",
- "p.shareAllHint": "Alle Mitspieler sehen dein Feld – und der Fernseher kann es zeigen"
+ "p.shareAllHint": "Alle Mitspieler sehen dein Feld – und der Fernseher kann es zeigen",
+  "card.labyrinth.title": "Labyrinthbauer",
+  "card.labyrinth.big": "{n} Felder",
+  "card.labyrinth.text": "mussten die Monster laufen",
+  "card.welle.title": "Wellenbrecher",
+  "card.welle.big": "{n} Monster",
+  "card.welle.text": "in einer Welle erledigt",
+  "card.turmherr.title": "Turmherr",
+  "card.turmherr.big": "{n} Türme",
+  "card.turmherr.text": "auf einmal",
+  "card.spreng.title": "Sprengmeister",
+  "card.spreng.big": "{n}-mal",
+  "card.spreng.text": "Felsen gesprengt"
 }

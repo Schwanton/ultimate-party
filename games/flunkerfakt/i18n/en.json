@@ -36,5 +36,17 @@
   "fav.label": "Funniest lie",
   "fav.hint": "♥ = funniest lie (optional). The one with the most hearts gets +200 (2 hearts or more).",
   "fav.badge": "Favourite lie · {n}",
-  "fav.me": "Favourite lie! +{n}"
+  "fav.me": "Favourite lie! +{n}",
+  "card.baron.title": "Baron of lies",
+  "card.baron.big": "{n}×",
+  "card.baron.text": "fooled others",
+  "card.detektor.title": "Lie detector",
+  "card.detektor.big": "{n}×",
+  "card.detektor.text": "found the truth",
+  "card.leicht.title": "Gullible",
+  "card.leicht.big": "{n}×",
+  "card.leicht.text": "fell for a lie",
+  "card.opfer.title": "Favorite victim",
+  "card.opfer.big": "{n}×",
+  "card.opfer.text": "fooled by {name}"
 }

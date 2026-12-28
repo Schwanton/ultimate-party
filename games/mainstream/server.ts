@@ -5,7 +5,7 @@
  * Gleichstand an der Spitze: alle Antworten mit den meisten Stimmen zählen als Mehrheit.
  */
 
-import { Scores, cleanText, drawByStufe, shuffle, stufeOf, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
+import { CardStats, Scores, cleanText, pickCards, drawByStufe, shuffle, stufeOf, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
 import { revealPlan } from './timing';
 
 interface Item extends ContentItem {
@@ -28,6 +28,7 @@ export default {
     const tf = Number(ctx.options.voteTime) || 1;
     const items = drawByStufe<Item>(ctx, stufeOf(ctx.options.stufe), total, (it) => Array.isArray(it.answers) && it.answers.length >= 2 && it.answers.length <= 4);
     let q = -1;
+    const stats = new CardStats();
     let own = new Map<string, number>();
     let guess = new Map<string, number>();
     let timer: { cancel(): void; deadline: number; duration: number } | null = null;
@@ -130,6 +131,11 @@ export default {
         let pts = 0;
         const g = guess.get(id);
         const o = own.get(id);
+        if (g !== undefined && majority.includes(g)) stats.add('hellseher', id);
+        if (o !== undefined) {
+          stats.add(majority.includes(o) ? 'herdentier' : 'strom', id);
+          if (voters[o].length === 1) stats.add('einzelstueck', id);
+        }
         if (g !== undefined && majority.includes(g)) pts += POINTS.predicted * m;
         if (o !== undefined && majority.includes(o)) pts += POINTS.inMajority * m;
         if (pts) {
@@ -158,7 +164,7 @@ export default {
       ctx.setHostView({ screen: final ? 'final' : 'scores', before: roundStart, after: scores.snapshot(), ranking });
       roundStart = scores.snapshot();
       ctx.setAllPlayerViews((p) => ({ screen: final ? 'finalMe' : 'scoresMe', score: scores.get(p.id), place: ranking.filter((r) => r.score > scores.get(p.id)).length + 1, of: ranking.length }));
-      if (final) ctx.finish(ranking, { kind: 'podium' });
+      if (final) ctx.finish(ranking, { kind: 'podium', cards: pickCards(['hellseher', 'herdentier', 'strom', 'einzelstueck'].map((k) => stats.card(k)), ranking) });
       else ctx.after(7, next);
     }
 

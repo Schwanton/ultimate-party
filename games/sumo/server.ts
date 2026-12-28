@@ -5,7 +5,7 @@
  * Punkte: für jeden, der vor dir runterfällt +50 · Runterschubsen +150 · Runde gewonnen +300.
  */
 
-import { Scores, type GameContext, type GameServerModule } from '@up/sdk';
+import { CardStats, Scores, pickCards, type GameContext, type GameServerModule } from '@up/sdk';
 
 const TICK = 1 / 30;
 const T = { intro: 9, ready: 3, roundEnd: 5, maxRound: 75, shrinkFrom: 8, shrinkTo: 50, scores: 6 };
@@ -42,6 +42,7 @@ export default {
     const arena = String(ctx.options.arena ?? 'kreis');
     let shape: Shape = 'kreis';
     let round = 0;
+    const stats = new CardStats();
     let phase: 'intro' | 'ready' | 'fight' | 'roundEnd' | 'scores' | 'final' = 'intro';
     let balls = new Map<string, Ball>();
     let t = 0; // Sekunden seit Rundenbeginn (Spielzeit)
@@ -178,14 +179,18 @@ export default {
           fell.push(id);
         }
       }
+      if (fell.length && !outOrder.length && N > 1) fell.forEach((id) => stats.add('fruehbad', id));
       for (const id of fell) {
         outOrder.push(id);
+        stats.add('fels', id, t);
         for (const o of aliveIds()) scores.add(o, POINTS.outlast);
         const b = balls.get(id)!;
         if (b.hitBy && t - b.hitAt < PHY.creditWindow && b.hitBy !== id) {
           scores.add(b.hitBy, POINTS.knockout);
+          stats.add('abraeumer', b.hitBy);
           kos.set(b.hitBy, (kos.get(b.hitBy) ?? 0) + 1);
         }
+        else stats.add('eigentor', id);
         ctx.setPlayerView(id, { screen: 'out', round, total, place: N - outOrder.length + 1, by: b.hitBy && t - b.hitAt < PHY.creditWindow ? ctx.player(b.hitBy)?.name ?? null : null });
       }
       if (fell.length) hostView({ fell, startedAt: Date.now() - t * 1000 });
@@ -222,6 +227,7 @@ export default {
       phase = 'roundEnd';
       loop++;
       const winners = left;
+      left.forEach((id) => stats.add('fels', id, t));
       if (winners.length === 1) scores.add(winners[0], POINTS.win);
       hostView({ winners });
       ctx.setAllPlayerViews((p) => ({ screen: 'roundEnd', won: winners.includes(p.id), round, total, score: scores.get(p.id), kos: kos.get(p.id) ?? 0 }));
@@ -240,7 +246,7 @@ export default {
       const ranking = scores.ranking();
       ctx.setHostView({ screen: 'final', ranking });
       ctx.setAllPlayerViews((p) => ({ screen: 'finalMe', score: scores.get(p.id), place: ranking.filter((x) => x.score > scores.get(p.id)).length + 1, of: ranking.length }));
-      ctx.finish(ranking, { kind: 'podium' });
+      ctx.finish(ranking, { kind: 'podium', cards: pickCards([stats.card('abraeumer'), stats.card('fels', (n) => ({ n: Math.round(n) })), stats.card('fruehbad'), stats.card('eigentor')], ranking) });
     }
 
     return {

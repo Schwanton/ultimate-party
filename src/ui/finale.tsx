@@ -315,7 +315,7 @@ export function Podium({ ranking, player, pointsLabel, t, wall, stacked: stacked
   const slots = cards.length > 0 && (
     <div style={sideCards
       ? { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14, justifyContent: 'flex-end' }
-      : { flex: 'none', display: 'grid', gridTemplateColumns: `repeat(${cards.length}, minmax(0, 1fr))`, gap: 12 }}>
+      : { flex: 'none', display: 'grid', gridTemplateColumns: `repeat(${wall && cards.length > 3 ? 2 : cards.length}, minmax(0, 1fr))`, gap: 12 }}>
       {cards.map((c, i) => <SmallCard key={c.id} card={c} color={CARD_COLORS[i]} player={player} t={t!} shown={sec >= plan.cards[i].slot} big={sideCards} />)}
     </div>
   );

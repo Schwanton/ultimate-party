@@ -37,5 +37,17 @@
   "author.optional": "Answer (optional)",
   "author.error": "Please enter a question (at least 5 characters) and at least 2 different answers.",
   "author.send": "Ask",
-  "author.wait": "{name} is writing a question …"
+  "author.wait": "{name} is writing a question …",
+  "card.hellseher.title": "Fortune teller",
+  "card.hellseher.big": "{n}×",
+  "card.hellseher.text": "predicted the majority",
+  "card.herdentier.title": "Herd animal",
+  "card.herdentier.big": "{n}×",
+  "card.herdentier.text": "in the majority",
+  "card.strom.title": "Against the tide",
+  "card.strom.big": "{n}×",
+  "card.strom.text": "in the minority",
+  "card.einzelstueck.title": "One of a kind",
+  "card.einzelstueck.big": "{n}×",
+  "card.einzelstueck.text": "the only one with that answer"
 }

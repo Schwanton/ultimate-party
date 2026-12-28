@@ -171,5 +171,17 @@
   "teamWin2": "Team Blau gewinnt die Runde!",
   "intro.teams": "Team Rot gegen Team Blau – eigene Leute könnt ihr nicht treffen.",
   "phone.teamRed": "Team Rot",
-  "phone.teamBlue": "Team Blau"
+  "phone.teamBlue": "Team Blau",
+  "card.rausschmeisser.title": "Rausschmeißer",
+  "card.rausschmeisser.big": "{n}-mal",
+  "card.rausschmeisser.text": "andere aus der Arena gehauen",
+  "card.gummiball.title": "Gummiball",
+  "card.gummiball.big": "{n} % Schaden",
+  "card.gummiball.text": "und immer noch auf den Beinen",
+  "card.gegner.title": "Lieblingsgegner",
+  "card.gegner.big": "{n}-mal",
+  "card.gegner.text": "{name} rausgehauen",
+  "card.bruch.title": "Bruchlandung",
+  "card.bruch.big": "{n}-mal",
+  "card.bruch.text": "selbst runtergefallen"
 }

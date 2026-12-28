@@ -37,5 +37,17 @@
   "assign.waiting": "Fertig! Ändern geht, solange die Zeit läuft.",
   "master.title": "Meister der Tarnung",
   "master.text": "{n}× falsch zugeordnet",
-  "master.me": "Du bist Meister der Tarnung!"
+  "master.me": "Du bist Meister der Tarnung!",
+  "card.tarnung.title": "Meister der Tarnung",
+  "card.tarnung.big": "{n}-mal",
+  "card.tarnung.text": "falsch zugeordnet",
+  "card.kenner.title": "Menschenkenner",
+  "card.kenner.big": "{n}-mal",
+  "card.kenner.text": "richtig zugeordnet",
+  "card.buch.title": "Offenes Buch",
+  "card.buch.big": "{n}-mal",
+  "card.buch.text": "von anderen erkannt",
+  "card.seele.title": "Seelenverwandte",
+  "card.seele.big": "{n}-mal",
+  "card.seele.text": "{name} richtig erkannt"
 }

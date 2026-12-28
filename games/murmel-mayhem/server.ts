@@ -7,7 +7,7 @@
  * Regeln und Zahlen: Konzept-Dokument „Murmel-Mayhem – Konzept“ und Projektstand, Reiter „Bau-Entscheidungen“.
  */
 
-import { INPUT_GRACE, Scores, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
+import { CardStats, INPUT_GRACE, Scores, localNumber, pickCards, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
 import {
   HOLE, Race, SORT, TICK, TOGGLE, addSocket, generateGoodTrack, makeTube, newItem, railY, rowNumber, swapEnd, tubeForward,
   type CardKind, type DesignName, type Item, type ItemKind, type RaceEvent, type Socket, type Track,
@@ -84,6 +84,7 @@ export default {
     const colorOf = (id: string) => PALETTE[designs.get(id)!.c];
 
     let trackV = 1;
+    const stats = new CardStats();
     let round = 0;
     let phase: 'werkstatt' | 'intro' | 'build' | 'reveal' | 'flight' | 'race' | 'result' | 'umbau' | 'final' = 'werkstatt';
     let items: Item[] = [];
@@ -452,7 +453,7 @@ export default {
         if (it.kind === 'umleitung' || it.kind === 'kanone') want = near.own;
         else if (it.kind === 'wurmloch') want = tubeForward(track, it) ? near.own : !near.own;
         else if (it.kind === 'farbweiche') want = true;
-        if (want !== it.on) r.toggle(it.id, it.owner);
+        if (want !== it.on && r.toggle(it.id, it.owner)) stats.add('klappe', ids[it.owner]);
       }
     }
 
@@ -476,9 +477,12 @@ export default {
         points[pid] += pts;
         finished[pid]++;
         marbles.push([m.owner, m.place, pts]);
+        stats.best('blitz', pid, -m.finishedAt, { n: localNumber(m.finishedAt, ctx.lang, 1) });
       }
       const firstPid = r.finished.length ? ids[r.marbles[r.finished[0]].owner] : null;
+      if (r.finished.length > 1) stats.add('rille', ids[r.marbles[r.finished[r.finished.length - 1]].owner]);
       for (const it of items) traps[ids[it.owner]] += it.trig;
+      for (const id of ids) if (traps[id]) stats.add('falle', id, traps[id]);
       for (const id of ids) {
         trapPts[id] = Math.min(POINTS.trapMax, traps[id] * POINTS.trap) * mult;
         points[id] += trapPts[id];
@@ -540,7 +544,7 @@ export default {
       const ranking = scores.ranking();
       ctx.setHostView({ screen: 'final', ranking, designs: designOf() });
       ctx.setAllPlayerViews((p) => ({ screen: 'final', color: colorOf(p.id), design: designs.get(p.id), score: scores.get(p.id), place: ranking.findIndex((x) => x.playerId === p.id) + 1, of: ranking.length }));
-      ctx.finish(ranking, { kind: 'podium' });
+      ctx.finish(ranking, { kind: 'podium', cards: pickCards(['blitz', 'falle', 'klappe', 'rille'].map((k) => stats.card(k)), ranking) });
     }
 
     return {
@@ -562,7 +566,10 @@ export default {
           bets.set(id, target);
           betView(id);
         } else if (phase === 'race' && a.type === 'toggle' && race) {
-          if (race.toggle(Number(a.item), idx.get(id)!)) phoneRace();
+          if (race.toggle(Number(a.item), idx.get(id)!)) {
+            stats.add('klappe', id);
+            phoneRace();
+          }
         }
       },
       onPlayerRejoin(id) {

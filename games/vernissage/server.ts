@@ -3,7 +3,7 @@
  * Nutzt den SDK-Baustein DeceptionRound.
  */
 
-import { DeceptionRound, INPUT_GRACE, Scores, pick, shuffle, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
+import { CardStats, DeceptionRound, INPUT_GRACE, Scores, pick, pickCards, shuffle, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
 
 interface Word extends ContentItem {
   id: string;
@@ -45,6 +45,7 @@ export default {
     const words = ctx.content<Word>();
     const deck = ctx.deck<Word>();
     let wordIndex = 0;
+    const stats = new CardStats();
     let round = 0;
     let secret = new Map<string, string>();
     /** zwei Begriffe zur Wahl je Spieler; wer gewählt hat, steht in chosen */
@@ -187,6 +188,12 @@ export default {
         gained.set(id, (gained.get(id) ?? 0) + pts);
       };
       let finders = 0;
+      let voters = 0;
+      for (const it of items) for (const p of it.pickers.filter(isPlayer)) {
+        voters++;
+        if (it.kind === 'truth') stats.add('kenner', p);
+        if (it.kind === 'lie') it.authors.forEach((au) => stats.add('schwindler', au));
+      }
       const shown = items.map((it) => {
         let points = 0;
         if (it.kind === 'truth') {
@@ -202,6 +209,9 @@ export default {
         }
         return { ...it, points };
       });
+      const word = secret.get(a)!;
+      if (finders) stats.best('linie', a, finders / voters, { n: finders, total: voters, word });
+      else if (voters) stats.best('kunst', a, voters, { total: voters, word });
       ctx.setHostView({ screen: 'reveal', ...base(), items: shown, artistPoints: finders * POINTS.artist, step: REVEAL_STEP });
       for (const id of [...ids, ...ctx.audience().map((x) => x.id)]) {
         const picked = items.find((i) => i.id === deception.pickOf(id));
@@ -223,7 +233,7 @@ export default {
       roundStart = scores.snapshot();
       ctx.setAllPlayerViews((p) => ({ screen: final ? 'finalMe' : 'scoresMe', score: scores.get(p.id), place: ranking.findIndex((r) => r.playerId === p.id) + 1, of: ranking.length, ...(final ? { pics: gallery, favorite } : {}) }));
       ctx.setAudienceView({ screen: 'lookAtTv' });
-      if (final) ctx.finish(ranking, { kind: 'podium' });
+      if (final) ctx.finish(ranking, { kind: 'podium', cards: pickCards(['linie', 'kunst', 'schwindler', 'kenner'].map((k) => stats.card(k)), ranking) });
       else ctx.after(8, startRound);
     }
 

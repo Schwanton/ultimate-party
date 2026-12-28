@@ -50,5 +50,17 @@
   "colorName.2": "Yellow",
   "colorName.3": "Green",
   "two.pots": "Two potatoes in play!",
-  "holder.two": "{a} and {b} have a potato!"
+  "holder.two": "{a} and {b} have a potato!",
+  "card.finger.title": "Hot fingers",
+  "card.finger.big": "{n} sec",
+  "card.finger.text": "to pass it on",
+  "card.druecker.title": "Just in time",
+  "card.druecker.big": "{n} sec",
+  "card.druecker.text": "before the bang",
+  "card.ziel.title": "Favorite target",
+  "card.ziel.big": "{n}×",
+  "card.ziel.text": "threw it to {name}",
+  "card.magnet.title": "Magnet",
+  "card.magnet.big": "{n} sec",
+  "card.magnet.text": "holding the potato"
 }

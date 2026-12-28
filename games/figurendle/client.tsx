@@ -363,7 +363,7 @@ function HostScores({ view, t, player }: HostViewProps) {
         <span style={{ fontFamily: DISPLAY, fontSize: 40, color: INK }}>{t(final ? 'final.title' : 'scores.title')}</span>
       </div>
       <div style={{ flex: 1, minHeight: 0, background: 'linear-gradient(#3a2716, #22160b)', border: `4px solid #6b4a1e`, borderRadius: 10, padding: '22px 32px', display: 'flex', flexDirection: 'column', boxShadow: 'inset 0 0 40px rgba(0,0,0,.5)' }}>
-        {final ? <Podium ranking={view.ranking} player={player} pointsLabel={t('common.points')} /> : <Scoreboard rows={rows} />}
+        {final ? <Podium t={t} ranking={view.ranking} player={player} pointsLabel={t('common.points')} /> : <Scoreboard rows={rows} />}
       </div>
     </Frame>
   );

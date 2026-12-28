@@ -186,5 +186,17 @@
   "bet.done": "Bet placed – you can still change it.",
   "bet.won": "Right guess! +{n}",
   "bet.lost": "Wrong guess",
-  "result.betChip": "Bet"
+  "result.betChip": "Bet",
+  "card.blitz.title": "Lightning marble",
+  "card.blitz.big": "{n} sec",
+  "card.blitz.text": "to the finish",
+  "card.falle.title": "Trapper",
+  "card.falle.big": "{n}×",
+  "card.falle.text": "own parts struck",
+  "card.klappe.title": "Flap master",
+  "card.klappe.big": "{n}×",
+  "card.klappe.text": "flipped a switch",
+  "card.rille.title": "Last lap",
+  "card.rille.big": "{n}×",
+  "card.rille.text": "last marble home"
 }

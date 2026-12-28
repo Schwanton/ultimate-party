@@ -56,5 +56,17 @@
   "gallery.rule": "Tap a picture to give it your heart. The picture with the most hearts gets +200 (2 hearts or more).",
   "gallery.save": "Tap to save",
   "fav.title": "Favourite picture",
-  "fav.hearts": "{n} hearts"
+  "fav.hearts": "{n} hearts",
+  "card.linie.title": "Clear lines",
+  "card.linie.big": "{n} of {total}",
+  "card.linie.text": "recognized “{word}”",
+  "card.kunst.title": "Modern art",
+  "card.kunst.big": "0 of {total}",
+  "card.kunst.text": "recognized “{word}”",
+  "card.schwindler.title": "Title trickster",
+  "card.schwindler.big": "{n}×",
+  "card.schwindler.text": "fooled others with a title",
+  "card.kenner.title": "Art expert",
+  "card.kenner.big": "{n}×",
+  "card.kenner.text": "found the real title"
 }

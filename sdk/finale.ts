@@ -131,6 +131,58 @@ export interface CardCandidate {
   playerId: string;
   value: number;
   vars?: FinaleCard['vars'];
+  /** abweichende Textfassung, z. B. für Jahreszahlen statt Prozent */
+  id?: string;
+}
+
+/**
+ * Zählt mit, wer was wie oft gemacht hat (add) oder wie gut es im besten Fall war (best).
+ * `card()` macht daraus die Kandidaten für pickCards. Ohne Eintrag entfällt die Karte.
+ */
+export class CardStats {
+  private counts = new Map<string, Map<string, number>>();
+  private tops = new Map<string, Map<string, CardCandidate>>();
+
+  add(kind: string, playerId: string, n = 1) {
+    const m = this.counts.get(kind) ?? new Map<string, number>();
+    this.counts.set(kind, m.set(playerId, (m.get(playerId) ?? 0) + n));
+  }
+
+  get(kind: string, playerId: string) {
+    return this.counts.get(kind)?.get(playerId) ?? 0;
+  }
+
+  /** merkt sich je Person nur den höchsten Wert (für „am kleinsten“: negativer Wert) */
+  best(kind: string, playerId: string, value: number, vars?: CardCandidate['vars'], id?: string) {
+    const m = this.tops.get(kind) ?? new Map<string, CardCandidate>();
+    this.tops.set(kind, m);
+    if (value > (m.get(playerId)?.value ?? -Infinity)) m.set(playerId, { playerId, value, vars, id });
+  }
+
+  card(kind: string, vars: (n: number, playerId: string) => CardCandidate['vars'] = (n) => ({ n }), id = kind) {
+    const top = this.tops.get(kind);
+    if (top) return { id, list: [...top.values()] };
+    const list = [...(this.counts.get(kind) ?? [])].filter(([, n]) => n > 0).map(([playerId, n]) => ({ playerId, value: n, vars: vars(n, playerId) }));
+    return { id, list };
+  }
+}
+
+/** Paare zählen, z. B. „A ist auf B reingefallen“: für die Karte zählt das häufigste Paar je Person */
+export class PairStats {
+  private m = new Map<string, Map<string, number>>();
+
+  add(a: string, b: string) {
+    const row = this.m.get(a) ?? new Map<string, number>();
+    this.m.set(a, row.set(b, (row.get(b) ?? 0) + 1));
+  }
+
+  card(id: string, name: (playerId: string) => string) {
+    const list = [...this.m].map(([playerId, row]) => {
+      const [other, n] = [...row].sort((x, y) => y[1] - x[1])[0];
+      return { playerId, value: n, vars: { n, name: name(other) } };
+    });
+    return { id, list };
+  }
 }
 
 /**
@@ -146,7 +198,7 @@ export function pickCards(kinds: { id: string; list: CardCandidate[] }[], rankin
     const hit = [...k.list]
       .sort((a, b) => b.value - a.value || has(a.playerId) - has(b.playerId) || Number((place.get(b.playerId) ?? 9) > 3) - Number((place.get(a.playerId) ?? 9) > 3))[0];
     if (!hit) continue;
-    out.push({ id: k.id, playerId: hit.playerId, vars: hit.vars });
+    out.push({ id: hit.id ?? k.id, playerId: hit.playerId, vars: hit.vars });
   }
   return out;
 }

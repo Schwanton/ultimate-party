@@ -50,5 +50,17 @@
   "colorName.2": "Gelb",
   "colorName.3": "Grün",
   "two.pots": "Zwei Kartoffeln im Spiel!",
-  "holder.two": "{a} und {b} haben eine Kartoffel!"
+  "holder.two": "{a} und {b} haben eine Kartoffel!",
+  "card.finger.title": "Heiße Finger",
+  "card.finger.big": "{n} Sek.",
+  "card.finger.text": "bis zum Weiterwerfen",
+  "card.druecker.title": "Auf den letzten Drücker",
+  "card.druecker.big": "{n} Sek.",
+  "card.druecker.text": "vor dem Knall losgeworden",
+  "card.ziel.title": "Lieblingsziel",
+  "card.ziel.big": "{n}-mal",
+  "card.ziel.text": "{name} beworfen",
+  "card.magnet.title": "Magnet",
+  "card.magnet.big": "{n} Sek.",
+  "card.magnet.text": "die Kartoffel gehalten"
 }

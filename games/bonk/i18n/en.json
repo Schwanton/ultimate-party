@@ -171,5 +171,17 @@
   "teamWin2": "Team Blue wins the round!",
   "intro.teams": "Team Red vs Team Blue – you can't hit your own teammates.",
   "phone.teamRed": "Team Red",
-  "phone.teamBlue": "Team Blue"
+  "phone.teamBlue": "Team Blue",
+  "card.rausschmeisser.title": "Bouncer",
+  "card.rausschmeisser.big": "{n}×",
+  "card.rausschmeisser.text": "knocked others out",
+  "card.gummiball.title": "Rubber ball",
+  "card.gummiball.big": "{n}% damage",
+  "card.gummiball.text": "and still standing",
+  "card.gegner.title": "Favorite rival",
+  "card.gegner.big": "{n}×",
+  "card.gegner.text": "knocked out {name}",
+  "card.bruch.title": "Crash landing",
+  "card.bruch.big": "{n}×",
+  "card.bruch.text": "fell off alone"
 }

@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Scores, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
+import { CardStats, Scores, pickCards, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
 import { compare, consistent, soloPoints, valueText, type Cell, type Col, type Fig } from './logic';
 
 interface ColDef { thema: string; titel?: string; spalten: Col[] }
@@ -123,6 +123,7 @@ export default {
     if (!secrets.length && figs.length) secrets = shuffle(figs).slice(0, total);
 
     let round = -1;
+    const stats = new CardStats();
     let phase: 'intro' | 'guess' | 'reveal' | 'scores' | 'final' = 'intro';
     let secret: Fig = secrets[0];
     let roundStart = scores.snapshot();
@@ -255,6 +256,10 @@ export default {
         s.place = [...solo.values()].filter((o) => o.place).length + 1;
         s.points = soloPoints(s.guesses.length - 1, s.place) * mult();
         scores.add(id, s.points);
+        const tries = s.guesses.length;
+        stats.best('gedankenleser', id, -tries, { n: tries }, tries === 1 ? 'gedankenleser_1' : undefined);
+        if (tries > 1) stats.best('dranbleiber', id, tries, { n: tries });
+        if (s.place === 1 && ids.length > 1) stats.add('superfan', id);
         // Erst alle Felder aufploppen lassen, dann „Getroffen!“
         s.pending = true;
         const r = round;
@@ -278,12 +283,16 @@ export default {
       if (fig.id === secret.id) {
         gain = BRETT_HIT * mult();
         winner = id;
+        stats.add('knacker', id);
       } else {
         cells.forEach((c, i) => {
           if (c.c === 'g' && !greens[i]) { greens[i] = true; gain += BRETT_GREEN * mult(); }
         });
       }
       board.push({ fig, by: id, cells, gain });
+      stats.add('tipper', id);
+      const found = cells.filter((c) => c.c === 'g').length;
+      if (fig.id !== secret.id && found) stats.best('heissespur', id, found, { n: found, total: cols.length });
       if (gain) { gains.set(id, (gains.get(id) ?? 0) + gain); scores.add(id, gain); }
       if (winner) {
         // Erst alle Felder aufploppen lassen, dann die Auflösung
@@ -366,7 +375,7 @@ export default {
         phase = 'final';
         ctx.setHostView({ screen: 'final', ranking: scores.ranking(), before: roundStart, after: scores.snapshot() });
       }
-      ctx.finish(scores.ranking(), { kind: 'podium' });
+      ctx.finish(scores.ranking(), { kind: 'podium', cards: pickCards((mode === 'solo' ? ['gedankenleser', 'dranbleiber', 'superfan', 'flagge'] : ['knacker', 'heissespur', 'tipper']).map((k) => stats.card(k)), scores.ranking()) });
     }
 
     /* ---------- Bots ---------- */
@@ -392,6 +401,7 @@ export default {
           const s = solo.get(id)!;
           if (s.place || s.gaveUp) return;
           s.gaveUp = true;
+          stats.add('flagge', id);
           ids.forEach((p) => { const o = solo.get(p)!; if ((o.place && !o.pending) || o.gaveUp) playerView(p); });
           hostView();
           checkEnd();

@@ -3,8 +3,8 @@
  * Pro Zug genau eine Aktion: Glocke läuten, Etappentipp nehmen, Klee/Matsch legen oder Rennwette abgeben.
  */
 
-import type { GameContext, GameServerModule } from '@up/sdk';
-import { applyTile, createState, fieldOf, FIELDS, finished, groupOf, person, placeBet, placeTile, ranking, scoreBets, scoreLeg, SHEEP, takeTip, tileFields, TIP_VALUES, waiting, walk, type TileKind } from './rules';
+import { CardStats, pickCards, type GameContext, type GameServerModule } from '@up/sdk';
+import { applyTile, createState, fieldOf, FIELDS, finished, groupOf, person, placeBet, placeTile, ranking, scoreBets, scoreLeg, BET_VALUES, SHEEP, takeTip, tileFields, TIP_VALUES, waiting, walk, type TileKind } from './rules';
 
 type Move =
   | { kind: 'roll'; by: string; sheep: number; steps: number; from: number; to: number; tile?: TileKind }
@@ -20,6 +20,7 @@ export default {
     const s = createState(ids);
     let turn = rand(ids.length);
     let leg = 1;
+    const stats = new CardStats();
     let acting = false; // true = Spieler am Zug darf handeln
     let timer: { cancel(): void } | null = null;
     /** Schafe, die beim Aufbau schon auf der Strecke stehen */
@@ -134,6 +135,7 @@ export default {
       const steps = 1 + rand(3);
       const from = fieldOf(s, sheep);
       person(s, id).bells++;
+      stats.add('gloeckner', id);
       show({ kind: 'ring', by: id });
       ctx.after(1.4, () => {
         show({ kind: 'draw', by: id, dice, sheep });
@@ -166,6 +168,10 @@ export default {
       if (!over && waiting(s).length) return next();
       const t = table();
       const result = scoreLeg(s);
+      for (const row of result.rows) for (const tip of row.tips) {
+        if (tip.sheep === result.first) stats.add('fluesterer', row.id);
+        else if (tip.gain < 0) stats.add('falsch', row.id);
+      }
       ctx.setHostView({ screen: 'leg', table: t, over, ...result });
       phones((id) => ({ screen: 'leg', row: result.rows.find((r) => r.id === id), first: result.first, second: result.second }));
       ctx.after(over ? 8 : 9, () => {
@@ -177,6 +183,8 @@ export default {
 
     function bets(on: 'win' | 'lose') {
       const result = scoreBets(s, on);
+      const early = on === 'win' ? result.rows.find((r) => r.gain === BET_VALUES[0]) : null;
+      if (early) stats.best('vogel', early.owner, early.gain, { n: early.gain });
       const money = s.people.map((p) => ({ id: p.id, money: p.money }));
       ctx.setHostView({ screen: 'bets', on, ...result, money });
       phones((id) => ({ screen: 'bets', on, sheep: result.sheep, rows: result.rows.filter((r) => r.owner === id) }));
@@ -188,7 +196,7 @@ export default {
       const winners = list.filter((r) => r.score === list[0].score).map((r) => r.playerId);
       ctx.setHostView({ screen: 'final', ranking: list, winners });
       phones((id) => ({ screen: 'final', money: person(s, id).money, won: winners.includes(id), shared: winners.length > 1 }));
-      ctx.finish(list, { kind: 'podium' });
+      ctx.finish(list, { kind: 'podium', cards: pickCards(['vogel', 'fluesterer', 'gloeckner', 'falsch'].map((k) => stats.card(k)), list) });
     }
 
     return {

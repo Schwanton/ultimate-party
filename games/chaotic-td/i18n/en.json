@@ -191,5 +191,17 @@
  "p.tv.board": "Standings",
  "p.tv.obs": "Spectator",
  "p.shareAll": "Share with everyone",
- "p.shareAllHint": "Everyone can watch your field – and the TV may show it"
+ "p.shareAllHint": "Everyone can watch your field – and the TV may show it",
+  "card.labyrinth.title": "Maze builder",
+  "card.labyrinth.big": "{n} tiles",
+  "card.labyrinth.text": "for the monsters to walk",
+  "card.welle.title": "Wave breaker",
+  "card.welle.big": "{n} monsters",
+  "card.welle.text": "defeated in one wave",
+  "card.turmherr.title": "Lord of towers",
+  "card.turmherr.big": "{n} towers",
+  "card.turmherr.text": "at once",
+  "card.spreng.title": "Demolition expert",
+  "card.spreng.big": "{n}×",
+  "card.spreng.text": "blasted rocks"
 }

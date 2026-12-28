@@ -36,5 +36,17 @@
   "fav.label": "Witzigste Lüge",
   "fav.hint": "♥ = witzigste Lüge (freiwillig). Die mit den meisten Herzen bekommt +200 (ab 2 Herzen).",
   "fav.badge": "Lieblingslüge · {n}",
-  "fav.me": "Lieblingslüge! +{n}"
+  "fav.me": "Lieblingslüge! +{n}",
+  "card.baron.title": "Lügenbaron",
+  "card.baron.big": "{n}-mal",
+  "card.baron.text": "andere reingelegt",
+  "card.detektor.title": "Lügendetektor",
+  "card.detektor.big": "{n}-mal",
+  "card.detektor.text": "die Wahrheit gefunden",
+  "card.leicht.title": "Leichtgläubig",
+  "card.leicht.big": "{n}-mal",
+  "card.leicht.text": "reingefallen",
+  "card.opfer.title": "Lieblingsopfer",
+  "card.opfer.big": "{n}-mal",
+  "card.opfer.text": "auf {name} reingefallen"
 }

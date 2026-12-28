@@ -116,14 +116,14 @@ function Host(props: HostViewProps) {
       return (
         <Screen>
           <Header left="TANK TROUBLE" mid={t('final.title')} right="" />
-          <div style={{ padding: '16px 40px', display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
+          <div style={{ padding: `${view.mode === 'kampagne' ? 16 : 48}px 40px 16px 60px`, display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
             {view.mode === 'kampagne' && (
               <h1 style={{ fontFamily: DISPLAY, fontSize: 40, textAlign: 'center', color: view.victory ? '#7CFF6B' : TEXT }}>
                 {view.victory ? t('final.victory') : t('final.over', { n: view.mission })}
               </h1>
             )}
             {view.victory && <Confetti />}
-            <Podium ranking={view.ranking} player={player} pointsLabel={t('common.points')} title={view.mode === 'kampagne' ? null : undefined} />
+            <Podium t={t} ranking={view.ranking} player={player} pointsLabel={t('common.points')} title={view.mode === 'kampagne' ? null : undefined} />
           </div>
         </Screen>
       );

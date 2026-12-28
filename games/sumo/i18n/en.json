@@ -21,5 +21,17 @@
   "final.title": "Final standings",
   "me.place": "Place {place} of {of}",
   "me.score": "{n} points",
-  "lookAtTv": "Look at the TV."
+  "lookAtTv": "Look at the TV.",
+  "card.abraeumer.title": "Clean sweep",
+  "card.abraeumer.big": "{n}×",
+  "card.abraeumer.text": "pushed others off",
+  "card.fels.title": "Solid as a rock",
+  "card.fels.big": "{n} sec",
+  "card.fels.text": "stayed on top",
+  "card.fruehbad.title": "Early bath",
+  "card.fruehbad.big": "{n}×",
+  "card.fruehbad.text": "first one down",
+  "card.eigentor.title": "Own goal",
+  "card.eigentor.big": "{n}×",
+  "card.eigentor.text": "fell without any help"
 }

@@ -3,7 +3,7 @@
  * Regeln in engine.ts; hier: Ablauf, Ansichten, Chat und Computer-Reiche.
  */
 
-import type { GameContext, GameServerModule } from '@up/sdk';
+import { CardStats, pickCards, type GameContext, type GameServerModule } from '@up/sdk';
 import * as E from './engine';
 
 const TICK = 0.25;
@@ -80,6 +80,9 @@ export default {
     const fx: { id: number; star: number; k: string; at: number }[] = [];
     let banner: { year: number; at: number } | null = null;
     const notes = new Map<number, { id: number; k: string; tech?: E.Tech; level?: number; ships?: number; star?: number; m?: E.MissionKind }[]>();
+    const stats = new CardStats();
+    /** Haben beide schon miteinander geschrieben? */
+    const talked = (a: number, b: number) => new Set((threads.get(pair(a, b)) ?? []).filter((m) => m.x).map((m) => m.f)).size === 2;
     const orders = new Map<number, E.Order[]>();
     const threads = new Map<string, ChatMsg[]>();
     const unread = new Map<number, Map<number, number>>();
@@ -207,6 +210,10 @@ export default {
         switch (ev.k) {
           case 'conquer':
             addFx(ev.star, 'conquer');
+            if (s.empires[ev.by]?.human) {
+              stats.add('eroberer', s.empires[ev.by].id);
+              if (s.empires[ev.prev]?.human && talked(ev.by, ev.prev)) stats.add('wendehals', s.empires[ev.by].id);
+            }
             tv({ k: 'conquer', e: ev.by, star: ev.star, prev: ev.prev });
             break;
           case 'hold':
@@ -282,6 +289,10 @@ export default {
         if (phase === 'run' && breakDue) startBreak();
       }
       tickNo++;
+      if (tickNo % PUBLISH_EVERY === 0) for (const r of E.standings(s, false)) {
+        const n = Math.floor(r.ships);
+        if (n > 0 && s.empires[r.e].human) stats.best('admiral', s.empires[r.e].id, n, { n });
+      }
       if (dirty || tickNo % PUBLISH_EVERY === 0) publish();
       ctx.after(TICK, tick);
     }
@@ -381,7 +392,7 @@ export default {
       ctx.after(REPLAY, () => {
         phase = 'final';
         publish();
-        ctx.finish(ranking());
+        ctx.finish(ranking(), { kind: 'cards', known: true, cards: pickCards(['eroberer', 'admiral', 'wendehals', 'plauder'].map((k) => stats.card(k)), ranking()) });
       });
     }
 
@@ -509,6 +520,7 @@ export default {
             const text = String(a.text ?? '').replace(/\s+/g, ' ').trim().slice(0, CHAT_MAX);
             if (!playing || !s.empires[to]?.human || to === e || !text) return;
             chat(e, to, { x: text });
+            stats.add('plauder', playerId);
             break;
           }
           case 'money': {

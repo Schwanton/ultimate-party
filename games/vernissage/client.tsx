@@ -112,23 +112,25 @@ function Host(props: HostViewProps) {
       return (
         <>
           <HostHeader title={t('title')} color={YELLOW} info={t('final.title')} />
-          <div style={{ flex: 1, display: 'flex', gap: 36, alignItems: 'center', minHeight: 0 }}>
-            <div style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', display: 'flex' }}><Podium stacked ranking={view.ranking} player={player} pointsLabel={t('common.points')} /></div>
-            {fav && fav.pics.length > 0 && (
-              <div className="anim-pop" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, animationDelay: '1.2s' }}>
-                <span className="up-label" style={{ color: HEART }}>{t('fav.title')}</span>
-                <div style={{ display: 'flex', gap: 12 }}>
+          <Podium
+            t={t}
+            ranking={view.ranking}
+            player={player}
+            pointsLabel={t('common.points')}
+            wall={fav && fav.pics.length > 0 ? (
+              <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                <span className="up-label" style={{ color: HEART }}>{t('fav.title')} · {t('fav.hearts', { n: fav.count })} · +{fav.points}</span>
+                <div style={{ display: 'flex', gap: 24 }}>
                   {fav.pics.slice(0, 2).map((i) => (
                     <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-                      <Drawing strokes={pics[i].strokes} size={fav.pics.length > 1 ? 190 : 260} style={{ boxShadow: `0 8px 0 ${HEART}` }} />
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{player(pics[i].artistId) && <Avatar player={player(pics[i].artistId)!} size={32} />}<b style={{ fontSize: 18 }}>„{pics[i].word}“</b></span>
+                      <Drawing strokes={pics[i].strokes} size={140} style={{ boxShadow: `0 6px 0 ${HEART}` }} />
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>{player(pics[i].artistId) && <Avatar player={player(pics[i].artistId)!} size={32} />}<b style={{ fontSize: 18 }}>„{pics[i].word}“</b></span>
                     </div>
                   ))}
                 </div>
-                <span style={{ fontSize: 18, fontWeight: 800, color: HEART }}>{t('fav.hearts', { n: fav.count })} · +{fav.points}</span>
               </div>
-            )}
-          </div>
+            ) : undefined}
+          />
         </>
       );
     }

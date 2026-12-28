@@ -2,6 +2,12 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.81.0
+
+- **Statistik-Karten für 16 weitere Spiele:** Am Ende seht ihr jetzt auch bei Schätzmeister, Guess the Clicks, Figurendle, Mainstream, Flunkerfakt, Vernissage, Wer war's?, Maulwurf, Sumo, Bonk!, Tank Trouble, Heiße Kartoffel, Murmel-Mayhem, Wollkenkratzer, Chaotic Tower Defense und Sternenpakt, wer worin vorne lag: vom Lügenbaron bis zum Bandenprofi
+- **Vernissage:** Das Lieblingsbild steht am Ende neben dem Treppchen, die Karten darunter
+- **Wer war's?:** Der „Meister der Tarnung“ ist jetzt eine der Karten
+
 ## 0.80.3
 
 - **Profilbild bleibt erhalten:** Wer die Verbindung verliert und neu beitritt, behält sein Foto oder Tier. Euer Handy merkt es sich auch für den nächsten Abend

@@ -37,7 +37,7 @@ function Host(props: HostViewProps) {
       return (
         <>
           <HostHeader title={t('title')} color={MINT} info={t('final.title')} />
-          <Podium ranking={view.ranking} player={player} pointsLabel={t('common.points')} />
+          <Podium t={t} ranking={view.ranking} player={player} pointsLabel={t('common.points')} />
         </>
       );
   }

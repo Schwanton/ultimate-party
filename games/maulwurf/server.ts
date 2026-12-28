@@ -8,7 +8,7 @@
  * Verräter gewinnen: 3 Missionen sabotiert ODER mindestens so viele Verräter wie Loyale im Spiel.
  */
 
-import { Scores, pick, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
+import { CardStats, Scores, pick, pickCards, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
 import { votersSeconds } from './timing';
 
 const T = { intro: 10, roles: 12, pick: 40, approve: 25, approveResult: 5, mission: 20, flip: 1.1, missionResult: 4, lastChance: 5, voteResult: 5, end: 12 };
@@ -40,6 +40,7 @@ export default {
     const traitors = new Set(shuffle(ids).slice(0, nTraitors));
     const role = (id: string): Role => (traitors.has(id) ? 'traitor' : 'loyal');
     const alive = new Set(ids);
+    const stats = new CardStats();
     const missions: ('ok' | 'fail')[] = [];
     const banished: { playerId: string; role: Role; round: number }[] = [];
     let leaderOrder = shuffle(ids);
@@ -189,6 +190,8 @@ export default {
       timer?.cancel();
       phase = 'missionResult';
       for (const id of team) if (!cards.has(id)) cards.set(id, 'ok');
+      for (const id of team) stats.add('dauergast', id);
+      for (const [id, c] of cards) if (c === 'fail') stats.add('saboteur', id);
       const deck = shuffle([...cards.values()]);
       const result: 'ok' | 'fail' = deck.includes('fail') ? 'fail' : 'ok';
       missions.push(result);
@@ -236,6 +239,11 @@ export default {
         banished.push({ playerId: out, role: role(out), round });
         if (traitors.has(out)) for (const [v, t] of votes) if (t === out && !traitors.has(v)) scores.add(v, POINTS.goodVote);
       }
+      for (const [v, t] of votes) {
+        if (t === NOBODY) continue;
+        if (traitors.has(t) && !traitors.has(v)) stats.add('instinkt', v);
+        if (!traitors.has(t)) stats.add('suendenbock', t);
+      }
       const total = [...votes.values()].length;
       const revealAt = Date.now() + (1 + votersSeconds(total) + 3.2) * 1000;
       ctx.setHostView({ screen: 'voteResult', ...status(), before, tally, out, outRole: out ? role(out) : null, tie: !out && leaders.length > 1 });
@@ -265,7 +273,7 @@ export default {
       ctx.after(T.end, () => {
         const ranking = scores.ranking();
         ctx.setHostView({ screen: 'final', ranking });
-        ctx.finish(ranking, { kind: 'podium' });
+        ctx.finish(ranking, { kind: 'podium', cards: pickCards(['instinkt', 'saboteur', 'suendenbock', 'dauergast'].map((k) => stats.card(k)), ranking) });
       });
       return true;
     }

@@ -8,7 +8,7 @@
  * Nach jeder Runde 1 von 3 Powerups, nach jeder 4. Runde ein Shop.
  */
 
-import { Scores, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
+import { CardStats, PairStats, Scores, pickCards, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
 import { POWERUP, PRICE, REROLL_PRICE, drawPowerups, rarityChances } from './powerups';
 import { BELTS, CELL, COOLDOWN, T_BROKEN, T_CRUMBLE, T_PILLAR, WALL_HALF, WEAPONS, distToSegment, edgeDistance, generateArena, onGround, walkable, type Arena, type WeaponId } from './arena';
 
@@ -55,6 +55,8 @@ export default {
     const ids = ctx.players.map((p) => p.id);
     const N = ids.length;
     const scores = new Scores(ids);
+    const stats = new CardStats();
+    const pairs = new PairStats();
     const total = Number(ctx.options.rounds) || 5;
     const baseLives = [1, 3, 5].includes(Number(ctx.options.lives)) ? Number(ctx.options.lives) : 3;
     // Teams (Einstellung): zwei Teams, eigene Leute kann man nicht treffen
@@ -374,6 +376,9 @@ export default {
       stepBombs();
       stepBooms();
 
+      // Höchster Schaden, mit dem jemand noch auf der Arena stand
+      for (const f of fighters.values()) if (f.state === 'alive' && !f.air && f.dmg > 0 && onGround(grid, f.x, f.y, PHY.radius * 0.95)) stats.best('gummiball', f.id, f.dmg, { n: Math.round(f.dmg) });
+
       // Runtergefallen?
       const before = withLives().length;
       const outNow: Fighter[] = [];
@@ -403,12 +408,14 @@ export default {
       if (f.hitBy && f.hitBy !== f.id && t - f.hitAt < T.credit) {
         const pts = POINTS.knockout * (lastRound() ? 2 : 1);
         scores.add(f.hitBy, pts);
+        stats.add('rausschmeisser', f.hitBy);
+        pairs.add(f.hitBy, f.id);
         gains[f.hitBy] = (gains[f.hitBy] ?? 0) + pts;
         const by = fighters.get(f.hitBy);
         money.set(f.hitBy, (money.get(f.hitBy) ?? 0) + MONEY.knockout);
         if (by) { by.kos++; by.dmg = Math.max(0, by.dmg - 20 * n(by, 'siegeshunger')); }
         events.push(['ko', ids.indexOf(f.hitBy), ids.indexOf(f.id)]);
-      }
+      } else stats.add('bruch', f.id);
       f.hitBy = null;
       if (f.lives > 0) {
         f.state = 'gone';
@@ -1264,7 +1271,7 @@ export default {
       const ranking = scores.ranking();
       ctx.setHostView({ screen: 'final', ranking });
       ctx.setAllPlayerViews((p) => ({ screen: 'finalMe', score: scores.get(p.id), place: ranking.filter((x) => x.score > scores.get(p.id)).length + 1, of: ranking.length }));
-      ctx.finish(ranking, { kind: 'podium' });
+      ctx.finish(ranking, { kind: 'podium', cards: pickCards([stats.card('rausschmeisser'), stats.card('gummiball'), pairs.card('gegner', (p) => ctx.player(p)?.name ?? '?'), stats.card('bruch')], ranking) });
     }
 
     return {

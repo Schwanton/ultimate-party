@@ -76,5 +76,17 @@
   "lookAtTv": "Schau auf den Fernseher.",
   "teamWin1": "Team Rot gewinnt die Runde!",
   "teamWin2": "Team Blau gewinnt die Runde!",
-  "intro.teams": "Zwei Teams: Rot gegen Blau. Pass auf – deine Kugeln treffen auch dein eigenes Team!"
+  "intro.teams": "Zwei Teams: Rot gegen Blau. Pass auf – deine Kugeln treffen auch dein eigenes Team!",
+  "card.scharf.title": "Scharfschütze",
+  "card.scharf.big": "{n} Treffer",
+  "card.scharf.text": "Schüsse gebraucht: {total}",
+  "card.bande.title": "Bandenprofi",
+  "card.bande.big": "{n}-mal",
+  "card.bande.text": "mit Abpraller getroffen",
+  "card.dauerfeuer.title": "Dauerfeuer",
+  "card.dauerfeuer.big": "{n}-mal",
+  "card.dauerfeuer.text": "geschossen",
+  "card.eigentor.title": "Eigentor",
+  "card.eigentor.big": "{n}-mal",
+  "card.eigentor.text": "selbst erwischt"
 }

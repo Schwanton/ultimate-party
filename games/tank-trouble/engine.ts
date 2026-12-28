@@ -95,7 +95,7 @@ export interface Tank {
   moved: number;
 }
 
-export interface Bullet { id: number; x: number; y: number; vx: number; vy: number; owner: number; left: number; rocket: boolean; age: number }
+export interface Bullet { id: number; x: number; y: number; vx: number; vy: number; owner: number; left: number; rocket: boolean; age: number; /** schon einmal abgeprallt */ bounced?: boolean }
 export interface Mine { id: number; x: number; y: number; owner: number; age: number; fuse: number }
 export interface Powerup { id: number; x: number; y: number; kind: PowerKind; age: number }
 
@@ -150,7 +150,8 @@ export class World {
   powerupsOn = false;
   private nextPowerup = POWER.first;
   /** Rückmeldung an den Server: wer hat wen erwischt (-1 = niemand / Wand) */
-  onKill: (victim: Tank, by: Tank | null) => void = () => {};
+  /** shot fehlt bei Minen */
+  onKill: (victim: Tank, by: Tank | null, shot?: Bullet) => void = () => {};
   onPickup: (tank: Tank, kind: PowerKind) => void = () => {};
   gridChanged = false;
 
@@ -300,6 +301,7 @@ export class World {
         if (solidShot(g, Math.floor(b.x / CELL), Math.floor((ny + Math.sign(b.vy) * 3) / CELL))) { b.vy = -b.vy; hit = true; } else b.y = ny;
         if (hit) {
           if (--b.left < 0) { dead.add(b); this.ev('spark', b.x, b.y); break; }
+          b.bounced = true;
           this.ev('bounce', b.x, b.y);
         }
         // Treffer Panzer
@@ -309,7 +311,7 @@ export class World {
           if (Math.hypot(tk.x - b.x, tk.y - b.y) < TANK_R + 3) {
             dead.add(b);
             if (tk.shield) { tk.shield = false; this.ev('shield', tk.x, tk.y, tk.i); }
-            else this.kill(tk, this.tanks[b.owner] ?? null);
+            else this.kill(tk, this.tanks[b.owner] ?? null, b);
             break;
           }
         }
@@ -336,12 +338,12 @@ export class World {
     if (dead.size) this.bullets = bs.filter((b) => !dead.has(b));
   }
 
-  kill(tk: Tank, by: Tank | null) {
+  kill(tk: Tank, by: Tank | null, shot?: Bullet) {
     if (!tk.alive) return;
     tk.alive = false;
     tk.mx = tk.my = 0;
     this.ev('kill', tk.x, tk.y, tk.i, by ? by.i : -1);
-    this.onKill(tk, by);
+    this.onKill(tk, by, shot);
   }
 
   private tickMines(dt: number) {

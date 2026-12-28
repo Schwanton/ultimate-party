@@ -80,5 +80,20 @@
   "hl.phone": "Does the second video have more or fewer views than the first?",
   "hl.right": "Right!",
   "hl.wrong": "Wrong!",
-  "hl.intro": "Higher or lower: does the new video have more or fewer views than the known one? Right: +500, last round doubled."
+  "hl.intro": "Higher or lower: does the new video have more or fewer views than the known one? Right: +500, last round doubled.",
+  "card.fluesterer.title": "Algorithm whisperer",
+  "card.fluesterer.big": "{n}%",
+  "card.fluesterer.text": "away from the real count",
+  "card.traum.title": "Viral dream",
+  "card.traum.big": "{n}×",
+  "card.traum.text": "the real number of clicks",
+  "card.kennt.title": "Never heard of it",
+  "card.kennt.big": "{n}×",
+  "card.kennt.text": "more clicks in reality",
+  "card.treffer.title": "Algorithm whisperer",
+  "card.treffer.big": "{n}×",
+  "card.treffer.text": "guessed right",
+  "card.lauf.title": "On a roll",
+  "card.lauf.big": "{n} in a row",
+  "card.lauf.text": "guessed right"
 }

@@ -3,7 +3,7 @@
  * Punkte je nach Einstellung „Wertung“ (siehe scoring.ts); Entfernung immer als Faktor daneben.
  */
 
-import { INPUT_GRACE, Scores, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
+import { CardStats, INPUT_GRACE, Scores, localNumber, pickCards, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
 import { THEMES, YouTubeError, checkKey, fakeVideo, randomVideo, type Theme, type Video } from './youtube';
 import { answerSeconds, revealSeconds, type PlanOptions } from './reveal';
 import { MODES, factor, scoreRound, type ScoringMode } from './scoring';
@@ -30,6 +30,11 @@ export default {
     const scores = new Scores(ids);
     const videos: Video[] = [];
     let round = -1;
+    const stats = new CardStats();
+    /** Höher oder tiefer: richtige Antworten in Folge */
+    const streak = new Map<string, number>();
+    const percent = (f: number) => localNumber(f * 100, ctx.lang, f > 0 && f < 0.0995 ? 1 : 0);
+    const times = (f: number) => localNumber(f, ctx.lang, f < 9.95 ? 1 : 0);
     let guesses = new Map<string, number>();
     let phase: 'setup' | 'loading' | 'countdown' | 'guess' | 'reveal' | 'other' = 'loading';
     let timer: { cancel(): void; deadline: number; duration: number } | null = null;
@@ -159,6 +164,14 @@ export default {
       const pts = HL_POINTS * hlMult();
       const winners = [...picks].filter(([id, p]) => isPlayer(id) && right.includes(p)).map(([id]) => id);
       winners.forEach((id) => scores.add(id, pts));
+      for (const id of ids) {
+        const n = winners.includes(id) ? (streak.get(id) ?? 0) + 1 : 0;
+        streak.set(id, n);
+        if (n) {
+          stats.add('treffer', id);
+          stats.best('lauf', id, n, { n });
+        }
+      }
       ctx.setHostView({
         screen: 'hlReveal', n: round + 1, total: ROUNDS, a: { id: a.id, title: a.title, views: a.views }, b: { id: b.id, title: b.title, views: b.views },
         more: [...picks].filter(([id, p]) => isPlayer(id) && p === 'more').map(([id]) => id), less: [...picks].filter(([id, p]) => isPlayer(id) && p === 'less').map(([id]) => id),
@@ -216,6 +229,12 @@ export default {
       const all = [...guesses.entries()].map(([playerId, guess]) => ({ playerId, guess }));
       const scored = scoreRound(all.filter((e) => isPlayer(e.playerId)), v.views, MODE, LOOSE);
       scored.forEach((e) => { if (e.points) scores.add(e.playerId, e.points); });
+      for (const e of scored) {
+        if (v.views <= 0) break;
+        stats.best('fluesterer', e.playerId, -e.dist, { n: percent(Math.abs(e.guess - v.views) / v.views) });
+        if (e.guess > v.views) stats.best('traum', e.playerId, e.guess / v.views, { n: times(e.guess / v.views) });
+        if (e.guess < v.views) stats.best('kennt', e.playerId, v.views / Math.max(1, e.guess), { n: times(v.views / Math.max(1, e.guess)) });
+      }
       const winners = scored.filter((e) => e.closest).map((e) => e.playerId);
       // Zahlenstrahl: startet gleich, Handys zeigen ihr Ergebnis erst, wenn die echte Zahl zu sehen ist
       // Auf dem Strahl stehen nur die Spieler, gemischt – die Reihenfolge darf nichts verraten
@@ -247,7 +266,7 @@ export default {
       roundStart = scores.snapshot();
       ctx.setAllPlayerViews((p) => ({ screen: final ? 'finalMe' : 'scoresMe', score: scores.get(p.id), place: ranking.filter((r) => r.score > scores.get(p.id)).length + 1, of: ranking.length }));
       ctx.setAudienceView({ screen: 'lookAtTv' });
-      if (final) ctx.finish(ranking, { kind: 'podium' });
+      if (final) ctx.finish(ranking, { kind: 'podium', cards: pickCards(['fluesterer', 'traum', 'kennt', 'treffer', 'lauf'].map((k) => stats.card(k)), ranking) });
       else ctx.after(7, () => {
         round--;
         next();

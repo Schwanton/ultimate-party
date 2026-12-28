@@ -56,5 +56,17 @@
   "gallery.rule": "Tippe auf ein Bild, um ihm dein Herz zu geben. Das Bild mit den meisten Herzen bekommt +200 (ab 2 Herzen).",
   "gallery.save": "Antippen zum Speichern",
   "fav.title": "Lieblingsbild",
-  "fav.hearts": "{n} Herzen"
+  "fav.hearts": "{n} Herzen",
+  "card.linie.title": "Klare Linie",
+  "card.linie.big": "{n} von {total}",
+  "card.linie.text": "haben „{word}“ erkannt",
+  "card.kunst.title": "Moderne Kunst",
+  "card.kunst.big": "0 von {total}",
+  "card.kunst.text": "haben „{word}“ erkannt",
+  "card.schwindler.title": "Titelschwindler",
+  "card.schwindler.big": "{n}-mal",
+  "card.schwindler.text": "mit falschem Titel getäuscht",
+  "card.kenner.title": "Kunstkenner",
+  "card.kenner.big": "{n}-mal",
+  "card.kenner.text": "den echten Titel gefunden"
 }

@@ -21,5 +21,17 @@
   "final.title": "Endstand",
   "me.place": "Platz {place} von {of}",
   "me.score": "{n} Punkte",
-  "lookAtTv": "Schau auf den Fernseher."
+  "lookAtTv": "Schau auf den Fernseher.",
+  "card.abraeumer.title": "Abräumer",
+  "card.abraeumer.big": "{n}-mal",
+  "card.abraeumer.text": "andere runtergeschubst",
+  "card.fels.title": "Fels in der Brandung",
+  "card.fels.big": "{n} Sek.",
+  "card.fels.text": "oben geblieben",
+  "card.fruehbad.title": "Frühes Bad",
+  "card.fruehbad.big": "{n}-mal",
+  "card.fruehbad.text": "als Erster unten",
+  "card.eigentor.title": "Eigentor",
+  "card.eigentor.big": "{n}-mal",
+  "card.eigentor.text": "ohne Hilfe runtergefallen"
 }

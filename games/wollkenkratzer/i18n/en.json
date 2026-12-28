@@ -58,5 +58,17 @@
   "final": "Final score", "final.shared": "Shared win: {names}",
   "final.won": "You won!", "final.end": "Race over",
   "leaves": "clovers",
-  "audience": "You are watching"
+  "audience": "You are watching",
+  "card.vogel.title": "Early bird",
+  "card.vogel.big": "+{n}",
+  "card.vogel.text": "for the first correct winner bet",
+  "card.gloeckner.title": "Bell ringer",
+  "card.gloeckner.big": "{n}×",
+  "card.gloeckner.text": "rang the bell",
+  "card.fluesterer.title": "Sheep whisperer",
+  "card.fluesterer.big": "{n}×",
+  "card.fluesterer.text": "tipped the leading sheep",
+  "card.falsch.title": "Wrong sheep",
+  "card.falsch.big": "{n}×",
+  "card.falsch.text": "got a leg tip wrong"
 }

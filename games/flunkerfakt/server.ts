@@ -3,7 +3,7 @@
  * Nutzt den SDK-Baustein DeceptionRound.
  */
 
-import { DeceptionRound, INPUT_GRACE, Scores, pick, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
+import { CardStats, DeceptionRound, INPUT_GRACE, PairStats, Scores, pick, pickCards, type ContentItem, type GameContext, type GameServerModule } from '@up/sdk';
 
 interface Fact extends ContentItem {
   id: string;
@@ -38,6 +38,8 @@ export default {
     let lastScoresAt = 0;
     /** nicht abgeschickte Entwürfe – zählen bei Zeitablauf */
     let drafts = new Map<string, string>();
+    const stats = new CardStats();
+    const pairs = new PairStats();
 
     const isPlayer = (id: string) => ids.includes(id);
     const choosers = () => [...ids, ...ctx.audience().map((a) => a.id)];
@@ -124,6 +126,14 @@ export default {
       const shown = items.map((it) => {
         let points = 0;
         if (it.kind === 'truth') it.pickers.forEach((p) => add(p, POINTS.truth * m));
+        for (const p of it.pickers.filter(isPlayer)) {
+          stats.add(it.kind === 'truth' ? 'detektor' : 'leicht', p);
+          if (it.kind !== 'lie') continue;
+          for (const a of it.authors) {
+            stats.add('baron', a);
+            pairs.add(p, a);
+          }
+        }
         if (it.kind === 'lie') {
           const fooled = it.pickers.filter(isPlayer).length;
           const aud = it.pickers.length - fooled;
@@ -171,7 +181,7 @@ export default {
       roundStart = scores.snapshot();
       ctx.setAllPlayerViews((p) => ({ screen: final ? 'finalMe' : 'scoresMe', score: scores.get(p.id), place: ranking.findIndex((r) => r.playerId === p.id) + 1, of: ranking.length }));
       ctx.setAudienceView({ screen: 'lookAtTv' });
-      if (final) ctx.finish(ranking, { kind: 'podium' });
+      if (final) ctx.finish(ranking, { kind: 'podium', cards: pickCards([stats.card('baron'), stats.card('detektor'), stats.card('leicht'), pairs.card('opfer', (p) => ctx.player(p)?.name ?? '?')], ranking) });
       else ctx.after(8, () => {
         q--;
         next();

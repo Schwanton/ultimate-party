@@ -58,5 +58,17 @@
   "final": "Endstand", "final.shared": "Geteilter Sieg: {names}",
   "final.won": "Gewonnen!", "final.end": "Rennen vorbei",
   "leaves": "Kleeblätter",
-  "audience": "Du schaust zu"
+  "audience": "Du schaust zu",
+  "card.vogel.title": "Früher Vogel",
+  "card.vogel.big": "+{n}",
+  "card.vogel.text": "für die erste richtige Siegerwette",
+  "card.gloeckner.title": "Glöckner",
+  "card.gloeckner.big": "{n}-mal",
+  "card.gloeckner.text": "die Glocke geläutet",
+  "card.fluesterer.title": "Schafsflüsterer",
+  "card.fluesterer.big": "{n}-mal",
+  "card.fluesterer.text": "das Schaf vorne richtig getippt",
+  "card.falsch.title": "Falsches Schaf",
+  "card.falsch.big": "{n}-mal",
+  "card.falsch.text": "bei der Etappe danebengetippt"
 }
