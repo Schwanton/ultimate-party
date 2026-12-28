@@ -252,6 +252,21 @@ export interface SavedLook {
   photo?: string;
 }
 
+/** Zufällige Kennung dieses Handys: So behält man im Rückblick seine Siege, wenn man neu beitritt. */
+export function deviceId(): string {
+  try {
+    let id = lookStore().getItem('up:device');
+    if (!id) {
+      // crypto.randomUUID gibt es nur über https, UP! läuft im WLAN über http
+      id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+      lookStore().setItem('up:device', id);
+    }
+    return id;
+  } catch {
+    return ''; // privater Modus: dann zählt der Name
+  }
+}
+
 const lookStore = () => (new URLSearchParams(location.search).get('slot') ? sessionStorage : localStorage);
 
 export function loadLook(): SavedLook {

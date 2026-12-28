@@ -12,7 +12,7 @@ import {
   OLYMPIA_MAX, OLYMPIA_MIN, cleanOlympiaSettings, makeTeams, olympiaAllowed, olympiaOptions, resolvePicks,
   scoreDiscipline, smallestTeam, standingsOf,
 } from '../sdk/olympia';
-import { finalePlan, type FinaleInfo } from '../sdk/finale';
+import { finalePlan, type FinaleInfo, type FinaleOptions } from '../sdk/finale';
 import { allGames, getGame, type LoadedGame } from './registry';
 import { BOOT_ID, DEV, QUIET, TIME_SCALE } from './config';
 import { getSecret, secretStatus, setSecret } from './secrets';
@@ -21,6 +21,7 @@ import { deckStatus, drawnSet, markDrawn, refill, resetDeck, unmarkDrawn } from 
 import { updateStatus } from './update';
 import { spieleStatus } from './spiele';
 import { rememberRoom, rememberedRoom } from './roomstore';
+import { Party, type PartyMember } from './party';
 import { joinBaseUrl } from './network';
 
 export const PALETTE = [
@@ -43,6 +44,8 @@ interface PlayerState {
   lastSent?: string;
   /** Spiele, auf die der Spieler Lust hat („Herzen“), gespeichert unter seinem Namen */
   hearts: string[];
+  /** Kennung des Handys (für den Rückblick: erkennt Leute nach dem Wiederkommen) */
+  device?: string;
 }
 
 /** Herzen bleiben pro Spielername auf dem UP!-Rechner gespeichert (auch nach Wochen, bei neuer IP oder neuem Handy) */
@@ -102,6 +105,10 @@ export class Room {
   game: RunningGame | null = null;
   notice: string | null = null;
   results: { gameId: string; ranking: RankingEntry[] }[] = [];
+  /** Laufende oder gerade beendete Party (Rückblick) */
+  party: Party | null = null;
+  /** Fernseher zeigt den Rückblick */
+  private partyTv: { by: string | null } | null = null;
   /** Abstimmung über das nächste Spiel (nur in der Lobby) */
   vote: GameVote | null = null;
   roll: { reel: string[]; at: number } | null = null;
@@ -150,7 +157,7 @@ export class Room {
     return { kind: 'animal', animal: ANIMALS[Math.floor(Math.random() * ANIMALS.length)] };
   }
 
-  join(name: string, avatar: unknown, ws: WebSocket | null, isBot = false): { player?: PlayerState; error?: string } {
+  join(name: string, avatar: unknown, ws: WebSocket | null, isBot = false, device?: unknown): { player?: PlayerState; error?: string } {
     if (this.players.size >= MAX_MEMBERS) return { error: 'room_full' };
     const clean = String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, 16);
     if (!clean) return { error: 'name_missing' };
@@ -172,8 +179,10 @@ export class Room {
       const ids = allGames().map((g) => g.manifest.id);
       state.hearts = shuffle(ids).slice(0, 1 + Math.floor(Math.random() * 2));
     }
+    if (typeof device === 'string' && /^[\w-]{8,64}$/.test(device)) state.device = device;
     if (ws) state.sockets.add(ws);
     this.players.set(id, state);
+    if (!isBot) this.party?.link(state, this.isConnected);
     this.updateVip();
     this.olympiaAddPlayer(id);
     if (inGame && this.game?.loaded.manifest.audience && this.game.server?.onAudienceJoin) {
@@ -285,7 +294,7 @@ export class Room {
   }
 
   photo(id: string) {
-    return this.players.get(id)?.photo;
+    return this.players.get(id)?.photo ?? this.party?.photo(id);
   }
 
   kick(id: string) {
@@ -328,6 +337,11 @@ export class Room {
 
   /** Regelmäßig aufgerufen: Spieler, die die Lobby verlassen haben, entfernen. */
   tick() {
+    if (this.party?.expired && this.phase === 'lobby') {
+      this.party = null;
+      this.partyTv = null;
+      this.touch();
+    }
     if (this.phase !== 'lobby') return;
     // Während Olympia niemanden entfernen – sonst fehlen Namen im Medaillenspiegel
     if (this.olympia && this.olympia.phase !== 'setup') return;
@@ -365,6 +379,7 @@ export class Room {
           if (p.info.avatar.kind === 'photo') p.info.avatar = this.sanitizeAvatar(null);
           p.photo = undefined;
         }
+        this.party?.dropPhotos();
       }
     }
     if (typeof patch.bots === 'boolean') this.settings.bots = patch.bots;
@@ -520,6 +535,7 @@ export class Room {
     if (!loaded || !id) return 'no_game';
     if (this.eligible().length < loaded.manifest.minPlayers) return 'not_enough_players';
     const now = Date.now();
+    this.partyTv = null;
     this.intro = { gameId: id, at: now, until: now + INTRO_MS };
     this.clearVote();
     this.roll = null;
@@ -542,6 +558,7 @@ export class Room {
     const eligible = this.eligible();
     if (eligible.length < m.minPlayers) return 'not_enough_players';
     this.stopGame();
+    this.partyTv = null;
     const humansFirst = eligible; // Beitrittsreihenfolge entscheidet über die Plätze
     const players = humansFirst.slice(0, m.maxPlayers);
     const rest = humansFirst.slice(m.maxPlayers);
@@ -653,6 +670,7 @@ export class Room {
   /** Olympia-Übersicht in der Lobby öffnen */
   openOlympia() {
     if (this.phase !== 'lobby' || this.olympia) return;
+    this.partyTv = null;
     this.clearVote();
     this.roll = null;
     const cur = this.olympiaSettings();
@@ -968,6 +986,7 @@ export class Room {
   private olympiaCeremony() {
     if (this.phase === 'game') this.leaveGame();
     this.updateStandings();
+    this.partyOlympia();
     this.olympiaPhase('ceremony', 0);
   }
 
@@ -988,6 +1007,53 @@ export class Room {
     const o = this.olympia;
     if (!o) return;
     o.standings = standingsOf(o.disciplines, o.entrants, o.scoring);
+  }
+
+  /* ---------------- Rückblick auf die Party ---------------- */
+
+  private isConnected = (id: string) => !!this.players.get(id)?.info.connected;
+
+  private humans(): PartyMember[] {
+    return [...this.players.values()].filter((p) => !p.info.isBot);
+  }
+
+  /** Beendetes Spiel zählen. Bots zählen nicht mit, Partien allein auch nicht. */
+  private partyGame(g: RunningGame, ranking: RankingEntry[], finale?: FinaleOptions) {
+    const humans = this.humans().filter((p) => ranking.some((r) => r.playerId === p.info.id));
+    if (humans.length < 2 || g.loaded.manifest.hidden) return;
+    if (!this.party || this.party.ended || this.party.expired) this.party = Party.create(this.code);
+    const own = ranking.filter((r) => humans.some((p) => p.info.id === r.playerId));
+    this.party.addGame(g.id, own, finale?.cards ?? [], !!(g.loaded.manifest.coop || finale?.coop), humans, this.isConnected);
+  }
+
+  private partyOlympia() {
+    const o = this.olympia;
+    if (!o || !this.party || this.party.ended || !o.disciplines.some((d) => d.status === 'done')) return;
+    const first = o.standings.filter((s) => s.rank === 1).map((s) => s.id);
+    this.party.addOlympia(o.teams ? o.teams.filter((t) => first.includes(t.id)).flatMap((t) => t.members) : first);
+  }
+
+  /** Rückblick am Fernseher öffnen (by = VIP am Handy, null = am Fernseher) oder schließen */
+  showParty(open: boolean, by: string | null) {
+    if (this.phase !== 'lobby' || this.intro || (open && (!this.party || this.olympia))) return;
+    this.partyTv = open ? { by } : null;
+    this.touch();
+  }
+
+  /** „Party beenden“: Der Fernseher zeigt den Endstand, das nächste Spiel beginnt eine neue Party */
+  endParty() {
+    if (!this.party || this.party.ended || this.phase !== 'lobby' || this.intro || this.olympia) return;
+    this.party.end();
+    this.partyTv = { by: null };
+    this.touch();
+  }
+
+  deleteParty() {
+    if (!this.party || this.phase !== 'lobby') return;
+    this.party.remove();
+    this.party = null;
+    this.partyTv = null;
+    this.touch();
   }
 
   /** Geheime Einstellung wurde vom Host geändert → laufendes Spiel informieren */
@@ -1182,6 +1248,7 @@ export class Room {
           };
         }
         room.results.push({ gameId: g.id, ranking });
+        room.partyGame(g, ranking, finale);
         room.olympiaGameFinished(g.id, ranking);
         room.touch();
       },
@@ -1315,6 +1382,7 @@ export class Room {
       intro: this.intro,
       hearts: this.heartsByGame(),
       olympia: this.olympia,
+      party: this.phase === 'lobby' ? this.party?.state(this.humans(), this.partyTv) ?? null : null,
       pause: this.game && this.game.pausedAt !== null ? { at: this.game.pausedAt, shift: this.game.shift, by: this.game.pausedBy } : null,
       clockShift: this.game ? this.game.shift : 0,
     };
@@ -1411,6 +1479,7 @@ export function restoreRoom(code: unknown, token: unknown): Room | undefined {
   if (saved && saved.token !== token) return undefined;
   const room = new Room(c, saved?.lang === 'en' ? 'en' : 'de', token);
   if (saved?.settings) room.settings = { ...room.settings, ...saved.settings };
+  if (saved) room.party = Party.load(c);
   room.restored = true;
   rooms.set(c, room);
   room.remember();

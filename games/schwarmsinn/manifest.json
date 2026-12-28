@@ -15,7 +15,8 @@
   "color": "#B6F23C",
   "tags": ["team", "action"],
   "sdkVersion": 1,
-  "version": "1.0.3",
+  "coop": true,
+  "version": "1.0.4",
   "author": "UP!",
   "options": [
     {

@@ -12,6 +12,7 @@ import { GameCover, GameLibrary, HeartCount, fitOf, gameDesc, gameName, gameTags
 import { HostVoteBoard, PickModeSwitch, PickedBadge, SlotReel, VoteOptions, pickModeOf, useRoll } from './PickMode';
 import { OlympiaGameBadge, OlympiaHost, OlympiaSetup, olympiaRunning } from './Olympia';
 import { useFinaleRunning } from './finale';
+import { HostParty, PartyButton } from './Rueckblick';
 import { HostPause, PauseIcon, PlayIcon } from './Pause';
 
 async function connectHost() {
@@ -105,6 +106,15 @@ export function HostApp() {
       <Stage>
         <StartMoment game={games.find((g) => g.id === room.intro!.gameId)} until={room.intro.until} lang={room.lang} t={t}
           players={room.players.filter((p) => p.connected || p.isBot)} />
+      </Stage>
+    );
+  }
+
+  if (room.party?.tv) {
+    return (
+      <Stage>
+        {s.status !== 'open' && <ConnectionBanner text={t('status.reconnecting')} />}
+        <HostParty room={room} party={room.party} games={s.host.games} t={t} />
       </Stage>
     );
   }
@@ -281,13 +291,15 @@ function HostLobby({ onSettings }: { onSettings: () => void }) {
       <LobbyBackdrop game={room.olympia || rolling ? undefined : selected} />
       <header style={{ height: 56, display: 'flex', alignItems: 'center', gap: 12 }}>
         <Logo />
+        <PartyButton room={room} t={t} />
         <span style={{ flex: 1 }} />
         {!room.olympia && (<>
-          <span className="up-label" style={{ fontSize: 13, whiteSpace: 'nowrap' }}>{t('pick.label')}</span>
+          {/* Neben dem Rückblick-Knopf ist für die Beschriftung kein Platz mehr */}
+          {!room.party && <span className="up-label" style={{ fontSize: 13, whiteSpace: 'nowrap' }}>{t('pick.label')}</span>}
           <PickModeSwitch mode={pickModeOf(room)} t={t} big />
-          {pickModeOf(room) === 'random' && <button className="up-btn ghost small" style={{ whiteSpace: 'nowrap' }} onClick={() => net.send('random')}>{t('pick.reroll')}</button>}
-          {pickModeOf(room) === 'vote' && room.vote?.result && <button className="up-btn ghost small" style={{ whiteSpace: 'nowrap' }} onClick={() => net.send('vote:start')}>{t('pick.newVote')}</button>}
-          {pickModeOf(room) === 'vote' && !room.vote && <button className="up-btn ghost small" style={{ whiteSpace: 'nowrap' }} onClick={() => net.send('vote:start')}>{t('pick.startVote')}</button>}
+          {pickModeOf(room) === 'random' && <button className="up-btn ghost small" style={{ whiteSpace: 'nowrap' }} onClick={() => net.send('random')}>{t(room.party ? 'pick.again' : 'pick.reroll')}</button>}
+          {pickModeOf(room) === 'vote' && room.vote?.result && <button className="up-btn ghost small" style={{ whiteSpace: 'nowrap' }} onClick={() => net.send('vote:start')}>{t(room.party ? 'pick.again' : 'pick.newVote')}</button>}
+          {pickModeOf(room) === 'vote' && !room.vote && <button className="up-btn ghost small" style={{ whiteSpace: 'nowrap' }} onClick={() => net.send('vote:start')}>{t(room.party ? 'pick.begin' : 'pick.startVote')}</button>}
           <button className="up-btn small" style={{ whiteSpace: 'nowrap', background: 'var(--surface)', color: 'var(--yellow)', boxShadow: '0 0 0 2px var(--yellow)' }} onClick={() => net.send('olympia:open')}>{t('olympia.button')}</button>
           <span style={{ width: 8 }} />
         </>)}

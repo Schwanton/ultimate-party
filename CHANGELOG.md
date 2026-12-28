@@ -2,6 +2,14 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.82.0
+
+- **Neu: Rückblick auf eure Party:** UP! zählt jetzt über alle Spiele mit, wer wie oft gewonnen hat. Nach dem ersten Spiel findet ihr den Rückblick am Fernseher oben links und am Handy unter eurem Profil
+- **Jeder blättert für sich:** Am Handy seht ihr den Stand, alle gespielten Spiele und eure eigenen Siege. Wer VIP ist, kann den Rückblick mit „Am Fernseher zeigen“ für alle öffnen
+- **Siege bleiben erhalten:** Auch nach einem Neustart oder wenn ihr kurz weg wart. Nach 6 Stunden ohne Spiel beginnt eine neue Party
+- **Party beenden:** Der Fernseher zeigt den Endstand und wer die Party gewonnen hat
+- **So wird gezählt:** Bei geteiltem ersten Platz bekommen alle einen Sieg, bei gleich vielen Siegen entscheiden die zweiten Plätze. Gemeinsame Spiele wie Tick Tack Boom, Partien allein und Bots zählen nicht als Sieg
+
 ## 0.81.0
 
 - **Statistik-Karten für 16 weitere Spiele:** Am Ende seht ihr jetzt auch bei Schätzmeister, Guess the Clicks, Figurendle, Mainstream, Flunkerfakt, Vernissage, Wer war's?, Maulwurf, Sumo, Bonk!, Tank Trouble, Heiße Kartoffel, Murmel-Mayhem, Wollkenkratzer, Chaotic Tower Defense und Sternenpakt, wer worin vorne lag: vom Lügenbaron bis zum Bandenprofi

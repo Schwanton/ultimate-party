@@ -140,10 +140,10 @@ export function Avatar({ player, avatar, color, size = 64, flat, dim, title }: A
 }
 
 /** Krone für VIP oder Sieger */
-export function Crown({ size = 28, style }: { size?: number; style?: CSSProperties }) {
+export function Crown({ size = 28, color = '#FFD447', style }: { size?: number; color?: string; style?: CSSProperties }) {
   return (
     <svg width={size} height={size * 0.73} viewBox="0 0 30 22" aria-hidden="true" style={style}>
-      <path d="M3 19 L5 5 L11 12 L15 3 L19 12 L25 5 L27 19 Z" fill="#FFD447" stroke="#110D24" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M3 19 L5 5 L11 12 L15 3 L19 12 L25 5 L27 19 Z" fill={color} stroke="#110D24" strokeWidth="2" strokeLinejoin="round" />
     </svg>
   );
 }

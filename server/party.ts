@@ -1,0 +1,218 @@
+/**
+ * Party: sammelt die Ergebnisse aller Spiele für den Rückblick.
+ * Jede Party ist eine Datei in .up-data/partys/ und bleibt auch nach dem Ende gespeichert.
+ */
+
+import { randomUUID } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { placeOf, type FinaleCard } from '../sdk/finale';
+import type { PartyPerson, PartyState } from '../sdk/party';
+import type { Avatar, PlayerInfo, RankingEntry } from '../sdk/types';
+import { DATA_DIR, TIME_SCALE } from './config';
+
+const DIR = path.join(DATA_DIR, 'partys');
+/** So lange nach dem letzten Spiel gehört ein neues Spiel noch zur selben Party */
+export const PARTY_GAP_MS = 6 * 3600_000;
+const TEST = TIME_SCALE !== 1; // Tests schreiben nichts
+
+interface Person {
+  id: string;
+  name: string;
+  avatar: Avatar;
+  color: string;
+  /** Kennung des Handys: erkennt Leute wieder, auch mit neuem Namen (geht nie an andere Geräte) */
+  device?: string;
+}
+
+interface PartyData {
+  id: string;
+  room: string;
+  startedAt: number;
+  lastAt: number;
+  endedAt: number | null;
+  people: Person[];
+  games: { gameId: string; at: number; coop: boolean; places: Record<string, number>; cards: FinaleCard[] }[];
+  olympia: { at: number; winners: string[] }[];
+}
+
+export interface PartyMember {
+  info: PlayerInfo;
+  device?: string;
+  photo?: { buf: Buffer; type: string };
+}
+
+const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+export class Party {
+  /** Spieler-ID → Person (nur für diese Sitzung) */
+  private links = new Map<string, string>();
+  private photos = new Map<string, { buf: Buffer; type: string }>();
+
+  private constructor(private data: PartyData) {}
+
+  static create(room: string): Party {
+    const now = Date.now();
+    const id = `${new Date(now).toISOString().slice(0, 16).replace(/[-:]/g, '')}-${room}-${randomUUID().slice(0, 4)}`;
+    return new Party({ id, room, startedAt: now, lastAt: now, endedAt: null, people: [], games: [], olympia: [] });
+  }
+
+  /** Letzte Party dieses Raums, falls sie nicht zu lange her ist (nach einem Neustart) */
+  static load(room: string): Party | null {
+    if (TEST) return null;
+    try {
+      const file = fs.readdirSync(DIR).filter((f) => f.endsWith('.json') && f.includes(`-${room}-`)).sort().at(-1);
+      if (!file) return null;
+      const party = new Party(JSON.parse(fs.readFileSync(path.join(DIR, file), 'utf8')));
+      if (party.expired) return null;
+      for (const p of party.data.people) {
+        if (p.avatar.kind !== 'photo') continue;
+        try {
+          party.photos.set(p.id, { buf: fs.readFileSync(party.photoFile(p.id)), type: 'image/jpeg' });
+        } catch {
+          p.avatar = { kind: 'animal', animal: 'panda' };
+        }
+      }
+      return party;
+    } catch {
+      return null;
+    }
+  }
+
+  get expired() {
+    return Date.now() - this.data.lastAt > PARTY_GAP_MS;
+  }
+
+  get ended() {
+    return this.data.endedAt !== null;
+  }
+
+  private get dir() {
+    return path.join(DIR, this.data.id);
+  }
+
+  private photoFile(person: string) {
+    return path.join(this.dir, `${person}.jpg`);
+  }
+
+  private save() {
+    if (TEST) return;
+    try {
+      fs.mkdirSync(DIR, { recursive: true });
+      // erst daneben schreiben, dann umbenennen: ein Absturz hinterlässt keine halbe Datei
+      const file = `${this.dir}.json`;
+      fs.writeFileSync(`${file}.neu`, JSON.stringify(this.data));
+      fs.renameSync(`${file}.neu`, file);
+    } catch { /* dann nur für diese Sitzung */ }
+  }
+
+  /** Spieler einer Person zuordnen: zuerst über das Handy, sonst über den Namen. `taken` = Spieler, die gerade verbunden sind */
+  link(m: PartyMember, taken: (playerId: string) => boolean, create = false) {
+    let person = this.data.people.find((p) => p.id === this.links.get(m.info.id));
+    if (!person) {
+      const free = (p: Person) => ![...this.links].some(([playerId, id]) => id === p.id && playerId !== m.info.id && taken(playerId));
+      person = this.data.people.find((p) => m.device && p.device === m.device && free(p))
+        ?? this.data.people.find((p) => sameName(p.name, m.info.name) && free(p));
+    }
+    if (!person) {
+      if (!create) return;
+      person = { id: `p${this.data.people.length + 1}`, name: '', avatar: m.info.avatar, color: '' };
+      this.data.people.push(person);
+    }
+    this.links.set(m.info.id, person.id);
+    this.refresh(person, m);
+    return person;
+  }
+
+  /** Name, Bild und Farbe übernehmen, damit sie auch stimmen, wenn jemand geht */
+  private refresh(person: Person, { info, device, photo }: PartyMember) {
+    person.name = info.name;
+    person.color = info.color;
+    person.device = device ?? person.device;
+    person.avatar = info.avatar;
+    if (info.avatar.kind !== 'photo' || !photo || this.photos.get(person.id)?.buf === photo.buf) return;
+    this.photos.set(person.id, photo);
+    if (TEST) return;
+    try {
+      fs.mkdirSync(this.dir, { recursive: true });
+      fs.writeFileSync(this.photoFile(person.id), photo.buf);
+    } catch { /* egal */ }
+  }
+
+  /** Beendetes Spiel eintragen */
+  addGame(gameId: string, ranking: RankingEntry[], cards: FinaleCard[], coop: boolean, members: PartyMember[], taken: (playerId: string) => boolean) {
+    const places: Record<string, number> = {};
+    const personOf: Record<string, string> = {};
+    for (const m of members) {
+      const entry = ranking.find((r) => r.playerId === m.info.id);
+      if (!entry) continue;
+      const { id } = this.link(m, taken, true)!;
+      personOf[m.info.id] = id;
+      places[id] = Math.min(places[id] ?? Infinity, placeOf(ranking, entry.score));
+    }
+    const own = cards.filter((c) => personOf[c.playerId]).map((c) => ({ ...c, playerId: personOf[c.playerId] }));
+    this.data.games.push({ gameId, at: Date.now(), coop, places, cards: own });
+    this.data.lastAt = Date.now();
+    this.save();
+  }
+
+  addOlympia(playerIds: string[]) {
+    const winners = [...new Set(playerIds.flatMap((id) => this.links.get(id) ?? []))];
+    if (!winners.length) return;
+    this.data.olympia.push({ at: Date.now(), winners });
+    this.save();
+  }
+
+  end() {
+    this.data.endedAt = Date.now();
+    this.save();
+  }
+
+  /** Ganze Party löschen, auch vom Rechner */
+  remove() {
+    if (TEST) return;
+    fs.rmSync(`${this.dir}.json`, { force: true });
+    fs.rmSync(this.dir, { recursive: true, force: true });
+  }
+
+  /** Fotos wurden im Raum ausgeschaltet */
+  dropPhotos() {
+    this.photos.clear();
+    for (const p of this.data.people) if (p.avatar.kind === 'photo') p.avatar = { kind: 'animal', animal: 'panda' };
+    if (!TEST) fs.rmSync(this.dir, { recursive: true, force: true });
+    this.save();
+  }
+
+  photo(person: string) {
+    return this.photos.get(person);
+  }
+
+  /** Stand für Fernseher und Handys; `members` = wer gerade im Raum ist */
+  state(members: PartyMember[], tv: PartyState['tv']): PartyState {
+    const persons: Record<string, string> = {};
+    for (const m of members) {
+      const person = this.data.people.find((p) => p.id === this.links.get(m.info.id));
+      if (!person) continue;
+      persons[m.info.id] = person.id;
+      this.refresh(person, m);
+    }
+    const here = new Set(Object.values(persons));
+    const people = this.data.people.map((p): PartyPerson => {
+      const places = this.data.games.flatMap((g) => (p.id in g.places ? [g.coop ? 0 : g.places[p.id]] : []));
+      const count = (place: number) => places.filter((x) => x === place).length;
+      return {
+        id: p.id, name: p.name, avatar: p.avatar, color: p.color, place: 0,
+        wins: count(1), second: count(2), third: count(3), played: places.length,
+        olympia: this.data.olympia.filter((o) => o.winners.includes(p.id)).length, here: here.has(p.id),
+      };
+    });
+    // Siege zählen, bei Gleichstand zweite, dann dritte Plätze
+    const order = (a: PartyPerson, b: PartyPerson) => b.wins - a.wins || b.second - a.second || b.third - a.third;
+    for (const p of people) p.place = people.filter((q) => order(q, p) < 0).length + 1;
+    people.sort((a, b) => a.place - b.place || a.name.localeCompare(b.name));
+    return {
+      people, persons, tv, ended: this.ended,
+      games: this.data.games.map((g) => ({ gameId: g.gameId, at: g.at, coop: g.coop, winners: g.coop ? [] : Object.keys(g.places).filter((id) => g.places[id] === 1) })),
+    };
+  }
+}

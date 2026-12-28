@@ -14,6 +14,7 @@ import { GameOptionsForm, optionsSummary } from './GameOptions';
 import { GameCover, IconClock, IconPerson, InfoChip, fitOf, gameDesc, gameName, gameTags, playersShort, useTagFilter } from './GameLibrary';
 import { PhoneVote, PickModeSwitch, VoteOptions, pickModeOf, votesFor } from './PickMode';
 import { OlympiaPhoneSetup } from './Olympia';
+import { PartyBar } from './Rueckblick';
 
 export function listGames(dev: boolean) {
   return registry.map((g) => g.manifest).filter((m) => !m.hidden || dev);
@@ -67,7 +68,7 @@ type Hearts = ReturnType<typeof useHearts>;
 
 /* ---------------- Lobby ---------------- */
 
-export function PhoneLobby({ onEditAvatar }: { onEditAvatar: () => void }) {
+export function PhoneLobby({ onEditAvatar, onParty }: { onEditAvatar: () => void; onParty: () => void }) {
   const s = useNet();
   const room = s.room!;
   const me = s.me!;
@@ -144,6 +145,8 @@ export function PhoneLobby({ onEditAvatar }: { onEditAvatar: () => void }) {
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
         </button>
       </section>
+
+      {room.party && !room.olympia && <PartyBar party={room.party} t={t} onOpen={onParty} />}
 
       {room.olympia && <OlympiaPhoneSetup room={room} me={me} games={all} t={t} />}
       {!room.olympia && (<>

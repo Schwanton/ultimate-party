@@ -224,7 +224,7 @@ function handle(ws: WebSocket, msg: any) {
     case 'join': {
       const r = getRoom(msg.code);
       if (!r) return reply(ws, msg, { ok: false, error: 'room_not_found' });
-      const { player, error } = r.join(msg.name, msg.avatar, ws);
+      const { player, error } = r.join(msg.name, msg.avatar, ws, false, msg.device);
       if (!player) return reply(ws, msg, { ok: false, error });
       // Handy bringt sein gemerktes Foto mit; sind Fotos aus, bleibt das Tier
       if (msg.photo) r.setPhoto(player.info.id, msg.photo);
@@ -282,6 +282,17 @@ function handle(ws: WebSocket, msg: any) {
       return;
     case 'pause':
       if (room && (isHost || isVip)) room.setPaused(!!msg.paused, isHost ? 'tv' : String(s.playerId));
+      return;
+
+    /* ---- Rückblick auf die Party (Host oder VIP) ---- */
+    case 'party:tv':
+      if (room && (isHost || isVip)) room.showParty(!!msg.open, isHost ? null : String(s.playerId));
+      return;
+    case 'party:end':
+      if (room && (isHost || isVip)) room.endParty();
+      return;
+    case 'party:delete':
+      if (room && (isHost || isVip)) room.deleteParty();
       return;
 
     /* ---- Olympia (Host oder VIP, Teamwahl und Spielewahl: alle) ---- */

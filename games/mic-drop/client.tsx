@@ -400,7 +400,7 @@ function useHearts(start: number[]): number[] {
   return live?.g === 'hearts' && live.h?.length === start.length ? live.h : start;
 }
 
-/** Meiste Herzen = „Antwort des Abends“ (bei Gleichstand bis zu drei) */
+/** Meiste Herzen = „Antwort der Party“ (bei Gleichstand bis zu drei) */
 function favorites(hearts: number[]): Set<number> {
   const max = Math.max(0, ...hearts);
   const top = hearts.flatMap((h, i) => (h === max && max > 0 ? [i] : []));

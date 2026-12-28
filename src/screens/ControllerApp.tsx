@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ANIMALS, type Animal } from '@up/sdk';
-import { net, useNet, loadLook, loadSession, saveLook, saveSession } from '../net';
+import { deviceId, net, useNet, loadLook, loadSession, saveLook, saveSession } from '../net';
 import { guessLang, useT } from '../i18n';
 import { clientGame } from '../registry';
 import { Avatar, Logo, useKeepAwake, vibrate } from '../ui';
 import { OlympiaPhone, olympiaRunning } from './Olympia';
 import { useFinaleRunning } from './finale';
 import { PhoneIntro, PhoneLobby, listGames } from './PhoneLobby';
+import { PhoneParty } from './Rueckblick';
 import { PauseIcon, PhonePause, PlayIcon } from './Pause';
 
 const params = new URLSearchParams(location.search);
@@ -24,7 +25,7 @@ async function tryResume(): Promise<boolean> {
     const look = loadLook();
     const avatar = look.animal ? { kind: 'animal', animal: look.animal } : saved.avatar;
     for (let i = 0; i < 8; i++) {
-      const j = await net.request('join', { code: saved.code, name: saved.name, avatar, photo: look.photo });
+      const j = await net.request('join', { code: saved.code, name: saved.name, avatar, photo: look.photo, device: deviceId() });
       if (j.ok) {
         saveSession('player', { code: j.code, token: j.token, name: saved.name, avatar });
         return true;
@@ -91,7 +92,7 @@ function JoinForm({ onJoined }: { onJoined: () => void }) {
   const join = async () => {
     setBusy(true);
     setError(null);
-    const res = await net.request('join', { code, name, avatar: { kind: 'animal', animal }, photo: look.photo });
+    const res = await net.request('join', { code, name, avatar: { kind: 'animal', animal }, photo: look.photo, device: deviceId() });
     setBusy(false);
     if (!res.ok) return setError(t(`error.${res.error}`));
     try { localStorage.setItem('up:name', name.trim()); } catch { /* egal */ }
@@ -139,6 +140,16 @@ function InRoom() {
   const me = s.me!;
   const t = useT(room.lang, room.phase === 'game' ? room.gameId : null);
   const [picking, setPicking] = useState(false);
+  // Rückblick: öffnet jeder nur für sich; geht zu, sobald ein Spiel startet, und auf, wenn die Party beendet wird
+  const [partyOpen, setPartyOpen] = useState(false);
+  const busy = room.phase === 'game' || !!room.intro || !!room.olympia;
+  useEffect(() => { if (busy) setPartyOpen(false); }, [busy]);
+  const ended = room.party?.ended;
+  const wasEnded = useRef(ended);
+  useEffect(() => {
+    if (ended && wasEnded.current === false) setPartyOpen(true);
+    wasEnded.current = ended;
+  }, [ended]);
   const player = (id: string) => room.players.find((p) => p.id === id);
   const isVip = room.vipId === me.id;
   const send = useCallback((action: any) => {
@@ -184,8 +195,10 @@ function InRoom() {
     content = <OlympiaPhone room={room} me={me} games={listGames(room.dev)} t={t} />;
   } else if (picking) {
     content = <AvatarPicker onDone={() => setPicking(false)} />;
+  } else if (partyOpen && room.party && !busy) {
+    content = <PhoneParty room={room} party={room.party} me={me} games={listGames(true)} t={t} onClose={() => setPartyOpen(false)} />;
   } else {
-    content = <PhoneLobby onEditAvatar={() => setPicking(true)} />;
+    content = <PhoneLobby onEditAvatar={() => setPicking(true)} onParty={() => setPartyOpen(true)} />;
   }
 
   return (

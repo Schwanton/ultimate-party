@@ -12,6 +12,7 @@
  */
 
 import type { FinaleInfo, FinaleOptions } from './finale';
+import type { PartyState } from './party';
 
 export const SDK_VERSION = 1;
 
@@ -77,6 +78,8 @@ export interface GameManifest {
    * options = kürzere Einstellungen für Olympia (z. B. { "rounds": 3 }). Ohne Angabe kürzt UP! „rounds“ selbst.
    */
   olympia?: false | { options?: GameOptionValues };
+  /** Alle spielen gemeinsam gegen das Spiel: Im Rückblick steht dann „gemeinsam“, niemand bekommt einen Sieg */
+  coop?: boolean;
   /**
    * Titelbild für Lobby und Spielauswahl, relativ zum Spielordner (z. B. "bilder/titelbild.webp").
    * Ohne Angabe nimmt UP! automatisch bilder/titelbild.webp, .png oder .jpg, falls vorhanden.
@@ -307,6 +310,8 @@ export interface RoomSnapshot {
   hearts?: Record<string, string[]>;
   /** Olympia-Modus (null = aus) */
   olympia: OlympiaState | null;
+  /** Rückblick auf die Party (nur in der Lobby, null = noch kein Spiel beendet) */
+  party?: PartyState | null;
   /** Spiel pausiert (null = läuft): seit wann (Serverzeit), bisherige Pausen (ms), wer ('tv' oder Spieler-ID) */
   pause?: { at: number; shift: number; by: string | null } | null;
   /** Summe der Pausen im laufenden Spiel (ms): Spiel-Uhr = Serverzeit − clockShift */

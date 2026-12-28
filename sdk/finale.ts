@@ -24,6 +24,8 @@ export interface FinaleOptions {
   cards?: FinaleCard[];
   /** true = Handys zeigen das Ergebnis sofort (z. B. weil es im Spiel schon zu sehen war) */
   known?: boolean;
+  /** true = diesmal gemeinsam gegen das Spiel (z. B. Kampagne): zählt im Rückblick für niemanden als Sieg. Immer gemeinsam: "coop" im Manifest */
+  coop?: boolean;
 }
 
 export interface FinaleInfo {
