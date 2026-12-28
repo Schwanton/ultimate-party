@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.78.2
+
+- **Cash Out or Crash Out:** Die Linie mit dem Höchststand ist wieder die ganze Runde zu sehen, auch wenn alle raus sind
+
 ## 0.78.1
 
 - **Wollkenkratzer: neues Titelbild:** Die fünf Schafe stapeln sich hoch über den Wolken

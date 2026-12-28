@@ -318,14 +318,19 @@ function HostGraph({ view, t, player, room }: HostViewProps) {
   const bg = boom ? '#8E1730' : allOut ? SAFE_DARK : heat != null ? heatDark(heat) : NIGHT;
   const glow = boom ? '#FF4F62' : allOut ? HEAT_STOPS[0] : heat != null ? heatColor(heat) : '#9B7BFF';
 
-  const showPeak = !allOut && peak.m > 1.05 && m < peak.m * 0.97;
+  // Höchststand der Runde: immer da, auch wenn alle raus sind (dann bis zum Absturz gerechnet)
+  const showPeak = peak.m > 1.005;
+  const peakY = Y(peak.m);
+  const top = boom ? 254 : 226; // Unterkante der großen Schrift oben links
+  const peakFrom = peakY < top ? 670 : LEFT; // nicht durch die große Zahl oben links
+  const peakLift = Math.max(13, 28 - Math.max(0, tipY - peakY)); // Schrift über dem Punkt an der Spitze
   const steps = [0.5, 1, 2, 3, 5, 10, 20, 50, 100];
   const ticks = steps.filter((v) => {
     const y = Y(v);
-    if (y < 226 || GROUND - y < 38 || (v < yMax / 9 && v !== 1)) return false;
+    if (y < top || GROUND - y < 38 || (v < yMax / 9 && v !== 1)) return false;
     // nicht zu eng und nicht hinter dem Raumcode unten links
     if (v === 0.5 && (Y(0.5) - Y(1) < 42 || y > 575)) return false;
-    return !showPeak || Math.abs(y - Y(peak.m)) > 34;
+    return !showPeak || Math.abs(y - peakY) > 14;
   });
 
   // Ausgestiegene: Bild und Wert neben ihrem Punkt, ohne Linie, Zahl oder andere zu verdecken
@@ -337,7 +342,7 @@ function HostGraph({ view, t, player, room }: HostViewProps) {
       { x: 30, y: 16, w: 620, h: 204 }, { x: 954, y: 0, w: 326, h: 720 }, { x: 0, y: 596, w: 84, h: 124 }, { x: tipX - 26, y: tipY - 26, w: 52, h: 52 },
       ...ticks.map((v) => ({ x: 60, y: Y(v) - 12, w: 56, h: 24 })),
     ];
-    if (showPeak) boxes.push({ x: 700, y: Y(peak.m) - 34, w: 240, h: 40 });
+    if (showPeak) boxes.push({ x: 700, y: peakY - peakLift - 21, w: 240, h: peakLift + 27 });
     const lineY = (x: number) => Y(multAt(seed, Math.max(0, Math.min(tEnd, (x - LEFT) / speed))));
     const maxX = X(tEnd);
     for (const c of [...cashed].sort((a, b) => a.t - b.t)) {
@@ -397,8 +402,8 @@ function HostGraph({ view, t, player, room }: HostViewProps) {
           <path d={`${solid}L${tipX.toFixed(1)} 720L${LEFT} 720Z`} fill="url(#cr-area)" />
           {showPeak && (
             <>
-              <line x1={X(peak.t) + 14} x2={936} y1={Y(peak.m)} y2={Y(peak.m)} stroke="#fff" strokeOpacity=".6" strokeWidth={2} strokeDasharray="3 9" strokeLinecap="round" />
-              <text x={936} y={Y(peak.m) - 13} textAnchor="end" fontSize={20} fontWeight={700} fill="#fff" fontFamily="DM Sans, sans-serif">{t('graph.peak', { m: fmt(peak.m, lang) })}</text>
+              <line x1={peakFrom} x2={936} y1={peakY} y2={peakY} stroke="#fff" strokeOpacity=".7" strokeWidth={2} strokeDasharray="3 9" strokeLinecap="round" />
+              <text x={936} y={peakY - peakLift} textAnchor="end" fontSize={20} fontWeight={700} fill="#fff" fontFamily="DM Sans, sans-serif">{t('graph.peak', { m: fmt(peak.m, lang) })}</text>
             </>
           )}
           {marks.map((k) => <line key={k.id} x1={k.px} y1={k.py} x2={k.x + MARK_W / 2} y2={k.y > k.py ? k.y : k.y + MARK_H} stroke="#fff" strokeOpacity=".5" strokeWidth={2} />)}
