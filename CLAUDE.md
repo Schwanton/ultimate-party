@@ -19,7 +19,8 @@ Diese Datei liest Claude Code automatisch. Sie gilt für die Arbeit auf Antons M
 
 - Vor jeder Aufgabe das Dokument **„UP! – Arbeitsweise und Projektstand“** lesen:
   https://claude.ai/artifact/AJPVdSTdPAmbu3WDxt55fb
-  (inkl. Reiter „Bau-Entscheidungen“ mit Regeln und Zahlen aller Spiele).
+  Zuerst nur den Reiter „Kurzfassung“, danach nur den Reiter des betroffenen Spiels (unter „Spiele“).
+  Bei Lobby, Endbildschirm, Rückblick, Olympia, Filmen, Updates oder Technik den Reiter „Plattform“.
   Es ist ein Claude-Dokument: lesen und ändern mit den Claude-Docs-Werkzeugen von claude.ai.
   Sind diese Werkzeuge nicht verfügbar, Anton bitten, den Connector „Claude Docs“ in Claude Code
   freizuschalten (`/mcp`), statt ohne das Dokument weiterzuarbeiten.
