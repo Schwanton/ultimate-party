@@ -2,6 +2,14 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.80.0
+
+- **Wollkenkratzer: kein Scrollen mehr am Handy:** Jede Ansicht passt auf einen Bildschirm, und eure Kleeblätter stehen oben schön groß
+- **Wollkenkratzer: Wettscheine zum Abreißen:** Beim Etappentipp erscheint ein Block mit den übrigen Scheinen. Der oberste wird abgerissen und fliegt zu euch
+- **Wollkenkratzer: geheime Stapel:** Rennwetten landen verdeckt auf zwei Stapeln, „Sieger“ und „Letzter“. So seht ihr, wie viele schon gewettet haben
+- **Wollkenkratzer: Klee und Matsch mit mehr Wumms:** Klee schleudert die Schafe nach vorn, Matsch spritzt bis auf den Bildschirm. Das Kleeblatt dafür fliegt sichtbar zum Besitzer, und am Handy seht ihr, wo schon etwas liegt
+- **Wollkenkratzer: Würfel rollt sauber aus:** Er springt am Ende nicht mehr auf eine andere Zahl
+
 ## 0.79.1
 
 - **Cash Out or Crash Out:** Die Linie mit dem Höchststand reicht jetzt immer bis zur Spitze der Kurve

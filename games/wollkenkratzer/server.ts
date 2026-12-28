@@ -156,8 +156,8 @@ export default {
       ctx.after(1, () => {
         applyTile(s, tile);
         remember({ ...move, to: fieldOf(s, sheep), tile: tile.kind });
-        show({ kind: 'tile', owner: tile.owner, tile: tile.kind, sheep });
-        ctx.after(1.8, afterRing);
+        show({ kind: 'tile', owner: tile.owner, tile: tile.kind, sheep, paid: true });
+        ctx.after(2.4, afterRing);
       });
     }
 
@@ -218,7 +218,8 @@ export default {
         endAction();
         remember(note);
         show(note);
-        ctx.after(2, next);
+        // so lange wie die Animation am Fernseher
+        ctx.after({ tip: 3.3, place: 2.6, bet: 2.9, roll: 0 }[note.kind], next);
       },
       bot(id, view) {
         if (view.screen !== 'turn') return null;

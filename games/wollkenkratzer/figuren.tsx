@@ -27,22 +27,42 @@ const CSS = `
 @keyframes ttDieIn { 0% { transform: translateY(260px) rotate(50deg); opacity: 0; } 70% { transform: translateY(-14px) rotate(-6deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
 @keyframes ttDieOut { to { transform: translateY(300px) rotate(70deg); opacity: 0; } }
 @keyframes ttPick { 0% { transform: scale(1); } 40% { transform: scale(1.5) rotate(-8deg); } 70% { transform: scale(1.32) rotate(6deg); } 100% { transform: scale(1.4); } }
-@keyframes ttThrow {
-  0% { transform: translate3d(-620px,-240px,0) rotateX(calc(var(--rx) + 1080deg)) rotateY(calc(var(--ry) + 900deg)); animation-timing-function: cubic-bezier(.5,.1,.9,.6); }
-  24% { transform: translate3d(-300px,70px,0) rotateX(calc(var(--rx) + 720deg)) rotateY(calc(var(--ry) + 560deg)); animation-timing-function: cubic-bezier(.2,.6,.5,1); }
-  36% { transform: translate3d(-170px,-90px,0) rotateX(calc(var(--rx) + 500deg)) rotateY(calc(var(--ry) + 380deg)); animation-timing-function: cubic-bezier(.5,0,.9,.6); }
-  48% { transform: translate3d(-60px,64px,0) rotateX(calc(var(--rx) + 270deg)) rotateY(calc(var(--ry) + 180deg)); animation-timing-function: cubic-bezier(.2,.6,.5,1); }
-  57% { transform: translate3d(-8px,8px,0) rotateX(calc(var(--rx) + 120deg)) rotateY(calc(var(--ry) + 60deg)); }
-  66% { transform: translate3d(22px,30px,0) rotateX(calc(var(--rx) + var(--ex))) rotateY(calc(var(--ry) + var(--ey))); }
-  73% { transform: translate3d(26px,30px,0) rotateX(calc(var(--rx) + var(--ex) * 1.22)) rotateY(calc(var(--ry) + var(--ey) * 1.22)); }
-  81% { transform: translate3d(24px,30px,0) rotateX(calc(var(--rx) + var(--ex) * .9)) rotateY(calc(var(--ry) + var(--ey) * .9)); }
-  87% { transform: translate3d(26px,30px,0) rotateX(calc(var(--rx) + var(--ex) * 1.12)) rotateY(calc(var(--ry) + var(--ey) * 1.12)); animation-timing-function: cubic-bezier(.6,0,.9,.5); }
-  96% { transform: translate3d(0,48px,0) rotateX(var(--rx)) rotateY(var(--ry)); }
-  100% { transform: translate3d(0,40px,0) rotateX(var(--rx)) rotateY(var(--ry)); }
+@keyframes ttDieX { from { transform: translateX(-680px); } to { transform: none; } }
+@keyframes ttDieY {
+  0% { transform: translateY(-260px); animation-timing-function: cubic-bezier(.5,0,.9,.6); }
+  26% { transform: translateY(60px); animation-timing-function: cubic-bezier(.1,.5,.5,1); }
+  43% { transform: translateY(-70px); animation-timing-function: cubic-bezier(.5,0,.9,.5); }
+  60% { transform: translateY(60px); animation-timing-function: cubic-bezier(.1,.5,.5,1); }
+  71% { transform: translateY(16px); animation-timing-function: cubic-bezier(.5,0,.9,.5); }
+  82%, 100% { transform: translateY(60px); }
 }
-@keyframes ttSmall { 0% { transform: rotateX(calc(var(--rx) + 900deg)) rotateY(calc(var(--ry) + 540deg)); } 100% { transform: rotateX(var(--rx)) rotateY(var(--ry)); } }
+@keyframes ttDieShade { 0%, 43% { opacity: .15; } 26%, 60%, 82%, 100% { opacity: .5; } 71% { opacity: .35; } }
+@keyframes ttSpin { from { transform: rotate3d(1,.62,.2,var(--spin)) rotateX(var(--rx)) rotateY(var(--ry)); } to { transform: rotate3d(1,.62,.2,0deg) rotateX(var(--rx)) rotateY(var(--ry)); } }
+@keyframes ttFly { 0% { transform: translate(var(--x0),var(--y0)) scale(var(--s0)); opacity: 1; } 99% { opacity: 1; } 100% { transform: translate(var(--x1),var(--y1)) scale(var(--s1)); opacity: var(--end); } }
+@keyframes ttArc { 0%, 100% { transform: none; } 50% { transform: translateY(var(--arc)); } }
+@keyframes ttTurn { from { transform: rotate(var(--turn)); } to { transform: none; } }
+@keyframes ttPadIn { 0% { transform: translateY(-420px) rotate(-10deg); } 65% { transform: translateY(16px) rotate(2deg); } 100% { transform: none; } }
+@keyframes ttPadOut { to { transform: translateY(420px) rotate(9deg); opacity: 0; } }
+@keyframes ttRip {
+  0% { transform: none; animation-timing-function: ease-in; }
+  22% { transform: perspective(900px) rotateX(-14deg) rotate(1deg) translateY(4px); }
+  34% { transform: perspective(900px) rotateX(-10deg) rotate(-2deg) translateY(8px); animation-timing-function: cubic-bezier(.2,.7,.3,1); }
+  62% { transform: perspective(900px) rotateX(16deg) rotate(9deg) translate(46px,52px) scale(1.06); }
+  100% { transform: perspective(900px) rotateX(0deg) rotate(-5deg) translate(36px,20px) scale(1.08); }
+}
+@keyframes ttAppear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ttLand { 0% { transform: scale(1.7); opacity: 0; } 55% { transform: scale(.88); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes ttGrow { 0% { transform: scale(0,.1); } 45% { transform: scale(1.22,1.3); } 65% { transform: scale(.9,.85); } 82% { transform: scale(1.06,1.08); } 100% { transform: none; } }
+@keyframes ttSplat { 0% { transform: scale(.15,1.6); opacity: 0; } 15% { opacity: 1; } 35% { transform: scale(1.5,.55); } 60% { transform: scale(.92,1.1); } 100% { transform: none; opacity: 1; } }
+@keyframes ttSpring { 0% { transform: none; } 70% { transform: scale(1.12,.45); } 80% { transform: scale(.92,1.7); } 90% { transform: scale(1.05,.85); } 100% { transform: none; } }
+@keyframes ttCrouch { 0% { transform: none; } 45% { transform: scale(1.12,.8); } 60% { transform: scale(1.1,.84) rotate(2deg); } 75% { transform: scale(1.16,.74) rotate(-2deg); } 100% { transform: scale(1.22,.66); } }
+@keyframes ttFlip { 0% { transform: scale(1.22,.66); } 14% { transform: scale(.86,1.2); } 50% { transform: translateY(-150px) scale(.97,1.05) rotate(8deg); } 86% { transform: translateY(0) scale(1.2,.78); } 100% { transform: none; } }
+@keyframes ttSink { 0% { transform: none; } 20% { transform: translateY(13px) scale(1.08,.86); } 40% { transform: translateY(13px) rotate(9deg); } 60% { transform: translateY(15px) rotate(-10deg); } 80% { transform: translateY(15px) rotate(7deg); } 100% { transform: translateY(15px) rotate(-6deg); } }
+@keyframes ttSkid { 0% { transform: translateY(15px) rotate(-6deg); } 30% { transform: translateY(-8px) rotate(15deg); } 65% { transform: rotate(-11deg); } 85% { transform: rotate(5deg); } 100% { transform: none; } }
+@keyframes ttBlob { 0% { transform: scale(0); opacity: 1; } 12% { transform: scale(1.25,.9); } 20% { transform: none; } 60% { transform: translateY(14px) scale(.98,1.08); opacity: 1; } 100% { transform: translateY(90px) scale(.8,1.35); opacity: 0; } }
+@keyframes ttRingOut { 0% { transform: translate(-50%,-50%) scale(.2); opacity: 0; } 5% { opacity: .9; } 100% { transform: translate(-50%,-50%) scale(1); opacity: 0; } }
 @keyframes ttRays { to { transform: rotate(360deg); } }
-@keyframes ttSplash { 0% { transform: translate(-50%,-50%) scale(.2); opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); opacity: 0; } }
+@keyframes ttSplash { 0% { transform: translate(-50%,-50%) scale(.2); opacity: 0; } 4% { opacity: 1; } 45% { transform: translate(calc(-50% + var(--dx) * .7), calc(-50% + var(--dy))) scale(1); opacity: 1; animation-timing-function: ease-in; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + 34px)) scale(.8); opacity: 0; } }
 @keyframes ttHang { 0% { transform: rotate(-9deg) translateY(-16px); opacity: 0; } 50% { transform: rotate(5deg); opacity: 1; } 75% { transform: rotate(-3deg); } 100% { transform: none; } }
 @keyframes ttTear { 0% { transform: none; } 100% { transform: rotate(7deg) translate(7px,3px); } }
 `;
@@ -159,20 +179,25 @@ export function Tower({ stack, scale, wow }: { stack: number[]; scale: number; w
 /* ---------- Würfel ---------- */
 
 const PIPS: Record<number, [number, number][]> = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[24, 24], [50, 50], [76, 76]] };
-/** Drehung, die die Augenzahl nach vorn bringt, und die Kante, auf der der Würfel kurz balanciert */
-const TURN: Record<number, { rx: number; ry: number; ex: number; ey: number }> = {
-  1: { rx: 0, ry: 0, ex: 0, ey: 45 }, 2: { rx: 0, ry: -90, ex: 0, ey: 45 }, 3: { rx: -90, ry: 0, ex: 45, ey: 0 },
-};
+/** Drehung, die die Augenzahl nach vorn bringt */
+const TURN: Record<number, { rx: number; ry: number }> = { 1: { rx: 0, ry: 0 }, 2: { rx: 0, ry: -90 }, 3: { rx: -90, ry: 0 } };
 const FACES: [number, string][] = [[1, ''], [2, 'rotateY(90deg)'], [1, 'rotateY(180deg)'], [2, 'rotateY(-90deg)'], [3, 'rotateX(90deg)'], [3, 'rotateX(-90deg)']];
 
-export function Cube({ sheep, value, size, animation }: { sheep: number; value: number; size: number; animation?: string }) {
+/** Dauer des großen Wurfs in Sekunden */
+export const THROW = 2.4;
+
+/**
+ * Würfel, der sich um eine einzige schräge Achse dreht, dabei stetig langsamer wird und
+ * ohne Kippen oder Umspringen genau auf seiner Augenzahl stehen bleibt.
+ */
+export function Cube({ sheep, value, size, seconds, turns, delay = 0 }: { sheep: number; value: number; size: number; seconds: number; turns: number; delay?: number }) {
   const a = TURN[value];
   return (
     <div style={{ width: size, height: size, perspective: size * 6 }}>
       <div style={{ width: size, height: size, transformStyle: 'preserve-3d', transform: 'rotateX(-16deg) rotateY(20deg)' }}>
         <div style={{
-          position: 'relative', width: size, height: size, transformStyle: 'preserve-3d', animation, transform: `translate3d(0,0,0) rotateX(${a.rx}deg) rotateY(${a.ry}deg)`,
-          '--rx': `${a.rx}deg`, '--ry': `${a.ry}deg`, '--ex': `${a.ex}deg`, '--ey': `${a.ey}deg`,
+          position: 'relative', width: size, height: size, transformStyle: 'preserve-3d', animation: `ttSpin ${seconds}s cubic-bezier(.2,.5,.55,1) ${delay}s both`,
+          '--rx': `${a.rx}deg`, '--ry': `${a.ry}deg`, '--spin': `${-360 * turns}deg`,
         } as CSSProperties}>
           {FACES.map(([n, turn], i) => (
             <svg key={i} viewBox="0 0 100 100" width={size} height={size} aria-hidden="true" style={{ position: 'absolute', inset: 0, transform: `${turn} translateZ(${size / 2 - 0.5}px)`, backfaceVisibility: 'hidden' }}>
@@ -184,6 +209,16 @@ export function Cube({ sheep, value, size, animation }: { sheep: number; value: 
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Großer Wurf: fliegt von links herein und springt aus */
+export function ThrownCube({ sheep, value, size }: { sheep: number; value: number; size: number }) {
+  return (
+    <div style={{ position: 'relative', animation: `ttDieX ${THROW}s cubic-bezier(.2,.5,.55,1) both` }}>
+      <div style={{ position: 'absolute', left: -size * 0.1, top: size * 1.36, width: size * 1.2, height: size * 0.26, borderRadius: '50%', background: 'radial-gradient(rgba(4,0,20,.95), rgba(4,0,20,0) 70%)', animation: `ttDieShade ${THROW}s linear both` }} />
+      <div style={{ animation: `ttDieY ${THROW}s linear both` }}><Cube sheep={sheep} value={value} size={size} seconds={THROW} turns={3} /></div>
     </div>
   );
 }
@@ -210,9 +245,9 @@ const bell = (s: SynthApi) => {
     s.noise(0.04, { vol: 0.12, at, filter: 3800 });
   }
 };
-/** Aufschläge passend zur Bewegung ttThrow (2,4 s) */
+/** Aufschläge passend zur Bewegung ttDieY (2,4 s) */
 const dice = (s: SynthApi) => {
-  for (const [at, vol] of [[0.57, 0.5], [1.14, 0.4], [1.58, 0.26], [1.95, 0.12], [2.08, 0.12], [2.3, 0.45]]) {
+  for (const [at, vol] of [[0.62, 0.5], [1.44, 0.4], [1.97, 0.26]]) {
     s.noise(0.07, { vol, at, filter: 900 });
     s.tone(190, 0.09, { type: 'triangle', vol: vol * 0.7, at, to: 90 });
   }
@@ -223,16 +258,44 @@ const hop = (s: SynthApi) => {
   s.tone(300, 0.16, { type: 'sine', vol: 0.22, to: 560 });
   s.noise(0.06, { vol: 0.16, at: 0.4, filter: 420 });
 };
-const splat = (s: SynthApi) => {
-  s.noise(0.35, { vol: 0.4, filter: 900, sweepTo: 160, type: 'lowpass' });
-  s.tone(170, 0.3, { type: 'sine', vol: 0.3, to: 60 });
+const splatAt = (s: SynthApi, at: number) => {
+  s.noise(0.35, { vol: 0.4, at, filter: 900, sweepTo: 160, type: 'lowpass' });
+  s.tone(170, 0.3, { type: 'sine', vol: 0.3, at, to: 60 });
 };
+const whoosh = (s: SynthApi, at: number) => s.noise(0.4, { vol: 0.14, at, filter: 500, sweepTo: 2400 });
+const coin = (s: SynthApi, at: number) => {
+  s.tone(1319, 0.12, { type: 'triangle', vol: 0.22, at });
+  s.tone(1760, 0.4, { type: 'triangle', vol: 0.22, at: at + 0.1 });
+};
+const splat = (s: SynthApi) => splatAt(s, 0);
+/** Spannung vor dem Sprung, dann der Absprung (nach 1 s) */
 const boing = (s: SynthApi) => {
-  s.tone(260, 0.28, { type: 'triangle', vol: 0.3, to: 900 });
-  s.tone(1047, 0.35, { type: 'triangle', vol: 0.16, at: 0.2 });
+  s.tone(300, 0.7, { type: 'sine', vol: 0.12, to: 170 });
+  s.tone(240, 0.34, { type: 'triangle', vol: 0.32, at: 1, to: 1000 });
+};
+/** Kleeblatt fliegt zum Besitzer und kommt an */
+const pay = (s: SynthApi) => { whoosh(s, 0.55); coin(s, 1.4); };
+const rip = (s: SynthApi) => {
+  s.tone(140, 0.12, { type: 'triangle', vol: 0.3, at: 0.36, to: 80 });
+  for (let i = 0; i < 9; i++) s.noise(0.05, { vol: 0.16 + (i % 3) * 0.06, at: 0.95 + i * 0.035, filter: 2200 + i * 260 });
+  whoosh(s, 1.75);
+  s.tone(620, 0.12, { type: 'triangle', vol: 0.25, at: 2.45, to: 880 });
+};
+const plant = (s: SynthApi) => {
+  whoosh(s, 0.2);
+  for (const [i, f] of [523, 659, 784, 1047].entries()) s.tone(f, 0.22, { type: 'triangle', vol: 0.2, at: 0.95 + i * 0.08 });
+};
+const mudball = (s: SynthApi) => { whoosh(s, 0.2); splatAt(s, 0.95); };
+const secret = (s: SynthApi) => {
+  whoosh(s, 0.05);
+  s.tone(330, 0.2, { type: 'sine', vol: 0.18, at: 0.7 });
+  s.tone(311, 0.35, { type: 'sine', vol: 0.18, at: 0.92 });
+  whoosh(s, 1.3);
+  s.noise(0.06, { vol: 0.35, at: 1.95, filter: 700 });
+  s.tone(150, 0.12, { type: 'triangle', vol: 0.3, at: 1.95, to: 80 });
 };
 const tick = (s: SynthApi) => s.tone(880, 0.05, { type: 'square', vol: 0.09 });
-export const SOUNDS = { bell, dice, hop, splat, boing, tick };
+export const SOUNDS = { bell, dice, hop, splat, boing, tick, pay, rip, plant, mudball, secret };
 
 /** Klang abspielen, sobald sich der Schlüssel ändert (null = still) */
 export function useSound(key: string | null, name: keyof typeof SOUNDS) {

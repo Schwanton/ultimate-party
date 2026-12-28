@@ -2,18 +2,21 @@
 
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { ControllerViewProps, PlayerInfo } from '@up/sdk';
-import { PhoneTimer } from '@up/ui';
-import { Badge, BellImg, big, CREAM, GOLD, img, INK, Klee, Sheep, Sign, Slip, Styles, Tower, towerHeight, WOOL } from './figuren';
+import { Avatar, PhoneTimer } from '@up/ui';
+import { Badge, BellImg, big, CREAM, GOLD, img, INK, KEYS, Klee, Sign, Slip, Styles, Tower, WOOL } from './figuren';
 
 type T = ControllerViewProps['t'];
 type Mode = 'menu' | 'tip' | 'tile' | 'bet';
 
 const card: CSSProperties = { background: CREAM, color: INK, border: `4px solid ${INK}`, borderRadius: 12, boxShadow: '0 5px 0 rgba(10,4,30,.6)', boxSizing: 'border-box' };
-const yellow: CSSProperties = { ...big(24, INK), width: '100%', minHeight: 64, padding: '8px 14px', borderRadius: 16, background: GOLD, border: `4px solid ${INK}`, boxShadow: `0 5px 0 ${INK}`, boxSizing: 'border-box' };
+const yellow: CSSProperties = { ...big(24, INK), width: '100%', flex: 'none', minHeight: 56, padding: '6px 14px', borderRadius: 16, background: GOLD, border: `4px solid ${INK}`, boxShadow: `0 5px 0 ${INK}`, boxSizing: 'border-box' };
+
+/** Genau eine Bildschirmhöhe (abzüglich der Ränder von .up-phone), damit niemand scrollen muss */
+const SCREEN = 'calc(100dvh - max(18px, env(safe-area-inset-top)) - max(22px, env(safe-area-inset-bottom)))';
 
 /** Rahmen mit Markise und Lichterkette. Links oben bleibt Platz für den Verlassen-Knopf von UP!. */
 function Booth({ title, money, onBack, children, t }: { title: string; money?: number; onBack?: () => void; children: ReactNode; t: T }) {
-  const pill: CSSProperties = { ...big(20), height: 40, padding: '0 14px', borderRadius: 20, background: INK, border: 0, display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' };
+  const pill: CSSProperties = { ...big(20), height: 40, padding: '0 12px', borderRadius: 20, background: INK, border: 0, display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' };
   return (
     <>
       <Styles />
@@ -28,11 +31,11 @@ function Booth({ title, money, onBack, children, t }: { title: string; money?: n
           })}
         </svg>
       </div>
-      <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 14, flex: 1 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 32, height: 40, marginTop: -8, marginBottom: 46 }}>
-          {onBack && <button type="button" onClick={onBack} aria-label={t('back')} style={{ ...pill, background: GOLD, color: INK, border: `3px solid ${INK}`, padding: '0 12px' }}>{t('back')}</button>}
+      <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 10, height: SCREEN, minHeight: 440 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 32, height: 48, flex: 'none', marginTop: -10, marginBottom: 38 }}>
+          {onBack && <button type="button" onClick={onBack} aria-label={t('back')} style={{ ...pill, background: GOLD, color: INK, border: `3px solid ${INK}`, padding: 0, width: 48, height: 44, flex: 'none', justifyContent: 'center' }}><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 4L7 12L15 20" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
           <h1 style={{ ...pill, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', display: 'block', lineHeight: '40px' }}>{title}</h1>
-          {money !== undefined && <span style={{ ...pill, marginLeft: 'auto', flex: 'none' }}>{money}<Klee size={22} /></span>}
+          {money !== undefined && <span key={money} className="anim-pop" style={{ ...pill, ...big(30, GOLD), height: 50, borderRadius: 25, border: `3px solid ${GOLD}`, boxSizing: 'border-box', padding: '0 12px 0 16px', marginLeft: 'auto', flex: 'none' }}>{money}<Klee size={34} /></span>}
         </div>
         {children}
       </div>
@@ -51,41 +54,27 @@ function towers(table: any): { field: number; stack: number[] }[] {
   }));
 }
 
-function RaceStrip({ table, t }: { table: any; t: T }) {
-  const list = towers(table);
-  if (!list.length) return null;
-  const tall = Math.max(...list.map((x) => towerHeight(x.stack)));
-  const scale = Math.min(list.length > 4 ? 0.27 : 0.33, 132 / tall);
-  return (
-    <div style={{ border: `4px solid ${INK}`, borderRadius: 16, background: 'linear-gradient(#4F9A6A 62%, #D9A874 62%)', padding: '10px 0 6px', display: 'flex', justifyContent: 'space-around', flex: 'none' }}>
-      {list.map(({ field, stack }) => (
-        <div key={field} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
-          <div style={{ height: tall * scale, width: 58, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}><Tower stack={stack} scale={scale} /></div>
-          <span style={{ fontSize: 15, fontWeight: 800, color: INK }}>{t('field', { n: field })}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
+/** Schafe vom Führenden bis zum Letzten */
+const ranking = (table: any): number[] => towers(table).reverse().flatMap((x) => [...x.stack].reverse());
 
+/** Eigene Tipps und Rennwetten in höchstens zwei Zeilen */
 function Mine({ view, me, t }: { view: any; me: PlayerInfo; t: T }) {
   const p = personOf(view, me);
   if (!p) return null;
-  const bets = [...view.bets.win.map((s: number) => ['win', s]), ...view.bets.lose.map((s: number) => ['lose', s])];
-  const label: CSSProperties = { fontSize: 16, fontWeight: 800 };
+  const row: CSSProperties = { display: 'flex', alignItems: 'center', gap: 6, height: 30, overflow: 'hidden', fontSize: 16, fontWeight: 800, whiteSpace: 'nowrap' };
+  const hasLeg = p.tips.length > 0 || p.bells > 0;
+  const on = (['win', 'lose'] as const).filter((k) => view.bets[k].length);
+  if (!hasLeg && !on.length) return null;
   return (
-    <div style={{ ...card, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 16 }}>
-      <span style={label}>{t('mine')}</span>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-        {p.tips.map((x: any, i: number) => <Slip key={i} sheep={x.sheep} size={18}>{x.value}</Slip>)}
-        {p.bells > 0 && <b style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><BellImg size={24} />+{p.bells}</b>}
-        {!p.tips.length && !p.bells && t('mine.none')}
-      </div>
-      <span style={label}>{t('myBets')}</span>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-        {bets.map(([on, s]: any) => <Slip key={s} sheep={s} size={17}>{t(on)}</Slip>)}
-        {!bets.length && t('myBets.none')}
-      </div>
+    <div style={{ ...card, flex: 'none', padding: '6px 12px' }}>
+      {hasLeg && (
+        <div style={row}>
+          <span>{t('mine')}</span>
+          {p.bells > 0 && <span style={{ display: 'flex', alignItems: 'center', gap: 3 }}><BellImg size={22} />+{p.bells}</span>}
+          {p.tips.map((x: any, i: number) => <Slip key={i} sheep={x.sheep} size={16}>{x.value}</Slip>)}
+        </div>
+      )}
+      {on.length > 0 && <div style={row}>{on.map((k) => <span key={k} style={{ display: 'flex', alignItems: 'center', gap: 4, marginRight: 8 }}>{t(k)}{view.bets[k].map((x: number) => <Badge key={x} sheep={x} size={26} />)}</span>)}</div>}
     </div>
   );
 }
@@ -101,11 +90,12 @@ function LastMoves({ table, player, t }: { table: any; player: ControllerViewPro
     return t(m.on === 'win' ? 'note.betWin' : 'note.betLose', { name });
   };
   return (
-    <div style={{ ...card, padding: '12px 14px' }}>
+    <div style={{ ...card, padding: '12px 14px', flex: '0 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
       <span style={{ fontSize: 16, fontWeight: 800 }}>{t('log')}</span>
-      <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {/* Was nicht mehr ganz passt, rutscht in eine unsichtbare zweite Spalte: die ältesten Züge fallen zuerst weg */}
+      <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'flex', flexFlow: 'column wrap', gap: 8, minHeight: 0, flex: '0 1 auto', overflow: 'hidden' }}>
         {[...table.log].reverse().map((m: any) => (
-          <li key={m.by} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 16, fontWeight: 600, lineHeight: 1.3 }}>
+          <li key={m.by} style={{ width: '100%', minHeight: 30, display: 'flex', alignItems: 'center', gap: 10, fontSize: 16, fontWeight: 600, lineHeight: 1.3 }}>
             {m.sheep !== undefined ? <Badge sheep={m.sheep} size={28} /> : m.kind === 'place' ? <img src={img(m.tile)} alt="" width={28} style={{ flex: 'none' }} /> : <span style={{ width: 28, flex: 'none', textAlign: 'center', ...big(22, INK) }}>?</span>}
             <span>{text(m)}</span>
           </li>
@@ -117,9 +107,9 @@ function LastMoves({ table, player, t }: { table: any; player: ControllerViewPro
 
 function Ticket({ icon, color, title, sub, onClick, disabled }: { icon: ReactNode; color: string; title: string; sub: string; onClick: () => void; disabled?: boolean }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} style={{ ...card, width: '100%', minHeight: 82, padding: 0, display: 'flex', alignItems: 'stretch', textAlign: 'left', opacity: disabled ? 0.5 : 1 }}>
+    <button type="button" onClick={onClick} disabled={disabled} style={{ ...card, width: '100%', flex: '0 1 82px', minHeight: 52, padding: 0, display: 'flex', alignItems: 'stretch', textAlign: 'left', opacity: disabled ? 0.5 : 1 }}>
       <span style={{ width: 82, flex: 'none', boxSizing: 'border-box', borderRadius: '8px 0 0 8px', background: color, borderRight: `4px dashed ${INK}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</span>
-      <span style={{ padding: '10px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 5 }}>
+      <span style={{ padding: '4px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 3 }}>
         <span style={big(23, INK)}>{title}</span><span style={{ fontSize: 16, fontWeight: 600 }}>{sub}</span>
       </span>
     </button>
@@ -128,7 +118,7 @@ function Ticket({ icon, color, title, sub, onClick, disabled }: { icon: ReactNod
 
 function Toggle<K extends string>({ items, value, set }: { items: [K, ReactNode][]; value: K; set: (k: K) => void }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10, flex: 'none' }}>
       {items.map(([k, node]) => (
         <button key={k} type="button" aria-pressed={value === k} onClick={() => set(k)} style={{ ...big(21, value === k ? INK : '#fff'), minHeight: 56, padding: 8, borderRadius: 12, border: `4px solid ${INK}`, background: value === k ? GOLD : '#4A3A8C', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4 }}>{node}</button>
       ))}
@@ -136,7 +126,7 @@ function Toggle<K extends string>({ items, value, set }: { items: [K, ReactNode]
   );
 }
 
-function Turn({ view, t, send, me }: ControllerViewProps) {
+function Turn({ view, t, send, me, player }: ControllerViewProps) {
   const [mode, setMode] = useState<Mode>('menu');
   const [sheep, setSheep] = useState<number | null>(null);
   const [field, setField] = useState<number | null>(null);
@@ -148,19 +138,19 @@ function Turn({ view, t, send, me }: ControllerViewProps) {
   const { table, hand, fields } = view;
   const hasTile = table.tiles.some((x: any) => x.owner === me.id);
   const anyTip = table.tipsLeft.some((x: number[]) => x.length);
-  const order: number[] = towers(table).reverse().flatMap((x) => [...x.stack].reverse());
+  const order = ranking(table);
+  const bestTip = order.find((x) => table.tipsLeft[x].length) ?? order[0];
   const titles: Record<Mode, string> = { menu: t('yourTurn'), tip: t('act.tip'), tile: t('act.tile.title'), bet: t('act.bet') };
   return (
     <Booth title={titles[mode]} money={personOf(view, me)?.money} onBack={mode === 'menu' ? undefined : () => open('menu')} t={t}>
       <PhoneTimer deadline={view.deadline} duration={view.duration} hurryText={t('timer.hurry')} />
       {mode === 'menu' && (
         <>
-          <RaceStrip table={table} t={t} />
-          <button type="button" disabled={sent} onClick={() => act({ type: 'ring' })} style={{ border: 0, padding: 0, background: 'radial-gradient(circle at 50% 42%, rgba(255,190,80,.5), rgba(255,170,60,0) 66%)', display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: sent ? 0.5 : 1 }}>
-            <BellImg size={150} style={{ transformOrigin: '50% 6%', animation: sent ? 'ttRing 1.2s ease-in-out both' : 'ttRing 1.6s ease-in-out 1s 1 both' }} />
-            <span style={{ ...yellow, width: 'auto', minHeight: 52, padding: '6px 22px', borderRadius: 28, marginTop: -16, position: 'relative', display: 'flex', alignItems: 'center', gap: 8 }}>{t('act.ring')} +1 <Klee size={24} /></span>
+          <button type="button" disabled={sent} onClick={() => act({ type: 'ring' })} style={{ flex: '1 1 0', minHeight: 112, border: 0, padding: 0, justifyContent: 'center', background: 'radial-gradient(circle at 50% 42%, rgba(255,190,80,.5), rgba(255,170,60,0) 66%)', display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: sent ? 0.5 : 1 }}>
+            <img src={img('glocke')} alt="" style={{ flex: '0 1 210px', minHeight: 0, maxWidth: '100%', objectFit: 'contain', transformOrigin: '50% 6%', animation: sent ? 'ttRing 1.2s ease-in-out both' : 'ttRing 1.6s ease-in-out 1s 1 both' }} />
+            <span style={{ ...yellow, width: 'auto', minHeight: 52, padding: '6px 22px', borderRadius: 28, marginTop: -14, position: 'relative', display: 'flex', alignItems: 'center', gap: 8 }}>{t('act.ring')} +1 <Klee size={24} /></span>
           </button>
-          <Ticket color="#CDEBD3" icon={<Slip sheep={order[0]} size={24}>{table.tipsLeft[order[0]]?.[0] ?? ''}</Slip>} title={t('act.tip')} sub={anyTip ? t('act.tip.menu') : t('act.none')} disabled={sent || !anyTip} onClick={() => open('tip')} />
+          <Ticket color="#CDEBD3" icon={<Slip sheep={bestTip} size={24}>{table.tipsLeft[bestTip][0] ?? ''}</Slip>} title={t('act.tip')} sub={anyTip ? t('act.tip.menu') : t('act.none')} disabled={sent || !anyTip} onClick={() => open('tip')} />
           <Ticket color="#A9DDB7" icon={<Klee size={50} />} title={t(hasTile ? 'act.tile.move' : 'act.tile.short')} sub={fields.length ? t('act.tile.sub') : t('act.none')} disabled={sent || !fields.length} onClick={() => open('tile')} />
           <Ticket color={GOLD} icon={<Sign sheep={3} size={48} color="#A85A0C" />} title={t('act.bet')} sub={hand.length ? t('act.bet.sub') : t('act.none')} disabled={sent || !hand.length} onClick={() => open('bet')} />
           <Mine view={view} me={me} t={t} />
@@ -168,18 +158,18 @@ function Turn({ view, t, send, me }: ControllerViewProps) {
       )}
       {mode === 'tip' && (
         <>
-          <h2 style={big(25)}>{t('act.tip.sub')}</h2>
-          {order.map((s, place) => {
+          <h2 style={big(25)}>{t('act.tip.menu')}</h2>
+          {order.map((s) => {
             const value = table.tipsLeft[s][0];
             const on = sheep === s;
             return (
-              <button key={s} type="button" disabled={!value} aria-pressed={on} onClick={() => setSheep(s)} style={{ ...card, height: 88, padding: 0, display: 'flex', alignItems: 'stretch', textAlign: 'left', background: on ? GOLD : CREAM, outline: on ? `4px solid ${GOLD}` : undefined, outlineOffset: 1, opacity: value ? 1 : 0.5 }}>
-                <span style={{ position: 'relative', width: 106, flex: 'none' }}><span style={{ position: 'absolute', left: 48, top: 74 }}><Sheep sheep={s} scale={s === 4 || s === 1 ? 0.41 : 0.45} /></span></span>
-                <span style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 5 }}>
-                  <span style={big(24, INK)}>{t(`s${s}`)}</span>
-                  <span style={{ fontSize: 16, fontWeight: 700 }}>{t('place', { n: place + 1 })}, {t(table.rolled[s] === null ? 'still' : 'was')}</span>
+              <button key={s} type="button" disabled={!value} aria-pressed={on} onClick={() => setSheep(s)} style={{ ...card, flex: '0 1 88px', minHeight: 46, padding: 0, display: 'flex', alignItems: 'stretch', textAlign: 'left', background: on ? GOLD : CREAM, outline: on ? `4px solid ${GOLD}` : undefined, outlineOffset: 1, opacity: value ? 1 : 0.5 }}>
+                <span style={{ position: 'relative', width: 90, flex: 'none', overflow: 'hidden' }}><img src={img(`${KEYS[s]}-steh`)} alt="" style={{ position: 'absolute', left: 1, top: 3, width: 88, height: 'calc(100% - 6px)', objectFit: 'contain', transform: 'scale(1.2)', transformOrigin: '46% 78%' }} /></span>
+                <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
+                  <span style={big(23, INK)}>{t(`s${s}`)}</span>
+                  <span style={{ fontSize: 15, fontWeight: 700 }}>{t(table.rolled[s] === null ? 'still' : 'was')}</span>
                 </span>
-                <span style={{ ...big(value ? 34 : 16, INK), width: 84, flex: 'none', boxSizing: 'border-box', background: WOOL[s], borderLeft: `4px dashed ${INK}`, borderRadius: '0 8px 8px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, animation: on ? 'ttTear .25s ease-out both' : undefined }}>{value ? <>{value}<Klee size={25} /></> : t('tip.gone')}</span>
+                <span style={{ ...big(value ? 34 : 16, INK), width: 76, flex: 'none', boxSizing: 'border-box', background: WOOL[s], borderLeft: `4px dashed ${INK}`, borderRadius: '0 8px 8px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, animation: on ? 'ttTear .25s ease-out both' : undefined }}>{value ? <>{value}<Klee size={25} /></> : t('tip.gone')}</span>
               </button>
             );
           })}
@@ -189,15 +179,21 @@ function Turn({ view, t, send, me }: ControllerViewProps) {
       )}
       {mode === 'tile' && (
         <>
-          <Toggle value={tile} set={setTile} items={(['klee', 'matsch'] as const).map((k) => [k, <><img src={img(k)} alt="" width={84} />{t(k)}<span style={{ fontFamily: 'var(--body)', fontSize: 16, fontWeight: 700 }}>{t(`tile.${k}`)}</span></>])} />
-          <h2 style={big(23)}>{t('tile.pick')}</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8 }}>
+          <Toggle value={tile} set={setTile} items={(['klee', 'matsch'] as const).map((k) => [k, <span style={{ display: 'flex', alignItems: 'center', gap: 6, textAlign: 'left' }}><img src={img(k)} alt="" width={38} /><span>{t(k)}<span style={{ display: 'block', fontFamily: 'var(--body)', fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap' }}>{t(`tile.${k}`)}</span></span></span>])} />
+          <div style={{ ...card, flex: 'none', minHeight: 42, padding: '4px 12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 16, fontWeight: 700 }}>{t('tile.pays')}<b style={{ ...big(23, INK), display: 'flex', alignItems: 'center', gap: 3 }}>+1<Klee size={26} /></b></div>
+          <div style={{ flex: '0 1 300px', minHeight: 176, display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gridAutoRows: 'minmax(0, 1fr)', gap: 8 }}>
             {Array.from({ length: 16 }, (_, i) => i + 1).map((f) => {
               const here = table.sheep.flatMap((s: any, i: number) => (s.field === f ? [i] : []));
               const free = fields.includes(f);
+              const lies = table.tiles.find((x: any) => x.field === f);
+              const owner = lies && player(lies.owner);
+              const chosen = field === f;
               return (
-                <button key={f} type="button" disabled={!free} aria-pressed={field === f} onClick={() => setField(f)} style={{ ...big(23, free ? '#4A2E63' : '#BDB0E6'), height: 58, padding: 0, borderRadius: '50%', border: `4px solid ${INK}`, outline: field === f ? `4px solid ${GOLD}` : undefined, background: field === f ? GOLD : free ? '#D8CBE6' : '#3A2C74', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
-                  {f}
+                <button key={f} type="button" disabled={!free} aria-pressed={chosen} aria-label={lies ? `${t('field', { n: f })}: ${t(lies.kind)}, ${owner?.name ?? ''}` : t('field', { n: f })} onClick={() => setField(f)}
+                  style={{ ...big(23, lies ? '#fff' : free ? '#4A2E63' : '#BDB0E6'), position: 'relative', minHeight: 0, padding: 0, borderRadius: '50%', border: `4px solid ${INK}`, outline: chosen ? `4px solid ${GOLD}` : undefined, background: chosen ? GOLD : free ? '#D8CBE6' : '#3A2C74', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+                  {lies && <img src={img(lies.kind)} alt="" style={{ position: 'absolute', left: '2%', top: '4%', width: '96%', height: '92%', objectFit: 'contain' }} />}
+                  <span style={{ position: 'relative', ...(lies && { WebkitTextStroke: `5px ${INK}`, paintOrder: 'stroke' as const }) }}>{f}</span>
+                  {owner && <span style={{ position: 'absolute', right: -5, top: -7 }}><Avatar player={owner} size={26} flat /></span>}
                   {here.length > 0 && <span style={{ display: 'flex', gap: 2 }}>{here.map((s: number) => <i key={s} style={{ width: 10, height: 10, borderRadius: 5, background: WOOL[s] }} />)}</span>}
                 </button>
               );
@@ -208,30 +204,32 @@ function Turn({ view, t, send, me }: ControllerViewProps) {
       )}
       {mode === 'bet' && (
         <>
-          <Toggle value={on} set={setOn} items={[['win', t('win')], ['lose', t('lose')]]} />
-          <div style={{ height: 206, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', background: 'radial-gradient(circle at 50% 55%, rgba(255,190,80,.4), rgba(255,170,60,0) 65%)' }}>
+          <Toggle value={on} set={setOn} items={(['win', 'lose'] as const).map((k) => [k, <>{t(k)}<span style={{ fontFamily: 'var(--body)', fontSize: 16, fontWeight: 700 }}>{t(table[k] === 1 ? 'bets.count1' : 'bets.count', { n: table[k] })}</span></>])} />
+          <div style={{ flex: '1 1 0', minHeight: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, background: 'radial-gradient(circle at 50% 55%, rgba(255,190,80,.4), rgba(255,170,60,0) 65%)' }}>
             {sheep === null ? <span style={big(25)}>{t('bet.go0')}</span> : (
               <>
-                <div key={sheep} className="anim-pop" style={{ marginLeft: -16 }}><Tower stack={[sheep]} scale={0.7} /></div>
-                <span style={{ ...big(30), marginTop: 16 }}>{t(`s${sheep}`)}</span>
-                <span style={{ fontSize: 16, fontWeight: 600, marginTop: 3 }}>{t('bet.place', { n: order.indexOf(sheep) + 1 })}</span>
+                <img key={sheep} className="anim-pop" src={img(`${KEYS[sheep]}-steh`)} alt="" style={{ height: '100%', maxHeight: 230, width: '55%', objectFit: 'contain' }} />
+                <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                <span style={big(28)}>{t(`s${sheep}`)}</span>
+                <span style={{ fontSize: 16, fontWeight: 600, marginTop: 3 }}>{t('place', { n: order.indexOf(sheep) + 1 })}</span>
+                </span>
               </>
             )}
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 7 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 7, flex: 'none' }}>
             {WOOL.map((color, i) => {
               const free = hand.includes(i);
               return (
-                <button key={i} type="button" disabled={!free} aria-pressed={sheep === i} onClick={() => setSheep(i)} style={{ height: 88, padding: 0, borderRadius: 12, border: `4px solid ${INK}`, outline: sheep === i ? `4px solid ${GOLD}` : undefined, background: free ? color : '#4A3A78', color: free ? INK : '#D6CCF5', fontSize: 15, fontWeight: 800, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                  <Sign sheep={i} size={32} color={free ? INK : '#D6CCF5'} />{free ? t(`s${i}`) : t('bet.used')}
+                <button key={i} type="button" disabled={!free} aria-pressed={sheep === i} onClick={() => setSheep(i)} style={{ height: 74, padding: 0, borderRadius: 12, border: `4px solid ${INK}`, outline: sheep === i ? `4px solid ${GOLD}` : undefined, background: free ? color : '#4A3A78', color: free ? INK : '#D6CCF5', fontSize: 15, fontWeight: 800, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                  <Sign sheep={i} size={28} color={free ? INK : '#D6CCF5'} />{free ? t(`s${i}`) : t('bet.used')}
                 </button>
               );
             })}
           </div>
-          <div style={{ ...card, padding: '10px 14px' }}>
+          <div style={{ ...card, flex: 'none', padding: '7px 14px' }}>
             <span style={{ fontSize: 16, fontWeight: 800 }}>{t('bet.help')}</span>
-            <div style={{ marginTop: 7, display: 'flex', alignItems: 'center', gap: 6 }}>
-              {[8, 5, 3, 2, 1].map((v, i) => <span key={v} style={{ ...big(20, INK), width: 38, height: 38, boxSizing: 'border-box', borderRadius: '50%', border: `3px solid ${INK}`, background: i ? '#fff' : GOLD, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{v}</span>)}
+            <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+              {[8, 5, 3, 2, 1].map((v, i) => <span key={v} style={{ ...big(20, INK), width: 34, height: 34, boxSizing: 'border-box', borderRadius: '50%', border: `3px solid ${INK}`, background: i ? '#fff' : GOLD, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{v}</span>)}
               <span style={{ marginLeft: 'auto', fontSize: 16, fontWeight: 700, whiteSpace: 'nowrap' }}>{t('bet.wrong')}</span>
             </div>
           </div>
@@ -246,7 +244,7 @@ function Turn({ view, t, send, me }: ControllerViewProps) {
 function Moment({ sheep, title, text, wow, booth, money, t }: { sheep: number; title: string; text: string; wow?: boolean; booth: string; money?: number; t: T }) {
   return (
     <Booth title={booth} money={money} t={t}>
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 10, paddingBottom: 60 }}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 10, paddingBottom: 40 }}>
         <div className="anim-pop" style={{ height: 230, display: 'flex', alignItems: 'flex-end', marginLeft: -20 }}><Tower stack={[sheep]} scale={1.05} wow={wow} /></div>
         <h2 style={{ ...big(36), marginTop: 18 }}>{title}</h2>
         <p style={{ margin: 0, fontSize: 18, fontWeight: 600, lineHeight: 1.4 }}>{text}</p>
@@ -262,7 +260,7 @@ export function Controller(props: ControllerViewProps) {
   if (view.screen === 'watch') {
     return (
       <Booth title={view.active === me.id ? t('yourTurn') : t('wait', { name: player(view.active)?.name ?? '?' })} money={mine} t={t}>
-        <RaceStrip table={view.table} t={t} />
+        <div style={{ height: 4, flex: 'none' }} />
         <LastMoves table={view.table} player={player} t={t} />
         <Mine view={view} me={me} t={t} />
       </Booth>
