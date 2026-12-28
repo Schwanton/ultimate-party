@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ControllerViewProps, GameClientModule, HostViewProps, Translate } from '@up/sdk';
 import { FinaleCards, Avatar, Confetti, HostHeader, PhoneWait, sfx, useServerNow, vibrate } from '@up/ui';
+import texts from './erzaehler.json';
+import { FILM_SOUNDS, drawFilm } from './filmbild';
 import { STEP, fallAt, floor2, heatAt, multAt } from './curve';
 import { allBusted, arrivalAt, flowFraction, tallyAt, totalAt, type TallyData, type TallyRound } from './tally';
 
@@ -911,4 +913,4 @@ function Controller({ view, t, send, me, room }: ControllerViewProps) {
   }
 }
 
-export default { Host, Controller } satisfies GameClientModule;
+export default { Host, Controller, film: { texts, draw: drawFilm, sounds: FILM_SOUNDS } } satisfies GameClientModule;

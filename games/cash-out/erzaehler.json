@@ -1,0 +1,21 @@
+{
+  "steigt": {"de": "Der Kurs steigt und steigt.", "en": "The price climbs and climbs."},
+  "kracht": {"de": "Bis er plötzlich auf null kracht.", "en": "Until it suddenly crashes to zero."},
+  "raus": {"de": "Vorher müsst ihr raus sein.", "en": "You have to be out before that."},
+  "gratis": {"de": "Jede Runde liegen Gratis-Punkte in deinem Topf.", "en": "Every round there are free points in your pot."},
+  "doppelt": {"de": "Steigt der Kurs auf zwei, ist dein Topf doppelt so viel wert.", "en": "When the price reaches two, your pot is worth twice as much."},
+  "aussteigen": {"de": "Tippst du auf Aussteigen, gehören dir die Punkte.", "en": "Tap Cash Out and the points are yours."},
+  "weg": {"de": "Bist du beim Crash noch drin, ist dein Topf weg.", "en": "If you're still in when it crashes, your pot is gone."},
+  "dazulegen": {"de": "Ab Runde zwei kannst du vor dem Start eigene Punkte dazulegen.", "en": "From round two on, you can add points of your own before the start."},
+  "dreimal": {"de": "Hundert Prozent setzen darfst du nur dreimal.", "en": "You may only bet one hundred percent three times."},
+  "immer": {"de": "In der letzten Runde geht es immer.", "en": "In the last round you always can."},
+  "einsatz": {"de": "Dein Einsatz wächst mit. Kracht es, ist er auch weg.", "en": "Your bet grows too. If it crashes, that's gone as well."},
+  "sicher": {"de": "Was du nicht einsetzt, ist sicher.", "en": "Whatever you don't bet is safe."},
+  "fallen": {"de": "Der Kurs kann zwischendurch auch fallen.", "en": "The price can also drop along the way."},
+  "farbe": {"de": "Achtet auf die Farbe: Bei Grün kracht es seltener, bei Rot öfter.", "en": "Watch the colour: green crashes less often, red more often."},
+  "zufall": {"de": "Wann es kracht, ist reiner Zufall.", "en": "When it crashes is pure chance."},
+  "letzte": {"de": "Die letzte Runde zählt doppelt.", "en": "The last round counts double."},
+  "geheim": {"de": "Wer wie viel hat, bleibt bis zur Auszählung geheim.", "en": "Who has how much stays secret until the final count."},
+  "gewinnt": {"de": "Wer dann am meisten hat, gewinnt.", "en": "Whoever has the most then wins."},
+  "schluss": {"de": "Also: nicht zu früh, nicht zu spät. Ganz einfach, oder?", "en": "So: not too early, not too late. Easy, right?"}
+}

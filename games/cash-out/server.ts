@@ -11,6 +11,7 @@
  */
 
 import { localNumber, pickCards, Scores, type GameContext, type GameServerModule } from '@up/sdk';
+import { cashOutFilm, type FilmData } from './film';
 import { crashTime as rollCrashTime, crashTimeRisk, floor2, multAt, newSeed } from './curve';
 import { tallyDuration, type TallyData } from './tally';
 
@@ -50,7 +51,10 @@ export default {
     // +100 % gesperrt? (letzte Runde immer frei)
     const allInLocked = (id: string) => round !== total && (allInLeft.get(id) ?? 0) <= 0;
 
+    /** Erklär-Film, sonst (laut Einstellung) die kurze Textseite */
     function intro() {
+      const film: FilmData = { rounds: total, mode, risk, limit: limited };
+      if (ctx.film(cashOutFilm(film), film, nextRound)) return;
       ctx.setHostView({ screen: 'intro', mode, risk });
       ctx.setAllPlayerViews(() => ({ screen: 'intro' }));
       ctx.after(T.intro, nextRound);

@@ -37,6 +37,10 @@ Sie wurden gekürzt und in der Lautstärke angeglichen. Dank an die Aufnehmenden
 
 Die Erzählerstimme (`games/werwolf/klaenge/s-*.mp3`) wurde für UP! mit der OpenAI-Sprach-KI (gpt-4o-mini-tts, Stimme „Ash“) erzeugt; Texte: UP!.
 
+## Cash Out or Crash Out – Erklär-Film
+
+Die Erzählerstimme (`games/cash-out/klaenge/film-*.mp3`) wurde für UP! mit der OpenAI-Sprach-KI (gpt-realtime-2.1-mini, Stimme „Marin“) erzeugt; Texte und Zeichnungen: UP!.
+
 ## Hochstapler – Erklär-Film
 
 Die Erzählerstimme (`games/hochstapler/klaenge/film-*.mp3`) wurde für UP! mit der OpenAI-Sprach-KI (gpt-realtime-2.1-mini, Stimme „Marin“) erzeugt; Texte und Zeichnungen: UP!.

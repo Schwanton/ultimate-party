@@ -2,6 +2,12 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.89.0
+
+- **Neuer Erklär-Film: Cash Out or Crash Out.** Alma, Otto und Emil spielen vor, wie ihr rechtzeitig aussteigt, was mit eurem Einsatz passiert und was die Farben bedeuten. Ein Sparschwein hilft mit
+- **Passt sich euren Einstellungen an:** zum Beispiel, wenn +100 % nur dreimal erlaubt ist oder die Risiko-Farbe aus ist
+- Die Erzählerstimme ist mit einer Sprach-KI erzeugt. Auf Englisch gibt es vorerst nur Untertitel
+
 ## 0.88.0
 
 - **Neue Einstellungen:** Statt einer langen Liste gibt es fünf übersichtliche Bereiche: Party, Spieler, Ton, Spiele & Fragen und System. Die Sprache stellt ihr jetzt auch dort um
