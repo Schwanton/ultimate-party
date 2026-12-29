@@ -2,6 +2,11 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.99.0
+
+- **Figurendle, eigener Look für Pokémon:** Beim Thema Pokémon spielt ihr jetzt auf einer Wiese mit Himmel und Hügeln, auf dem Fernseher und dem Handy. One Piece behält die Seekarte
+- **Figurendle, Hinweise ohne Farben erkennen:** Bei Pokémon zeigen Haken, Welle und Kreuz zusätzlich, ob ein Feld stimmt
+
 ## 0.98.1
 
 - **Figurendle, neuer Hinweis bei Pokémon:** Ein Feld zeigt jetzt die Generation, mit Pfeil für früher oder später. Ist nur eine Generation eingeschaltet, fällt das Feld weg

@@ -15,6 +15,8 @@ import { compare, consistent, soloPoints, valueText, type Cell, type Col, type F
 
 interface ColDef {
   thema: string; titel?: string; spalten: Col[];
+  /** Aussehen: „karte“ (Standard) oder „wiese“ */
+  look?: string;
   /** Hinweis zu den Rechten, steht im Intro */
   hinweis?: string;
   /** Beispiel-Felder im Intro: [Text, Farbe] */
@@ -162,13 +164,13 @@ export default {
 
     function intro() {
       if (!def || !secrets.length || !cols.length) {
-        ctx.setHostView({ screen: 'empty' });
+        ctx.setHostView({ look: def?.look, screen: 'empty' });
         ctx.setAllPlayerViews(() => ({ screen: 'empty' }));
         ctx.after(6, () => finish());
         return;
       }
-      ctx.setHostView({ screen: 'intro', mode, theme: def.titel ?? def.thema, note: def.hinweis, examples: def.beispiele, total: secrets.length });
-      ctx.setAllPlayerViews(() => ({ screen: 'intro', mode }));
+      ctx.setHostView({ look: def?.look, screen: 'intro', mode, theme: def.titel ?? def.thema, note: def.hinweis, examples: def.beispiele, total: secrets.length });
+      ctx.setAllPlayerViews(() => ({ look: def?.look, screen: 'intro', mode }));
       ctx.after(T.intro, next);
     }
 
@@ -215,10 +217,10 @@ export default {
           const s = solo.get(id)!;
           return { id, rows: s.cells.map((row) => row.map((c) => c.c).join('')), n: s.guesses.length, place: s.pending ? 0 : s.place, gaveUp: s.gaveUp };
         });
-        ctx.setHostView({ screen: 'guess', ...base(), figs: undefined, players, solved: players.filter((p) => p.place).length });
+        ctx.setHostView({ look: def?.look, screen: 'guess', ...base(), figs: undefined, players, solved: players.filter((p) => p.place).length });
       } else {
         const misses = board.length;
-        ctx.setHostView({
+        ctx.setHostView({ look: def?.look,
           screen: 'guess', ...base(), figs: undefined,
           board: board.slice().reverse().slice(0, 12).map((b) => ({ name: b.fig.name, by: b.by, cells: b.cells, gain: b.gain, img: img(b.fig), k: tile(b.fig) })),
           misses, letter: letter(misses), letterAfter: LETTER_AFTER,
@@ -233,14 +235,14 @@ export default {
         const s = solo.get(id)!;
         if (s.place && !s.pending) {
           const waiting = ids.filter((p) => { const o = solo.get(p)!; return !o.place && !o.gaveUp; });
-          return ctx.setPlayerView(id, { screen: 'solved', ...base(), figs: undefined, name: secret.name, img: img(secret), place: s.place, tries: s.guesses.length, points: s.points, waiting, vip });
+          return ctx.setPlayerView(id, { look: def?.look, screen: 'solved', ...base(), figs: undefined, name: secret.name, img: img(secret), place: s.place, tries: s.guesses.length, points: s.points, waiting, vip });
         }
         if (s.gaveUp) {
           const waiting = ids.filter((p) => { const o = solo.get(p)!; return !o.place && !o.gaveUp; });
-          return ctx.setPlayerView(id, { screen: 'gaveUp', ...base(), figs: undefined, waiting, vip });
+          return ctx.setPlayerView(id, { look: def?.look, screen: 'gaveUp', ...base(), figs: undefined, waiting, vip });
         }
         const misses = s.guesses.length;
-        return ctx.setPlayerView(id, {
+        return ctx.setPlayerView(id, { look: def?.look,
           screen: 'guess', input, ...base(), vip,
           tried: s.guesses.map((f) => f.id),
           guesses: s.guesses.map((f, i) => ({ name: f.name, cells: s.cells[i] })).reverse(),
@@ -248,7 +250,7 @@ export default {
         });
       }
       const mine = board.filter((b) => b.by === id);
-      return ctx.setPlayerView(id, {
+      return ctx.setPlayerView(id, { look: def?.look,
         screen: 'guess', input, ...base(), vip,
         tried: board.map((b) => b.fig.id),
         mine: mine.slice().reverse().slice(0, 12).map((b) => ({ name: b.fig.name, colors: b.cells.map((c) => c.c).join('') })),
@@ -361,10 +363,10 @@ export default {
           .sort((a, b) => (a.place || 99) - (b.place || 99) || b.steps.length - a.steps.length);
         const longest = Math.max(1, ...paths.map((p) => p.steps.length));
         wait = Math.min(T.revealMax, T.revealSolo + longest * T.revealStep);
-        ctx.setHostView({ screen: 'reveal', ...base(), figs: undefined, secret: sec, paths, cols: cols.length, stepDelay: T.revealStep });
+        ctx.setHostView({ look: def?.look, screen: 'reveal', ...base(), figs: undefined, secret: sec, paths, cols: cols.length, stepDelay: T.revealStep });
       } else {
         wait = T.revealBrett;
-        ctx.setHostView({
+        ctx.setHostView({ look: def?.look,
           screen: 'reveal', ...base(), figs: undefined, secret: sec, winner, tries: board.length,
           gains: ids.map((id) => ({ id, g: gains.get(id) ?? 0 })).filter((g) => g.g > 0).sort((a, b) => b.g - a.g),
         });
@@ -372,7 +374,7 @@ export default {
       ctx.setAllPlayerViews((p) => {
         const s = solo.get(p.id);
         const points = mode === 'solo' ? s?.points ?? 0 : gains.get(p.id) ?? 0;
-        return { screen: 'reveal', fit: def?.bildart, name: secret.name, img: img(secret), points, place: mode === 'solo' ? s?.place ?? 0 : winner === p.id ? 1 : 0, mode };
+        return { look: def?.look, screen: 'reveal', fit: def?.bildart, name: secret.name, img: img(secret), points, place: mode === 'solo' ? s?.place ?? 0 : winner === p.id ? 1 : 0, mode };
       });
       ctx.after(wait, next);
     }
@@ -380,9 +382,9 @@ export default {
     function showScores(final: boolean, resumeAfter = false) {
       phase = final ? 'final' : 'scores';
       const ranking = scores.ranking();
-      ctx.setHostView({ screen: final ? 'final' : 'scores', before: roundStart, after: scores.snapshot(), ranking, round: round + 1, total: secrets.length });
+      ctx.setHostView({ look: def?.look, screen: final ? 'final' : 'scores', before: roundStart, after: scores.snapshot(), ranking, round: round + 1, total: secrets.length });
       roundStart = scores.snapshot();
-      ctx.setAllPlayerViews((p) => ({ screen: final ? 'finalMe' : 'scoresMe', score: scores.get(p.id), place: ranking.filter((r) => r.score > scores.get(p.id)).length + 1, of: ranking.length }));
+      ctx.setAllPlayerViews((p) => ({ look: def?.look, screen: final ? 'finalMe' : 'scoresMe', score: scores.get(p.id), place: ranking.filter((r) => r.score > scores.get(p.id)).length + 1, of: ranking.length }));
       if (final) return finish();
       ctx.after(T.scores, () => {
         if (resumeAfter) { round++; startRound(); } else next();
@@ -392,7 +394,7 @@ export default {
     function finish() {
       if (phase !== 'final') {
         phase = 'final';
-        ctx.setHostView({ screen: 'final', ranking: scores.ranking(), before: roundStart, after: scores.snapshot() });
+        ctx.setHostView({ look: def?.look, screen: 'final', ranking: scores.ranking(), before: roundStart, after: scores.snapshot() });
       }
       ctx.finish(scores.ranking(), { kind: 'podium', cards: pickCards((mode === 'solo' ? ['gedankenleser', 'dranbleiber', 'superfan', 'flagge'] : ['knacker', 'heissespur', 'tipper']).map((k) => stats.card(k)), scores.ranking()) });
     }
