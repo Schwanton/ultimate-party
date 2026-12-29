@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.98.0
+
+- **Flunkerfakt, 64 weitere Fakten:** Noch mehr kuriose Geschichten aus aller Welt, von schrägen Erfindungen bis zu seltsamen Museen. Insgesamt sind es jetzt 213, auf Deutsch und Englisch
+
 ## 0.97.0
 
 - **Alle Fragen in einem Topf:** Bei Mic Drop, Flunkerfakt, Vernissage und Wer war's? gibt es kein „Basis“ und „Extra“ mehr. Alle Fragen sind immer dabei, und was ihr schon gespielt habt, bleibt gespielt

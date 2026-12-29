@@ -1,7 +1,7 @@
 {
  "name": "Basic",
  "author": "UP!",
- "version": "2.1.0",
+ "version": "2.2.0",
  "description": "Strange but true facts. Source listed for each question.",
  "items": [
   {
@@ -2306,6 +2306,1074 @@
     "Norway"
    ],
    "source": "Wikipedia: Chewing gum sales ban in Singapore"
+  },
+  {
+   "id": "petomane",
+   "question": "Around 1890, Joseph Pujol was a star at the Moulin Rouge in Paris. Audiences came to hear him ___.",
+   "answer": "fart",
+   "alternatives": [
+    "farting",
+    "break wind",
+    "pass gas"
+   ],
+   "decoys": [
+    "snore",
+    "sing backwards",
+    "argue with geese"
+   ],
+   "source": "Wikipedia: Le Pétomane"
+  },
+  {
+   "id": "extrembuegeln",
+   "question": "There is an extreme sport in which people ___ on mountain tops or underwater.",
+   "answer": "iron clothes",
+   "alternatives": [
+    "ironing",
+    "iron",
+    "iron shirts",
+    "do the ironing"
+   ],
+   "decoys": [
+    "cook soup",
+    "file paperwork",
+    "cut hair"
+   ],
+   "source": "Wikipedia: Extreme ironing"
+  },
+  {
+   "id": "moorschnorcheln",
+   "question": "In Wales, there is a world championship for snorkelling through ___.",
+   "answer": "a bog",
+   "alternatives": [
+    "bog",
+    "swamp",
+    "a swamp",
+    "mud",
+    "a peat bog"
+   ],
+   "decoys": [
+    "cold tea",
+    "a pool of beer",
+    "a car wash"
+   ],
+   "source": "Wikipedia: Bog snorkelling"
+  },
+  {
+   "id": "tio-de-nadal",
+   "question": "To get presents at Christmas, children in Catalonia beat ___ with sticks.",
+   "answer": "a wooden log",
+   "alternatives": [
+    "log",
+    "a log",
+    "tree trunk",
+    "a tree trunk"
+   ],
+   "decoys": [
+    "the Christmas tree",
+    "the fridge",
+    "a pumpkin"
+   ],
+   "source": "Wikipedia: Tió de Nadal"
+  },
+  {
+   "id": "mari-lwyd",
+   "question": "At Christmas time in Wales, people go singing from house to house with ___ on a pole.",
+   "answer": "a horse's skull",
+   "alternatives": [
+    "horse skull",
+    "horse's head",
+    "a horse head",
+    "a skull"
+   ],
+   "decoys": [
+    "a gingerbread man",
+    "a roast ham",
+    "a burning broom"
+   ],
+   "source": "Wikipedia: Mari Lwyd"
+  },
+  {
+   "id": "yule-katze",
+   "question": "In Iceland, children are told about a giant cat that eats anyone who did not get ___ for Christmas.",
+   "answer": "new clothes",
+   "alternatives": [
+    "clothes",
+    "clothing",
+    "socks",
+    "new socks"
+   ],
+   "decoys": [
+    "a kiss",
+    "chocolate",
+    "good school marks"
+   ],
+   "source": "Wikipedia: Yule cat"
+  },
+  {
+   "id": "kaiser-norton",
+   "question": "In 1859, San Francisco businessman Joshua Norton simply declared himself ___.",
+   "answer": "Emperor of the USA",
+   "alternatives": [
+    "emperor",
+    "Emperor of the United States",
+    "Emperor of America"
+   ],
+   "decoys": [
+    "inventor of Mondays",
+    "Pope of California",
+    "Admiral of the Seagulls"
+   ],
+   "source": "Wikipedia: Emperor Norton"
+  },
+  {
+   "id": "poyais",
+   "question": "In the 1820s, a Scottish con man sold plots of land in a country that ___.",
+   "answer": "did not exist",
+   "alternatives": [
+    "didn't exist",
+    "was invented",
+    "was made up",
+    "was fictional"
+   ],
+   "decoys": [
+    "was under water",
+    "belonged to his mother",
+    "was just one big sheep field"
+   ],
+   "source": "Wikipedia: Gregor MacGregor"
+  },
+  {
+   "id": "storchenderby",
+   "question": "In 1926, a rich Toronto lawyer left his fortune to the woman who ___ over the next ten years.",
+   "answer": "had the most children",
+   "alternatives": [
+    "had the most babies",
+    "gave birth most often",
+    "most children"
+   ],
+   "decoys": [
+    "stayed unmarried",
+    "spoke the least",
+    "guarded his grave"
+   ],
+   "source": "Wikipedia: Great Stork Derby"
+  },
+  {
+   "id": "bentham",
+   "question": "Since his death in 1832, philosopher Jeremy Bentham has, at his own request, been ___.",
+   "answer": "stuffed and put on display",
+   "alternatives": [
+    "stuffed",
+    "on display",
+    "preserved and displayed",
+    "displayed"
+   ],
+   "decoys": [
+    "buried under a pub",
+    "honoured with a butter statue",
+    "walled up at his neighbour's"
+   ],
+   "source": "Wikipedia: Jeremy Bentham"
+  },
+  {
+   "id": "haydn",
+   "question": "When composer Joseph Haydn's grave was opened in 1820, ___ was missing.",
+   "answer": "his head",
+   "alternatives": [
+    "head",
+    "his skull",
+    "skull",
+    "the head"
+   ],
+   "decoys": [
+    "his golden violin",
+    "his left shoe",
+    "the coffin lid"
+   ],
+   "source": "Wikipedia: Haydn's head"
+  },
+  {
+   "id": "santa-anna",
+   "question": "Mexican president Santa Anna had ___ buried with military honours.",
+   "answer": "his own leg",
+   "alternatives": [
+    "leg",
+    "his leg",
+    "his amputated leg"
+   ],
+   "decoys": [
+    "his favourite hat",
+    "a barrel of tequila",
+    "his parrot"
+   ],
+   "source": "Wikipedia: Antonio López de Santa Anna"
+  },
+  {
+   "id": "leichensynode",
+   "question": "In 897, Pope Stephen VI put ___ on trial in Rome.",
+   "answer": "a dead pope",
+   "alternatives": [
+    "corpse",
+    "a corpse",
+    "a dead body",
+    "the corpse of a pope",
+    "his dead predecessor"
+   ],
+   "decoys": [
+    "the devil",
+    "a church tower",
+    "his cook"
+   ],
+   "source": "Wikipedia: Cadaver Synod"
+  },
+  {
+   "id": "glaskoenig",
+   "question": "French king Charles VI believed at times that he was made of ___.",
+   "answer": "glass",
+   "alternatives": [
+    "fragile glass"
+   ],
+   "decoys": [
+    "butter",
+    "wax",
+    "air"
+   ],
+   "source": "Wikipedia: Glass delusion"
+  },
+  {
+   "id": "bartsteuer",
+   "question": "Tsar Peter the Great made Russian men pay a tax on ___.",
+   "answer": "beards",
+   "alternatives": [
+    "beard",
+    "their beards",
+    "facial hair",
+    "moustaches"
+   ],
+   "decoys": [
+    "snoring",
+    "bald heads",
+    "singing out of tune"
+   ],
+   "source": "Smithsonian Magazine: Why Peter the Great established a beard tax"
+  },
+  {
+   "id": "kaffeeriecher",
+   "question": "Frederick the Great sent some 400 war veterans through the streets to sniff out illegal ___.",
+   "answer": "coffee",
+   "alternatives": [
+    "roasted coffee",
+    "coffee roasting",
+    "coffee beans"
+   ],
+   "decoys": [
+    "cheese",
+    "perfume",
+    "garlic"
+   ],
+   "source": "Wikipedia: Kaffeeriecher"
+  },
+  {
+   "id": "freiheitskohl",
+   "question": "In World War I, Americans wanted nothing German on their plates. So sauerkraut was suddenly called ___.",
+   "answer": "liberty cabbage",
+   "alternatives": [
+    "freedom cabbage"
+   ],
+   "decoys": [
+    "cowboy salad",
+    "Texas spaghetti",
+    "Uncle Sam's slaw"
+   ],
+   "source": "Wikipedia: Sauerkraut"
+  },
+  {
+   "id": "zuckerwatte",
+   "question": "The cotton candy machine was co-invented in 1897 by a ___.",
+   "answer": "dentist",
+   "alternatives": [
+    "tooth doctor",
+    "orthodontist"
+   ],
+   "decoys": [
+    "beekeeper",
+    "wigmaker",
+    "priest"
+   ],
+   "source": "Wikipedia: William Morrison (dentist)"
+  },
+  {
+   "id": "eis-am-stiel",
+   "question": "The ice lolly is said to have been invented in 1905 because an eleven-year-old boy ___.",
+   "answer": "left his drink outside",
+   "alternatives": [
+    "left his soda outside",
+    "forgot his drink outside",
+    "forgot his drink"
+   ],
+   "decoys": [
+    "couldn't find a spoon",
+    "wanted to annoy his sister",
+    "lost a bet"
+   ],
+   "source": "Wikipedia: Frank Epperson"
+  },
+  {
+   "id": "kaugummi-rosa",
+   "question": "The first bubble gum was pink because its inventor ___.",
+   "answer": "had no other dye",
+   "alternatives": [
+    "only had that dye",
+    "only had pink dye",
+    "had no other colour"
+   ],
+   "decoys": [
+    "was colour-blind",
+    "loved flamingos",
+    "wanted to please his daughter"
+   ],
+   "source": "Wikipedia: Bubble gum"
+  },
+  {
+   "id": "potoooooooo",
+   "question": "A famous English racehorse was called \"Potoooooooo\", supposedly because a stable boy misspelled ___.",
+   "answer": "the word \"potato\"",
+   "alternatives": [
+    "potato",
+    "potatoes",
+    "the word potatoes"
+   ],
+   "decoys": [
+    "his own name",
+    "a love letter",
+    "the word \"gallop\""
+   ],
+   "source": "Wikipedia: Potoooooooo"
+  },
+  {
+   "id": "truth-or-consequences",
+   "question": "Since 1950, a town in New Mexico has been called \"Truth or Consequences\". It is named after ___.",
+   "answer": "a quiz show",
+   "alternatives": [
+    "quiz show",
+    "radio show",
+    "a radio show",
+    "a radio quiz",
+    "a game show"
+   ],
+   "decoys": [
+    "a court ruling",
+    "a bar fight",
+    "an election poster"
+   ],
+   "source": "Wikipedia: Truth or Consequences, New Mexico"
+  },
+  {
+   "id": "norad-santa",
+   "question": "Every year, US air defence tracks Santa Claus. It started in 1955 because a department store advert ___.",
+   "answer": "had the wrong phone number",
+   "alternatives": [
+    "wrong number",
+    "printed a wrong number",
+    "wrong phone number"
+   ],
+   "decoys": [
+    "gave away reindeer",
+    "contained a secret code",
+    "showed a general dressed as an elf"
+   ],
+   "source": "Wikipedia: NORAD Tracks Santa"
+  },
+  {
+   "id": "coolidge",
+   "question": "In 1926, US President Coolidge was sent ___ for his Thanksgiving dinner. He kept the animal as a pet instead.",
+   "answer": "a raccoon",
+   "alternatives": [
+    "raccoon",
+    "racoon"
+   ],
+   "decoys": [
+    "a skunk",
+    "an alligator",
+    "a beaver"
+   ],
+   "source": "Wikipedia: Rebecca (raccoon)"
+  },
+  {
+   "id": "jack-churchill",
+   "question": "British officer Jack Churchill went into battle in World War II with ___.",
+   "answer": "a sword and a longbow",
+   "alternatives": [
+    "sword",
+    "bow",
+    "bow and arrow",
+    "a sword",
+    "a longbow",
+    "bagpipes",
+    "sword and bow"
+   ],
+   "decoys": [
+    "a frying pan",
+    "a cricket bat",
+    "two hunting falcons"
+   ],
+   "source": "Wikipedia: Jack Churchill"
+  },
+  {
+   "id": "sprengratte",
+   "question": "In World War II, British agents hid explosives in ___.",
+   "answer": "dead rats",
+   "alternatives": [
+    "rats",
+    "rat",
+    "a dead rat"
+   ],
+   "decoys": [
+    "tea bags",
+    "wheels of cheese",
+    "garden gnomes"
+   ],
+   "source": "Wikipedia: Explosive rat"
+  },
+  {
+   "id": "habakkuk",
+   "question": "In World War II, the British planned a giant aircraft carrier made of ___.",
+   "answer": "ice and wood pulp",
+   "alternatives": [
+    "ice",
+    "frozen water",
+    "pykrete",
+    "ice and wood"
+   ],
+   "decoys": [
+    "cork",
+    "concrete and straw",
+    "pressed newspapers"
+   ],
+   "source": "Wikipedia: Project Habakkuk"
+  },
+  {
+   "id": "blue-peacock",
+   "question": "In the 1950s, the British considered using ___ to keep a buried atomic bomb warm in winter.",
+   "answer": "live chickens",
+   "alternatives": [
+    "chickens",
+    "hens",
+    "chicken",
+    "a chicken"
+   ],
+   "decoys": [
+    "hot-water bottles",
+    "knitted jumpers",
+    "hot porridge"
+   ],
+   "source": "Wikipedia: Blue Peacock"
+  },
+  {
+   "id": "fallschirm-biber",
+   "question": "In 1948, Idaho's wildlife department dropped 76 ___ by parachute into the wilderness.",
+   "answer": "beavers",
+   "alternatives": [
+    "beaver",
+    "live beavers"
+   ],
+   "decoys": [
+    "Christmas trees",
+    "forest rangers",
+    "beehives"
+   ],
+   "source": "Wikipedia: Beaver drop"
+  },
+  {
+   "id": "apollo-zoll",
+   "question": "After returning from the Moon, the Apollo 11 astronauts signed ___.",
+   "answer": "a customs form",
+   "alternatives": [
+    "customs form",
+    "customs declaration",
+    "a customs declaration"
+   ],
+   "decoys": [
+    "a lease",
+    "a travel insurance claim",
+    "a speeding ticket"
+   ],
+   "source": "Space.com: Moon rocks and Apollo astronauts' customs form"
+  },
+  {
+   "id": "skylab",
+   "question": "In 1979, parts of a space station fell on Australia. The council of Esperance then sent NASA ___.",
+   "answer": "a fine for littering",
+   "alternatives": [
+    "fine",
+    "a fine",
+    "littering fine",
+    "a bill",
+    "a ticket"
+   ],
+   "decoys": [
+    "a broom",
+    "a dead kangaroo",
+    "a barbecue invitation"
+   ],
+   "source": "Wikipedia: Shire of Esperance"
+  },
+  {
+   "id": "uranus-georg",
+   "question": "The discoverer of the planet Uranus originally wanted to name it after ___.",
+   "answer": "King George",
+   "alternatives": [
+    "George",
+    "the king",
+    "George III",
+    "King George III"
+   ],
+   "decoys": [
+    "his dog",
+    "his landlady",
+    "a cheese"
+   ],
+   "source": "Wikipedia: Uranus"
+  },
+  {
+   "id": "titanic-suppe",
+   "question": "During the filming of \"Titanic\", part of the crew ended up in hospital because someone had put ___ in the soup.",
+   "answer": "drugs",
+   "alternatives": [
+    "PCP",
+    "a drug",
+    "LSD",
+    "angel dust"
+   ],
+   "decoys": [
+    "soap",
+    "fake snow",
+    "boat varnish"
+   ],
+   "source": "Wikipedia: Titanic (1997 film)"
+  },
+  {
+   "id": "klf-million",
+   "question": "In 1994, two British pop musicians burned ___ on a Scottish island.",
+   "answer": "a million pounds",
+   "alternatives": [
+    "money",
+    "one million pounds",
+    "1 million pounds",
+    "their money",
+    "cash"
+   ],
+   "decoys": [
+    "all their trousers",
+    "a hundred bagpipes",
+    "their own gold records"
+   ],
+   "source": "Wikipedia: K Foundation Burn a Million Quid"
+  },
+  {
+   "id": "hubschrauber-quartett",
+   "question": "Composer Stockhausen wrote a string quartet in which the four musicians sit ___.",
+   "answer": "in four helicopters",
+   "alternatives": [
+    "helicopters",
+    "in helicopters",
+    "in a helicopter"
+   ],
+   "decoys": [
+    "on horses",
+    "in bathtubs",
+    "in different countries"
+   ],
+   "source": "Wikipedia: Helikopter-Streichquartett"
+  },
+  {
+   "id": "kunst-dose",
+   "question": "In 1961, artist Piero Manzoni sold 90 tin cans. According to the label, they contained ___.",
+   "answer": "his own poo",
+   "alternatives": [
+    "poo",
+    "poop",
+    "his poop",
+    "shit",
+    "faeces",
+    "feces",
+    "his own feces"
+   ],
+   "decoys": [
+    "the air of Paris",
+    "chewed paintbrushes",
+    "his childhood dreams"
+   ],
+   "source": "Wikipedia: Artist's Shit"
+  },
+  {
+   "id": "pierre-brassau",
+   "question": "In 1964, critics in Sweden praised the unknown painter Pierre Brassau. In reality, he was ___.",
+   "answer": "a chimpanzee",
+   "alternatives": [
+    "chimpanzee",
+    "chimp",
+    "a chimp",
+    "monkey",
+    "a monkey",
+    "an ape"
+   ],
+   "decoys": [
+    "a toddler",
+    "a burglar",
+    "a vacuum cleaner salesman"
+   ],
+   "source": "Wikipedia: Pierre Brassau"
+  },
+  {
+   "id": "gemueseorchester",
+   "question": "Vienna has an orchestra whose musicians play ___.",
+   "answer": "fresh vegetables",
+   "alternatives": [
+    "vegetables",
+    "vegetable",
+    "carrots"
+   ],
+   "decoys": [
+    "bicycle parts",
+    "empty wine barrels",
+    "bones"
+   ],
+   "source": "Wikipedia: Vegetable Orchestra"
+  },
+  {
+   "id": "dexter",
+   "question": "Wealthy American Timothy Dexter wanted to know what people thought of him. So he staged ___.",
+   "answer": "his own funeral",
+   "alternatives": [
+    "funeral",
+    "a fake funeral",
+    "his funeral",
+    "his own wake"
+   ],
+   "decoys": [
+    "a ball disguised as his butler",
+    "a referendum",
+    "an insult contest"
+   ],
+   "source": "Wikipedia: Timothy Dexter"
+  },
+  {
+   "id": "batman",
+   "question": "In 2008, the mayor of the Turkish city of Batman announced plans to sue ___.",
+   "answer": "the director of \"Batman\"",
+   "alternatives": [
+    "Christopher Nolan",
+    "Batman",
+    "the Batman director",
+    "Hollywood",
+    "the makers of Batman"
+   ],
+   "decoys": [
+    "every bat in town",
+    "the village of Robin",
+    "a costume shop"
+   ],
+   "source": "Wikipedia: Hüseyin Kalkan"
+  },
+  {
+   "id": "entenfamilie",
+   "question": "In 1928, rower Bobby Pearce stopped in the middle of an Olympic race to ___, and still won.",
+   "answer": "let some ducks pass",
+   "alternatives": [
+    "ducks",
+    "let ducks pass",
+    "let a family of ducks pass",
+    "let ducks cross"
+   ],
+   "decoys": [
+    "rescue his hat",
+    "drink a cup of tea",
+    "wave to the king"
+   ],
+   "source": "Wikipedia: Bobby Pearce (rower)"
+  },
+  {
+   "id": "eigentore",
+   "question": "In 2002, a football team in Madagascar lost 149-0 because, in protest, its players ___.",
+   "answer": "only scored own goals",
+   "alternatives": [
+    "own goals",
+    "scored own goals"
+   ],
+   "decoys": [
+    "sat down on the pitch",
+    "ran backwards",
+    "blindfolded their goalkeeper"
+   ],
+   "source": "Wikipedia: AS Adema 149–0 SO l'Emyrne"
+  },
+  {
+   "id": "kuhmagnet",
+   "question": "To protect them from injury, many farmers make their cows swallow ___.",
+   "answer": "a magnet",
+   "alternatives": [
+    "magnet",
+    "magnets"
+   ],
+   "decoys": [
+    "a golf ball",
+    "jelly",
+    "cotton wool"
+   ],
+   "source": "Wikipedia: Hardware disease"
+  },
+  {
+   "id": "kroetenechse",
+   "question": "To scare off enemies, horned lizards squirt blood from their ___.",
+   "answer": "eyes",
+   "alternatives": [
+    "eye"
+   ],
+   "decoys": [
+    "ears",
+    "toes",
+    "tail"
+   ],
+   "source": "Wikipedia: Horned lizard"
+  },
+  {
+   "id": "akzent",
+   "question": "In very rare cases, people who have had a stroke suddenly ___.",
+   "answer": "speak with a foreign accent",
+   "alternatives": [
+    "foreign accent",
+    "have a foreign accent",
+    "accent",
+    "speak with an accent"
+   ],
+   "decoys": [
+    "speak only in rhyme",
+    "dream the future",
+    "understand cats"
+   ],
+   "source": "Wikipedia: Foreign accent syndrome"
+  },
+  {
+   "id": "mary-toft",
+   "question": "In 1726, Englishwoman Mary Toft convinced several doctors that she had given birth to ___.",
+   "answer": "rabbits",
+   "alternatives": [
+    "rabbit",
+    "a rabbit",
+    "bunnies"
+   ],
+   "decoys": [
+    "a cabbage",
+    "wooden twins",
+    "a frog"
+   ],
+   "source": "Wikipedia: Mary Toft"
+  },
+  {
+   "id": "tabakrauch",
+   "question": "In the 18th century, people tried to revive the drowned by blowing ___ up their bottoms.",
+   "answer": "tobacco smoke",
+   "alternatives": [
+    "smoke",
+    "tobacco",
+    "cigarette smoke"
+   ],
+   "decoys": [
+    "pepper",
+    "warm milk",
+    "trumpet music"
+   ],
+   "source": "Wikipedia: Tobacco smoke enema"
+  },
+  {
+   "id": "radithor",
+   "question": "In the 1920s, people in the USA could buy a health drink made of water that was ___.",
+   "answer": "radioactive",
+   "alternatives": [
+    "radiating",
+    "irradiated"
+   ],
+   "decoys": [
+    "from puddles",
+    "mixed with soap",
+    "used for bathing"
+   ],
+   "source": "Wikipedia: Radithor"
+  },
+  {
+   "id": "nichtstun",
+   "question": "Japan's Shoji Morimoto made money by letting strangers hire him to ___.",
+   "answer": "do nothing",
+   "alternatives": [
+    "nothing",
+    "do nothing at all",
+    "just be there"
+   ],
+   "decoys": [
+    "be shouted at",
+    "break up for them",
+    "interpret their dreams"
+   ],
+   "source": "Fortune: Japan's \"rental do-nothing man\""
+  },
+  {
+   "id": "liebeskummer-museum",
+   "question": "Zagreb has a museum of mementos from ___.",
+   "answer": "broken relationships",
+   "alternatives": [
+    "relationships",
+    "break-ups",
+    "breakups",
+    "failed relationships",
+    "exes",
+    "past relationships"
+   ],
+   "decoys": [
+    "missed trains",
+    "bad haircuts",
+    "lost bets"
+   ],
+   "source": "Wikipedia: Museum of Broken Relationships"
+  },
+  {
+   "id": "haarmuseum",
+   "question": "In a cave in Turkey, a potter has hung up thousands of ___.",
+   "answer": "locks of women's hair",
+   "alternatives": [
+    "hair",
+    "locks of hair",
+    "women's hair",
+    "strands of hair"
+   ],
+   "decoys": [
+    "broken cups",
+    "love letters to goats",
+    "odd socks"
+   ],
+   "source": "Culture Trip: The Avanos Hair Museum"
+  },
+  {
+   "id": "schlechte-kunst",
+   "question": "Boston has a museum devoted entirely to ___.",
+   "answer": "bad art",
+   "alternatives": [
+    "really bad art",
+    "ugly art",
+    "terrible art",
+    "bad paintings"
+   ],
+   "decoys": [
+    "lost umbrellas",
+    "used napkins",
+    "lost lawsuits"
+   ],
+   "source": "Wikipedia: Museum of Bad Art"
+  },
+  {
+   "id": "zehen-cocktail",
+   "question": "A hotel bar in Canada serves a drink with ___ in it.",
+   "answer": "a real human toe",
+   "alternatives": [
+    "toe",
+    "a toe",
+    "a human toe",
+    "human toe",
+    "a mummified toe"
+   ],
+   "decoys": [
+    "a bear's tooth",
+    "a live goldfish",
+    "an old wedding ring"
+   ],
+   "source": "Wikipedia: Dawson City"
+  },
+  {
+   "id": "milbenkaese",
+   "question": "In a village in eastern Germany, a type of cheese is ripened with the help of ___.",
+   "answer": "live mites",
+   "alternatives": [
+    "mites",
+    "cheese mites",
+    "mite"
+   ],
+   "decoys": [
+    "brass band music",
+    "old socks",
+    "honeycombs"
+   ],
+   "source": "Wikipedia: Milbenkäse"
+  },
+  {
+   "id": "bolivien",
+   "question": "Bolivia has no coastline. Nevertheless, the country has ___.",
+   "answer": "its own navy",
+   "alternatives": [
+    "navy",
+    "a navy",
+    "warships",
+    "a fleet"
+   ],
+   "decoys": [
+    "a minister for lighthouses",
+    "a national surfing team",
+    "a shark tax"
+   ],
+   "source": "Wikipedia: Bolivian Navy"
+  },
+  {
+   "id": "musikstrasse",
+   "question": "Japan and other countries have roads that ___ when you drive over them.",
+   "answer": "play a tune",
+   "alternatives": [
+    "play music",
+    "music",
+    "play a melody",
+    "play a song",
+    "sing"
+   ],
+   "decoys": [
+    "wash your car",
+    "tell jokes",
+    "smell of curry"
+   ],
+   "source": "Wikipedia: Musical road"
+  },
+  {
+   "id": "keine-tueren",
+   "question": "In the Indian village of Shani Shingnapur, houses traditionally have no ___ because a god watches over them.",
+   "answer": "doors",
+   "alternatives": [
+    "door",
+    "front doors",
+    "locks"
+   ],
+   "decoys": [
+    "roofs",
+    "kitchens",
+    "beds"
+   ],
+   "source": "Wikipedia: Shani Shingnapur"
+  },
+  {
+   "id": "chaplin",
+   "question": "In 1978, two men in Switzerland stole ___ to demand a ransom.",
+   "answer": "Charlie Chaplin's coffin",
+   "alternatives": [
+    "coffin",
+    "Charlie Chaplin's body",
+    "a coffin",
+    "Charlie Chaplin",
+    "a corpse"
+   ],
+   "decoys": [
+    "the country's biggest cow",
+    "a secret fondue recipe",
+    "the Zurich station clock"
+   ],
+   "source": "Wikipedia: Charlie Chaplin"
+  },
+  {
+   "id": "meteorit",
+   "question": "In 1954, a woman in Alabama was napping on her sofa when she was hit by ___.",
+   "answer": "a meteorite",
+   "alternatives": [
+    "meteorite",
+    "meteor",
+    "a meteor",
+    "a space rock"
+   ],
+   "decoys": [
+    "a piano",
+    "a bowling ball",
+    "a weather balloon"
+   ],
+   "source": "Wikipedia: Ann Elizabeth Fowler Hodges"
+  },
+  {
+   "id": "gartenstuhl",
+   "question": "In 1982, truck driver Larry Walters rose almost 5,000 metres into the sky. He was sitting ___.",
+   "answer": "in a lawn chair with balloons",
+   "alternatives": [
+    "lawn chair",
+    "in a lawn chair",
+    "garden chair",
+    "in a garden chair",
+    "balloons"
+   ],
+   "decoys": [
+    "in a bathtub",
+    "on a homemade carpet",
+    "in a dustbin"
+   ],
+   "source": "Wikipedia: Lawnchair Larry flight"
+  },
+  {
+   "id": "roosevelt",
+   "question": "In 1912, Theodore Roosevelt gave a long speech even though he had just ___.",
+   "answer": "been shot",
+   "alternatives": [
+    "been shot in the chest",
+    "shot",
+    "taken a bullet"
+   ],
+   "decoys": [
+    "swallowed his false teeth",
+    "been bitten by a moose",
+    "fallen into a river"
+   ],
+   "source": "Wikipedia: Attempted assassination of Theodore Roosevelt"
+  },
+  {
+   "id": "grimassen",
+   "question": "Every year, the English town of Egremont hosts the world championship in ___.",
+   "answer": "pulling faces",
+   "alternatives": [
+    "making faces",
+    "ugly faces",
+    "gurning",
+    "pulling ugly faces"
+   ],
+   "decoys": [
+    "queueing",
+    "puddle jumping",
+    "sheep hairdressing"
+   ],
+   "source": "Wikipedia: Gurning"
+  },
+  {
+   "id": "nakizumo",
+   "question": "At an old festival in Japan, sumo wrestlers compete to ___.",
+   "answer": "make babies cry",
+   "alternatives": [
+    "babies",
+    "make a baby cry",
+    "make children cry"
+   ],
+   "decoys": [
+    "put make-up on each other",
+    "spin cotton candy",
+    "carry monks"
+   ],
+   "source": "Wikipedia: Naki Sumo Crying Baby Festival"
+  },
+  {
+   "id": "papagei-jackson",
+   "question": "US President Andrew Jackson's parrot is said to have been removed from his funeral because it ___.",
+   "answer": "kept swearing",
+   "alternatives": [
+    "swore",
+    "was swearing",
+    "cursed",
+    "was cursing",
+    "used bad language"
+   ],
+   "decoys": [
+    "bit the widow",
+    "nibbled the coffin",
+    "whistled the anthem"
+   ],
+   "source": "Wikipedia: Poll (parrot)"
   }
  ]
 }

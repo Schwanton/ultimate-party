@@ -1,7 +1,7 @@
 {
  "name": "Basis",
  "author": "UP!",
- "version": "2.1.0",
+ "version": "2.2.0",
  "description": "Kuriose, wahre Fakten. Quelle bei jeder Frage.",
  "items": [
   {
@@ -2374,6 +2374,1109 @@
     "Norwegen"
    ],
    "source": "Wikipedia: Chewing gum sales ban in Singapore"
+  },
+  {
+   "id": "petomane",
+   "question": "Joseph Pujol war um 1890 ein Star im Pariser Moulin Rouge. Das Publikum kam, um ihn ___ zu hören.",
+   "answer": "pupsen",
+   "alternatives": [
+    "furzen",
+    "Pupsen",
+    "Furzen",
+    "Pupse",
+    "Fürze"
+   ],
+   "decoys": [
+    "schnarchen",
+    "rückwärts singen",
+    "mit Gänsen streiten"
+   ],
+   "source": "Wikipedia: Le Pétomane"
+  },
+  {
+   "id": "extrembuegeln",
+   "question": "Es gibt eine Extremsportart, bei der man auf Berggipfeln oder unter Wasser ___.",
+   "answer": "bügelt",
+   "alternatives": [
+    "Bügeln",
+    "Hemden bügelt",
+    "Wäsche bügelt"
+   ],
+   "decoys": [
+    "Suppe kocht",
+    "Akten sortiert",
+    "Haare schneidet"
+   ],
+   "source": "Wikipedia: Extreme ironing"
+  },
+  {
+   "id": "moorschnorcheln",
+   "question": "In Wales gibt es eine Weltmeisterschaft im Schnorcheln durch ___.",
+   "answer": "einen Moorgraben",
+   "alternatives": [
+    "Moor",
+    "ein Moor",
+    "Sumpf",
+    "einen Sumpf",
+    "Schlamm",
+    "Matsch"
+   ],
+   "decoys": [
+    "kalten Tee",
+    "ein Bierbecken",
+    "eine Autowaschanlage"
+   ],
+   "source": "Wikipedia: Bog snorkelling"
+  },
+  {
+   "id": "tio-de-nadal",
+   "question": "Damit es Geschenke gibt, schlagen Kinder in Katalonien an Weihnachten mit Stöcken auf ___ ein.",
+   "answer": "einen Baumstamm",
+   "alternatives": [
+    "Baumstamm",
+    "Holzstamm",
+    "Holzscheit",
+    "einen Holzklotz"
+   ],
+   "decoys": [
+    "den Weihnachtsbaum",
+    "den Kühlschrank",
+    "einen Kürbis"
+   ],
+   "source": "Wikipedia: Tió de Nadal"
+  },
+  {
+   "id": "mari-lwyd",
+   "question": "In Wales zieht man in der Weihnachtszeit mit ___ auf einem Stock singend von Haus zu Haus.",
+   "answer": "einem Pferdeschädel",
+   "alternatives": [
+    "Pferdeschädel",
+    "Pferdekopf",
+    "einem Pferdekopf",
+    "Schädel"
+   ],
+   "decoys": [
+    "einem Lebkuchenmann",
+    "einer Schweinshaxe",
+    "einem brennenden Besen"
+   ],
+   "source": "Wikipedia: Mari Lwyd"
+  },
+  {
+   "id": "yule-katze",
+   "question": "In Island erzählt man Kindern von einer Riesenkatze, die an Weihnachten alle frisst, die keine ___ bekommen haben.",
+   "answer": "neue Kleidung",
+   "alternatives": [
+    "Kleidung",
+    "Klamotten",
+    "Kleider",
+    "Socken",
+    "neuen Socken"
+   ],
+   "decoys": [
+    "Küsse",
+    "Schokolade",
+    "guten Schulnoten"
+   ],
+   "source": "Wikipedia: Yule cat"
+  },
+  {
+   "id": "kaiser-norton",
+   "question": "1859 erklärte sich der Geschäftsmann Joshua Norton aus San Francisco kurzerhand zum ___.",
+   "answer": "Kaiser der USA",
+   "alternatives": [
+    "Kaiser",
+    "Kaiser von Amerika",
+    "Kaiser der Vereinigten Staaten",
+    "König der USA"
+   ],
+   "decoys": [
+    "Erfinder des Montags",
+    "Papst von Kalifornien",
+    "Admiral der Möwen"
+   ],
+   "source": "Wikipedia: Emperor Norton"
+  },
+  {
+   "id": "poyais",
+   "question": "In den 1820er-Jahren verkaufte ein schottischer Betrüger Grundstücke in einem Land, das ___.",
+   "answer": "gar nicht existierte",
+   "alternatives": [
+    "nicht existierte",
+    "es nicht gab",
+    "erfunden war",
+    "es gar nicht gab"
+   ],
+   "decoys": [
+    "unter Wasser lag",
+    "seiner Mutter gehörte",
+    "nur aus Schafweiden bestand"
+   ],
+   "source": "Wikipedia: Gregor MacGregor"
+  },
+  {
+   "id": "storchenderby",
+   "question": "Ein reicher Anwalt aus Toronto vermachte 1926 sein Vermögen der Frau, die in den folgenden zehn Jahren ___.",
+   "answer": "die meisten Kinder bekam",
+   "alternatives": [
+    "Kinder bekam",
+    "die meisten Babys bekam",
+    "am meisten Kinder bekam"
+   ],
+   "decoys": [
+    "unverheiratet blieb",
+    "am wenigsten sprach",
+    "sein Grab bewachte"
+   ],
+   "source": "Wikipedia: Great Stork Derby"
+  },
+  {
+   "id": "bentham",
+   "question": "Der Philosoph Jeremy Bentham ist seit seinem Tod 1832 auf eigenen Wunsch ___.",
+   "answer": "ausgestopft ausgestellt",
+   "alternatives": [
+    "ausgestopft",
+    "ausgestellt",
+    "konserviert ausgestellt",
+    "in einer Vitrine"
+   ],
+   "decoys": [
+    "unter einer Kneipe begraben",
+    "als Statue aus Butter zu sehen",
+    "bei seiner Ex-Frau eingemauert"
+   ],
+   "source": "Wikipedia: Jeremy Bentham"
+  },
+  {
+   "id": "haydn",
+   "question": "Als man 1820 das Grab des Komponisten Joseph Haydn öffnete, fehlte ___.",
+   "answer": "sein Kopf",
+   "alternatives": [
+    "Kopf",
+    "der Kopf",
+    "Schädel",
+    "sein Schädel",
+    "der Schädel"
+   ],
+   "decoys": [
+    "seine goldene Geige",
+    "sein linker Schuh",
+    "der ganze Sargdeckel"
+   ],
+   "source": "Wikipedia: Haydn's head"
+  },
+  {
+   "id": "santa-anna",
+   "question": "Der mexikanische Präsident Santa Anna ließ ___ mit militärischen Ehren beisetzen.",
+   "answer": "sein eigenes Bein",
+   "alternatives": [
+    "Bein",
+    "sein Bein",
+    "ein Bein",
+    "sein amputiertes Bein"
+   ],
+   "decoys": [
+    "seinen Lieblingshut",
+    "ein Fass Tequila",
+    "seinen Papagei"
+   ],
+   "source": "Wikipedia: Antonio López de Santa Anna"
+  },
+  {
+   "id": "leichensynode",
+   "question": "Im Jahr 897 stellte Papst Stephan VI. in Rom ___ vor Gericht.",
+   "answer": "seinen toten Vorgänger",
+   "alternatives": [
+    "eine Leiche",
+    "Leiche",
+    "einen toten Papst",
+    "einen Toten",
+    "die Leiche eines Papstes"
+   ],
+   "decoys": [
+    "den Teufel",
+    "einen Kirchturm",
+    "seine Köchin"
+   ],
+   "source": "Wikipedia: Cadaver Synod"
+  },
+  {
+   "id": "glaskoenig",
+   "question": "Der französische König Karl VI. glaubte zeitweise, er bestehe aus ___.",
+   "answer": "Glas",
+   "alternatives": [
+    "zerbrechlichem Glas"
+   ],
+   "decoys": [
+    "Butter",
+    "Wachs",
+    "Luft"
+   ],
+   "source": "Wikipedia: Glass delusion"
+  },
+  {
+   "id": "bartsteuer",
+   "question": "Zar Peter der Große verlangte von russischen Männern eine Steuer für ___.",
+   "answer": "Bärte",
+   "alternatives": [
+    "Bart",
+    "einen Bart",
+    "ihren Bart",
+    "ihre Bärte",
+    "Schnurrbärte"
+   ],
+   "decoys": [
+    "Schnarchen",
+    "Glatzen",
+    "laute Kirchenlieder"
+   ],
+   "source": "Smithsonian Magazine: Why Peter the Great established a beard tax"
+  },
+  {
+   "id": "kaffeeriecher",
+   "question": "Friedrich der Große ließ rund 400 Kriegsveteranen durch die Straßen gehen, um verbotenen ___ zu erschnüffeln.",
+   "answer": "Kaffee",
+   "alternatives": [
+    "Röstkaffee",
+    "Bohnenkaffee",
+    "gerösteten Kaffee"
+   ],
+   "decoys": [
+    "Käse",
+    "Parfümgebrauch",
+    "Knoblauch"
+   ],
+   "source": "Wikipedia: Kaffeeriecher"
+  },
+  {
+   "id": "freiheitskohl",
+   "question": "Im Ersten Weltkrieg wollte man in den USA nichts Deutsches mehr essen. Sauerkraut hieß deshalb plötzlich ___.",
+   "answer": "Freiheitskohl",
+   "alternatives": [
+    "Freiheitskraut",
+    "Liberty Cabbage",
+    "Freiheits-Kohl"
+   ],
+   "decoys": [
+    "Cowboy-Salat",
+    "Texas-Spaghetti",
+    "Onkel-Sam-Kraut"
+   ],
+   "source": "Wikipedia: Sauerkraut"
+  },
+  {
+   "id": "zuckerwatte",
+   "question": "Die Zuckerwatte-Maschine wurde 1897 miterfunden von einem ___.",
+   "answer": "Zahnarzt",
+   "alternatives": [
+    "Dentist",
+    "Zahnmediziner",
+    "Kieferorthopäden"
+   ],
+   "decoys": [
+    "Imker",
+    "Perückenmacher",
+    "Pfarrer"
+   ],
+   "source": "Wikipedia: William Morrison (dentist)"
+  },
+  {
+   "id": "eis-am-stiel",
+   "question": "Das Eis am Stiel soll 1905 entstanden sein, weil ein elfjähriger Junge ___.",
+   "answer": "seine Limo draußen vergaß",
+   "alternatives": [
+    "Limonade draußen vergaß",
+    "Limo vergessen hat",
+    "sein Getränk draußen vergaß",
+    "Limo"
+   ],
+   "decoys": [
+    "keinen Löffel fand",
+    "seine Schwester ärgern wollte",
+    "eine Wette verlor"
+   ],
+   "source": "Wikipedia: Frank Epperson"
+  },
+  {
+   "id": "kaugummi-rosa",
+   "question": "Das erste Bubblegum war rosa, weil der Erfinder ___.",
+   "answer": "keine andere Farbe dahatte",
+   "alternatives": [
+    "nur diese Farbe hatte",
+    "nur rosa Farbe hatte",
+    "keine andere Farbe hatte"
+   ],
+   "decoys": [
+    "farbenblind war",
+    "Flamingos liebte",
+    "ein Schwein zeichnen wollte"
+   ],
+   "source": "Wikipedia: Bubble gum"
+  },
+  {
+   "id": "potoooooooo",
+   "question": "Ein berühmtes englisches Rennpferd hieß „Potoooooooo“, weil ein Stalljunge ___ falsch geschrieben haben soll.",
+   "answer": "das Wort „Kartoffel“",
+   "alternatives": [
+    "Kartoffel",
+    "Potato",
+    "Potatoes",
+    "Kartoffeln"
+   ],
+   "decoys": [
+    "seinen eigenen Namen",
+    "eine Liebeserklärung",
+    "das Wort „Galopp“"
+   ],
+   "source": "Wikipedia: Potoooooooo"
+  },
+  {
+   "id": "truth-or-consequences",
+   "question": "Eine Stadt in New Mexico heißt seit 1950 „Truth or Consequences“. Benannt ist sie nach ___.",
+   "answer": "einer Quizsendung",
+   "alternatives": [
+    "Quizsendung",
+    "Radiosendung",
+    "einer Radiosendung",
+    "Quiz",
+    "einer Radioshow",
+    "einem Radioquiz"
+   ],
+   "decoys": [
+    "einem Gerichtsurteil",
+    "einer Kneipenschlägerei",
+    "einem Wahlplakat"
+   ],
+   "source": "Wikipedia: Truth or Consequences, New Mexico"
+  },
+  {
+   "id": "norad-santa",
+   "question": "Die US-Luftverteidigung verfolgt jedes Jahr den Weihnachtsmann. Das begann 1955, weil in einer Kaufhaus-Anzeige ___.",
+   "answer": "eine falsche Telefonnummer stand",
+   "alternatives": [
+    "falsche Telefonnummer",
+    "falsche Nummer",
+    "eine falsche Nummer stand",
+    "Telefonnummer"
+   ],
+   "decoys": [
+    "Rentiere verlost wurden",
+    "ein geheimer Code stand",
+    "ein General als Elf posierte"
+   ],
+   "source": "Wikipedia: NORAD Tracks Santa"
+  },
+  {
+   "id": "coolidge",
+   "question": "US-Präsident Coolidge bekam 1926 ___ als Thanksgiving-Braten geschickt. Er behielt das Tier lieber als Haustier.",
+   "answer": "einen Waschbären",
+   "alternatives": [
+    "Waschbär",
+    "Waschbären",
+    "ein Waschbär"
+   ],
+   "decoys": [
+    "ein Stinktier",
+    "einen Alligator",
+    "einen Biber"
+   ],
+   "source": "Wikipedia: Rebecca (raccoon)"
+  },
+  {
+   "id": "jack-churchill",
+   "question": "Der britische Offizier Jack Churchill zog im Zweiten Weltkrieg mit ___ in den Kampf.",
+   "answer": "Schwert und Langbogen",
+   "alternatives": [
+    "Schwert",
+    "Bogen",
+    "Pfeil und Bogen",
+    "Schwert und Bogen",
+    "Langbogen",
+    "Dudelsack",
+    "einem Schwert"
+   ],
+   "decoys": [
+    "einer Bratpfanne",
+    "einem Kricketschläger",
+    "zwei Jagdfalken"
+   ],
+   "source": "Wikipedia: Jack Churchill"
+  },
+  {
+   "id": "sprengratte",
+   "question": "Im Zweiten Weltkrieg versteckten britische Agenten Sprengstoff in ___.",
+   "answer": "toten Ratten",
+   "alternatives": [
+    "Ratten",
+    "Ratte",
+    "tote Ratten",
+    "einer toten Ratte"
+   ],
+   "decoys": [
+    "Teebeuteln",
+    "Käserädern",
+    "Gartenzwergen"
+   ],
+   "source": "Wikipedia: Explosive rat"
+  },
+  {
+   "id": "habakkuk",
+   "question": "Im Zweiten Weltkrieg planten die Briten einen riesigen Flugzeugträger aus ___.",
+   "answer": "Eis und Holzbrei",
+   "alternatives": [
+    "Eis",
+    "Eis und Holz",
+    "gefrorenem Wasser",
+    "Pykrete"
+   ],
+   "decoys": [
+    "Kork",
+    "Beton und Stroh",
+    "gepressten Zeitungen"
+   ],
+   "source": "Wikipedia: Project Habakkuk"
+  },
+  {
+   "id": "blue-peacock",
+   "question": "In den 1950ern überlegten die Briten, eine vergrabene Atombombe im Winter mit ___ warm zu halten.",
+   "answer": "lebenden Hühnern",
+   "alternatives": [
+    "Hühner",
+    "Hühnern",
+    "Hennen",
+    "Huhn"
+   ],
+   "decoys": [
+    "Wärmflaschen",
+    "gestrickten Pullovern",
+    "heißem Haferbrei"
+   ],
+   "source": "Wikipedia: Blue Peacock"
+  },
+  {
+   "id": "fallschirm-biber",
+   "question": "1948 warf die Naturschutzbehörde von Idaho 76 ___ mit Fallschirmen über der Wildnis ab.",
+   "answer": "Biber",
+   "alternatives": [
+    "lebende Biber"
+   ],
+   "decoys": [
+    "Weihnachtsbäume",
+    "Förster",
+    "Bienenstöcke"
+   ],
+   "source": "Wikipedia: Beaver drop"
+  },
+  {
+   "id": "apollo-zoll",
+   "question": "Nach ihrer Rückkehr vom Mond unterschrieben die Astronauten von Apollo 11 ___.",
+   "answer": "eine Zollerklärung",
+   "alternatives": [
+    "Zollerklärung",
+    "Zollformular",
+    "ein Zollformular",
+    "Zollpapiere"
+   ],
+   "decoys": [
+    "einen Mietvertrag",
+    "eine Reiserücktrittsversicherung",
+    "eine Autogrammkarte vom Papst"
+   ],
+   "source": "Space.com: Moon rocks and Apollo astronauts' customs form"
+  },
+  {
+   "id": "skylab",
+   "question": "1979 stürzten Teile einer Raumstation auf Australien. Die Gemeinde Esperance schickte der NASA daraufhin ___.",
+   "answer": "ein Bußgeld wegen Vermüllung",
+   "alternatives": [
+    "Bußgeld",
+    "Strafzettel",
+    "einen Strafzettel",
+    "eine Geldstrafe",
+    "Rechnung",
+    "eine Rechnung"
+   ],
+   "decoys": [
+    "einen Besen",
+    "ein totes Känguru",
+    "eine Einladung zum Grillen"
+   ],
+   "source": "Wikipedia: Shire of Esperance"
+  },
+  {
+   "id": "uranus-georg",
+   "question": "Der Entdecker des Planeten Uranus wollte ihn ursprünglich nach ___ benennen.",
+   "answer": "König Georg",
+   "alternatives": [
+    "Georg",
+    "König George",
+    "George",
+    "dem König",
+    "Georg III.",
+    "dem britischen König"
+   ],
+   "decoys": [
+    "seinem Hund",
+    "seiner Vermieterin",
+    "einem Käse"
+   ],
+   "source": "Wikipedia: Uranus"
+  },
+  {
+   "id": "titanic-suppe",
+   "question": "Bei den Dreharbeiten zu „Titanic“ musste ein Teil des Filmteams ins Krankenhaus, weil jemand ___ in die Suppe gemischt hatte.",
+   "answer": "Drogen",
+   "alternatives": [
+    "Droge",
+    "PCP",
+    "Rauschgift",
+    "LSD"
+   ],
+   "decoys": [
+    "Seife",
+    "Kunstschnee",
+    "Schiffslack"
+   ],
+   "source": "Wikipedia: Titanic (1997 film)"
+  },
+  {
+   "id": "klf-million",
+   "question": "1994 verbrannten zwei britische Popmusiker auf einer schottischen Insel ___.",
+   "answer": "eine Million Pfund",
+   "alternatives": [
+    "Geld",
+    "eine Million",
+    "ihr Geld",
+    "1 Million Pfund",
+    "Geldscheine"
+   ],
+   "decoys": [
+    "alle ihre Hosen",
+    "hundert Dudelsäcke",
+    "ihre eigenen Goldenen Schallplatten"
+   ],
+   "source": "Wikipedia: K Foundation Burn a Million Quid"
+  },
+  {
+   "id": "hubschrauber-quartett",
+   "question": "Der Komponist Stockhausen schrieb ein Streichquartett, bei dem die vier Musiker ___ sitzen.",
+   "answer": "in vier Hubschraubern",
+   "alternatives": [
+    "Hubschrauber",
+    "in Hubschraubern",
+    "im Hubschrauber",
+    "Helikopter",
+    "in Helikoptern"
+   ],
+   "decoys": [
+    "auf Pferden",
+    "in Badewannen",
+    "in verschiedenen Ländern"
+   ],
+   "source": "Wikipedia: Helikopter-Streichquartett"
+  },
+  {
+   "id": "kunst-dose",
+   "question": "1961 verkaufte der Künstler Piero Manzoni 90 Konservendosen. Laut Etikett enthielten sie ___.",
+   "answer": "seinen eigenen Kot",
+   "alternatives": [
+    "Kot",
+    "Kacke",
+    "Scheiße",
+    "seine Kacke",
+    "seine Scheiße",
+    "Künstlerscheiße"
+   ],
+   "decoys": [
+    "die Luft von Paris",
+    "zerkaute Pinsel",
+    "seine Kindheitsträume"
+   ],
+   "source": "Wikipedia: Artist's Shit"
+  },
+  {
+   "id": "pierre-brassau",
+   "question": "1964 lobten Kritiker in Schweden den unbekannten Maler Pierre Brassau. In Wahrheit war er ___.",
+   "answer": "ein Schimpanse",
+   "alternatives": [
+    "Schimpanse",
+    "Affe",
+    "ein Affe"
+   ],
+   "decoys": [
+    "ein Vierjähriger",
+    "ein Einbrecher",
+    "ein Staubsaugervertreter"
+   ],
+   "source": "Wikipedia: Pierre Brassau"
+  },
+  {
+   "id": "gemueseorchester",
+   "question": "In Wien gibt es ein Orchester, dessen Musiker auf ___ spielen.",
+   "answer": "frischem Gemüse",
+   "alternatives": [
+    "Gemüse",
+    "Möhren",
+    "Karotten"
+   ],
+   "decoys": [
+    "Fahrradteilen",
+    "leeren Weinfässern",
+    "Knochen"
+   ],
+   "source": "Wikipedia: Vegetable Orchestra"
+  },
+  {
+   "id": "dexter",
+   "question": "Der reiche Amerikaner Timothy Dexter wollte wissen, was andere über ihn denken. Also veranstaltete er ___.",
+   "answer": "seine eigene Beerdigung",
+   "alternatives": [
+    "Beerdigung",
+    "eine falsche Beerdigung",
+    "sein eigenes Begräbnis",
+    "eine Trauerfeier"
+   ],
+   "decoys": [
+    "einen Maskenball als sein eigener Butler",
+    "eine Volksabstimmung",
+    "einen Beleidigungs-Wettbewerb"
+   ],
+   "source": "Wikipedia: Timothy Dexter"
+  },
+  {
+   "id": "batman",
+   "question": "2008 kündigte der Bürgermeister der türkischen Stadt Batman an, ___ zu verklagen.",
+   "answer": "den Regisseur von „Batman“",
+   "alternatives": [
+    "Batman",
+    "Christopher Nolan",
+    "den Batman-Regisseur",
+    "Hollywood",
+    "die Batman-Macher"
+   ],
+   "decoys": [
+    "alle Fledermäuse",
+    "die Stadt Robin",
+    "einen Kostümverleih"
+   ],
+   "source": "Wikipedia: Hüseyin Kalkan"
+  },
+  {
+   "id": "entenfamilie",
+   "question": "Der Ruderer Bobby Pearce hielt 1928 mitten im olympischen Rennen an, um ___, und gewann trotzdem.",
+   "answer": "Enten vorbeizulassen",
+   "alternatives": [
+    "Enten",
+    "eine Entenfamilie vorbeizulassen",
+    "eine Ente vorbeizulassen",
+    "Enten durchzulassen"
+   ],
+   "decoys": [
+    "seinen Hut zu retten",
+    "einen Tee zu trinken",
+    "dem König zu winken"
+   ],
+   "source": "Wikipedia: Bobby Pearce (rower)"
+  },
+  {
+   "id": "eigentore",
+   "question": "2002 verlor ein Fußballteam in Madagaskar mit 0:149, weil die Spieler aus Protest ___.",
+   "answer": "nur Eigentore schossen",
+   "alternatives": [
+    "Eigentore",
+    "Eigentore schossen",
+    "absichtlich Eigentore schossen"
+   ],
+   "decoys": [
+    "sich hinsetzten",
+    "rückwärts liefen",
+    "den Ball aufaßen"
+   ],
+   "source": "Wikipedia: AS Adema 149–0 SO l'Emyrne"
+  },
+  {
+   "id": "kuhmagnet",
+   "question": "Viele Bauern geben ihren Kühen zum Schutz vor Verletzungen ___ zu schlucken.",
+   "answer": "einen Magneten",
+   "alternatives": [
+    "Magnet",
+    "Magnete",
+    "Magneten"
+   ],
+   "decoys": [
+    "einen Golfball",
+    "Wackelpudding",
+    "Watte"
+   ],
+   "source": "Wikipedia: Hardware disease"
+  },
+  {
+   "id": "kroetenechse",
+   "question": "Um Feinde abzuschrecken, spritzen Krötenechsen Blut aus ___.",
+   "answer": "den Augen",
+   "alternatives": [
+    "Augen",
+    "ihren Augen",
+    "Auge"
+   ],
+   "decoys": [
+    "den Ohren",
+    "den Zehen",
+    "der Schwanzspitze"
+   ],
+   "source": "Wikipedia: Horned lizard"
+  },
+  {
+   "id": "akzent",
+   "question": "Nach einem Schlaganfall passiert es ganz selten, dass Menschen plötzlich ___.",
+   "answer": "mit fremdem Akzent sprechen",
+   "alternatives": [
+    "Akzent",
+    "mit Akzent sprechen",
+    "mit ausländischem Akzent sprechen",
+    "einen Akzent haben"
+   ],
+   "decoys": [
+    "nur noch reimen",
+    "die Zukunft träumen",
+    "Katzen verstehen"
+   ],
+   "source": "Wikipedia: Foreign accent syndrome"
+  },
+  {
+   "id": "mary-toft",
+   "question": "1726 überzeugte die Engländerin Mary Toft mehrere Ärzte davon, dass sie ___ geboren hatte.",
+   "answer": "Kaninchen",
+   "alternatives": [
+    "Hasen",
+    "Hase",
+    "ein Kaninchen"
+   ],
+   "decoys": [
+    "einen Kohlkopf",
+    "Zwillinge aus Holz",
+    "einen Frosch"
+   ],
+   "source": "Wikipedia: Mary Toft"
+  },
+  {
+   "id": "tabakrauch",
+   "question": "Im 18. Jahrhundert versuchte man Ertrunkene wiederzubeleben, indem man ihnen ___ in den Po blies.",
+   "answer": "Tabakrauch",
+   "alternatives": [
+    "Rauch",
+    "Zigarettenrauch",
+    "Tabak",
+    "Tabakqualm"
+   ],
+   "decoys": [
+    "Pfeffer",
+    "warme Kuhmilch",
+    "Trompetenmusik"
+   ],
+   "source": "Wikipedia: Tobacco smoke enema"
+  },
+  {
+   "id": "radithor",
+   "question": "In den 1920er-Jahren verkaufte man in den USA als Gesundheitsgetränk Wasser, das ___ war.",
+   "answer": "radioaktiv",
+   "alternatives": [
+    "radioaktiv verseucht",
+    "strahlend",
+    "verstrahlt"
+   ],
+   "decoys": [
+    "aus Pfützen",
+    "mit Seife versetzt",
+    "schon einmal getrunken"
+   ],
+   "source": "Wikipedia: Radithor"
+  },
+  {
+   "id": "nichtstun",
+   "question": "Der Japaner Shoji Morimoto verdiente Geld damit, dass Fremde ihn mieten konnten, um ___.",
+   "answer": "nichts zu tun",
+   "alternatives": [
+    "nichts zu machen",
+    "gar nichts zu tun",
+    "nichts",
+    "einfach da zu sein"
+   ],
+   "decoys": [
+    "sich anschreien zu lassen",
+    "Schluss zu machen",
+    "ihre Träume zu deuten"
+   ],
+   "source": "Fortune: Japan's \"rental do-nothing man\""
+  },
+  {
+   "id": "liebeskummer-museum",
+   "question": "In Zagreb gibt es ein Museum mit Erinnerungsstücken an ___.",
+   "answer": "gescheiterte Beziehungen",
+   "alternatives": [
+    "Beziehungen",
+    "Trennungen",
+    "Ex-Partner",
+    "zerbrochene Beziehungen",
+    "verflossene Liebe",
+    "Liebeskummer"
+   ],
+   "decoys": [
+    "verpasste Züge",
+    "misslungene Frisuren",
+    "verlorene Wetten"
+   ],
+   "source": "Wikipedia: Museum of Broken Relationships"
+  },
+  {
+   "id": "haarmuseum",
+   "question": "In einer Höhle in der Türkei hat ein Töpfer tausende ___ aufgehängt.",
+   "answer": "Haarsträhnen von Frauen",
+   "alternatives": [
+    "Haare",
+    "Haarsträhnen",
+    "Frauenhaare",
+    "Haarlocken",
+    "Locken"
+   ],
+   "decoys": [
+    "kaputte Tassen",
+    "Liebesbriefe an Ziegen",
+    "einzelne Socken"
+   ],
+   "source": "Culture Trip: The Avanos Hair Museum"
+  },
+  {
+   "id": "schlechte-kunst",
+   "question": "In Boston gibt es ein Museum nur für ___.",
+   "answer": "besonders schlechte Kunst",
+   "alternatives": [
+    "schlechte Kunst",
+    "hässliche Kunst",
+    "misslungene Kunst",
+    "schlechte Bilder",
+    "hässliche Bilder"
+   ],
+   "decoys": [
+    "gefundene Regenschirme",
+    "benutzte Servietten",
+    "verlorene Prozesse"
+   ],
+   "source": "Wikipedia: Museum of Bad Art"
+  },
+  {
+   "id": "zehen-cocktail",
+   "question": "In einer Hotelbar in Kanada wird ein Drink serviert, in dem ___ schwimmt.",
+   "answer": "ein echter menschlicher Zeh",
+   "alternatives": [
+    "Zeh",
+    "ein Zeh",
+    "ein menschlicher Zeh",
+    "ein mumifizierter Zeh",
+    "Zehe",
+    "eine Zehe"
+   ],
+   "decoys": [
+    "ein Bärenzahn",
+    "ein lebender Goldfisch",
+    "ein alter Ehering"
+   ],
+   "source": "Wikipedia: Dawson City"
+  },
+  {
+   "id": "milbenkaese",
+   "question": "In einem Dorf in Sachsen-Anhalt reift eine Käsesorte mithilfe von ___.",
+   "answer": "lebenden Milben",
+   "alternatives": [
+    "Milben",
+    "Käsemilben",
+    "Spinnmilben"
+   ],
+   "decoys": [
+    "Blasmusik",
+    "alten Socken",
+    "Bienenwaben"
+   ],
+   "source": "Wikipedia: Milbenkäse"
+  },
+  {
+   "id": "bolivien",
+   "question": "Bolivien liegt nicht am Meer. Trotzdem hat das Land ___.",
+   "answer": "eine eigene Marine",
+   "alternatives": [
+    "Marine",
+    "eine Marine",
+    "Kriegsmarine",
+    "Kriegsschiffe",
+    "eine Seeflotte"
+   ],
+   "decoys": [
+    "einen Leuchtturm-Minister",
+    "ein Surf-Nationalteam",
+    "eine Haifisch-Steuer"
+   ],
+   "source": "Wikipedia: Bolivian Navy"
+  },
+  {
+   "id": "musikstrasse",
+   "question": "In Japan und anderen Ländern gibt es Straßen, die beim Drüberfahren ___.",
+   "answer": "eine Melodie spielen",
+   "alternatives": [
+    "Musik spielen",
+    "Musik machen",
+    "Musik",
+    "singen",
+    "ein Lied spielen",
+    "Melodien spielen"
+   ],
+   "decoys": [
+    "das Auto waschen",
+    "Witze erzählen",
+    "nach Curry duften"
+   ],
+   "source": "Wikipedia: Musical road"
+  },
+  {
+   "id": "keine-tueren",
+   "question": "Im indischen Dorf Shani Shingnapur haben die Häuser traditionell keine ___, weil ein Gott über sie wacht.",
+   "answer": "Türen",
+   "alternatives": [
+    "Tür",
+    "Haustüren",
+    "Haustür",
+    "Türschlösser",
+    "Schlösser"
+   ],
+   "decoys": [
+    "Dächer",
+    "Küchen",
+    "Nachbarn mit Hunden"
+   ],
+   "source": "Wikipedia: Shani Shingnapur"
+  },
+  {
+   "id": "chaplin",
+   "question": "1978 stahlen zwei Männer in der Schweiz ___, um Lösegeld zu erpressen.",
+   "answer": "Charlie Chaplins Sarg",
+   "alternatives": [
+    "Sarg",
+    "Leiche",
+    "Charlie Chaplin",
+    "Charlie Chaplins Leiche",
+    "einen Sarg",
+    "eine Leiche"
+   ],
+   "decoys": [
+    "die größte Kuh des Landes",
+    "das Rezept für Fondue",
+    "die Bahnhofsuhr von Zürich"
+   ],
+   "source": "Wikipedia: Charlie Chaplin"
+  },
+  {
+   "id": "meteorit",
+   "question": "1954 machte eine Frau in Alabama ein Nickerchen auf dem Sofa und wurde dabei von ___ getroffen.",
+   "answer": "einem Meteoriten",
+   "alternatives": [
+    "Meteorit",
+    "Meteoriten",
+    "Komet",
+    "einem Kometen",
+    "einem Stein aus dem All"
+   ],
+   "decoys": [
+    "einem Klavier",
+    "einer Bowlingkugel",
+    "einem Wetterballon"
+   ],
+   "source": "Wikipedia: Ann Elizabeth Fowler Hodges"
+  },
+  {
+   "id": "gartenstuhl",
+   "question": "1982 stieg der Lkw-Fahrer Larry Walters fast 5000 Meter hoch in die Luft. Er saß dabei ___.",
+   "answer": "im Gartenstuhl an Ballons",
+   "alternatives": [
+    "Gartenstuhl",
+    "im Gartenstuhl",
+    "auf einem Gartenstuhl",
+    "Ballons",
+    "Klappstuhl",
+    "Campingstuhl"
+   ],
+   "decoys": [
+    "in einer Badewanne",
+    "auf einem fliegenden Teppich",
+    "in einer Mülltonne"
+   ],
+   "source": "Wikipedia: Lawnchair Larry flight"
+  },
+  {
+   "id": "roosevelt",
+   "question": "1912 hielt Theodore Roosevelt eine lange Rede, obwohl er kurz zuvor ___.",
+   "answer": "angeschossen worden war",
+   "alternatives": [
+    "angeschossen wurde",
+    "angeschossen",
+    "eine Kugel abbekommen hatte",
+    "erschossen werden sollte"
+   ],
+   "decoys": [
+    "sein Gebiss verschluckt hatte",
+    "von einem Elch gebissen wurde",
+    "in einen Fluss gefallen war"
+   ],
+   "source": "Wikipedia: Attempted assassination of Theodore Roosevelt"
+  },
+  {
+   "id": "grimassen",
+   "question": "Im englischen Egremont findet jedes Jahr die Weltmeisterschaft im ___ statt.",
+   "answer": "Grimassenschneiden",
+   "alternatives": [
+    "Grimassen schneiden",
+    "Grimassen ziehen",
+    "Grimassen",
+    "Gesichter ziehen"
+   ],
+   "decoys": [
+    "Schlangestehen",
+    "Pfützenspringen",
+    "Schafe-Frisieren"
+   ],
+   "source": "Wikipedia: Gurning"
+  },
+  {
+   "id": "nakizumo",
+   "question": "Bei einem alten Fest in Japan treten Sumoringer gegeneinander an, um ___.",
+   "answer": "Babys zum Weinen zu bringen",
+   "alternatives": [
+    "Babys",
+    "Babys zum Schreien zu bringen",
+    "Kinder zum Weinen zu bringen"
+   ],
+   "decoys": [
+    "sich gegenseitig zu schminken",
+    "Zuckerwatte zu wickeln",
+    "Mönche zu tragen"
+   ],
+   "source": "Wikipedia: Naki Sumo Crying Baby Festival"
+  },
+  {
+   "id": "papagei-jackson",
+   "question": "Der Papagei von US-Präsident Andrew Jackson soll von dessen Beerdigung entfernt worden sein, weil er ___.",
+   "answer": "laut fluchte",
+   "alternatives": [
+    "fluchte",
+    "geflucht hat",
+    "schimpfte",
+    "Schimpfwörter sagte",
+    "Schimpfwörter rief"
+   ],
+   "decoys": [
+    "die Witwe biss",
+    "den Sarg anknabberte",
+    "die Hymne pfiff"
+   ],
+   "source": "Wikipedia: Poll (parrot)"
   }
  ]
 }
