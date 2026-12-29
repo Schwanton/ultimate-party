@@ -1635,11 +1635,20 @@ export class Room {
     };
   }
 
+  /**
+   * Aktivierte Packs eines Spiels in Raumsprache. Sind alle abgeschaltet, gelten alle:
+   * Ohne Inhalte ließe sich das Spiel nicht spielen (und ein einzelnes Pack hat keinen Schalter).
+   */
+  private activePacks(packs: LoadedGame['packs']) {
+    const usable = packs.flatMap(({ info, pack }) => (pack && info.lang === this.lang ? [{ info, pack }] : []));
+    const on = usable.filter(({ info }) => !this.settings.disabledPacks.includes(info.key));
+    return on.length ? on : usable;
+  }
+
   /** Alle Karten (Content-Einträge) der aktivierten Packs in Raumsprache, mit eindeutigem Schlüssel */
   private cardsFor(g: RunningGame) {
     const out: { key: string; item: object }[] = [];
-    for (const { info, pack } of g.loaded.packs) {
-      if (!pack || info.lang !== this.lang || this.settings.disabledPacks.includes(info.key)) continue;
+    for (const { info, pack } of this.activePacks(g.loaded.packs)) {
       pack.items.forEach((item, i) => {
         const key = `${info.key}#${item.id ?? i}`;
         out.push({ key, item: { ...item, id: key } });
@@ -1708,8 +1717,7 @@ export class Room {
   private contentFor(g: RunningGame) {
     const fresh: object[] = [];
     const used: object[] = [];
-    for (const { info, pack } of g.loaded.packs) {
-      if (!pack || info.lang !== this.lang || this.settings.disabledPacks.includes(info.key)) continue;
+    for (const { info, pack } of this.activePacks(g.loaded.packs)) {
       pack.items.forEach((item, i) => {
         const key = `${info.key}#${item.id ?? i}`;
         const entry = { ...item, id: key };
@@ -1767,8 +1775,7 @@ export class Room {
   deckOverview() {
     return allGames().filter((g) => !g.manifest.noDeck && (!g.manifest.hidden || DEV)).flatMap((g) => {
       const keys: string[] = [];
-      for (const { info, pack } of g.packs) {
-        if (!pack || info.lang !== this.lang || this.settings.disabledPacks.includes(info.key)) continue;
+      for (const { info, pack } of this.activePacks(g.packs)) {
         pack.items.forEach((item, i) => keys.push(`${info.key}#${item.id ?? i}`));
       }
       return keys.length ? [{ game: g.manifest.id, ...deckStatus(`${g.manifest.id}/${this.lang}`, keys) }] : [];

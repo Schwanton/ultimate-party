@@ -1,7 +1,7 @@
 {
  "name": "Basics",
  "author": "UP!",
- "version": "1.1.0",
+ "version": "1.2.0",
  "description": "Personal questions for groups who know each other (a bit).",
  "items": [
   {
@@ -175,6 +175,737 @@
   {
    "id": "w40",
    "question": "What would you tell your 15-year-old self?"
+  },
+  {
+   "id": "xwx1",
+   "question": "What's the strangest thing you've ever eaten?"
+  },
+  {
+   "id": "xwx2",
+   "question": "Which movie can you quote word for word?"
+  },
+  {
+   "id": "xwx3",
+   "question": "What was your favorite toy as a kid?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx4",
+   "question": "What would you get up at 4 a.m. for?"
+  },
+  {
+   "id": "xwx5",
+   "question": "What's your weirdest habit?"
+  },
+  {
+   "id": "xwx6",
+   "question": "What song do you sing in the shower?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx7",
+   "question": "What was your worst vacation?"
+  },
+  {
+   "id": "xwx8",
+   "question": "What item do you constantly lose?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx9",
+   "question": "What's your favorite midnight snack?"
+  },
+  {
+   "id": "xwx10",
+   "question": "Which useless superpower would you like to have?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx11",
+   "question": "What's the first thing you do in the morning?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx12",
+   "question": "Which smell reminds you of your childhood?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx13",
+   "question": "What's the weirdest gift you've ever received?"
+  },
+  {
+   "id": "xwx14",
+   "question": "What do you have way too many of at home?"
+  },
+  {
+   "id": "xwx15",
+   "question": "What's your worst joke?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx16",
+   "question": "What piece of clothing do you still wear even though it's worn out?"
+  },
+  {
+   "id": "xwx17",
+   "question": "What food do you hate that everyone else loves?"
+  },
+  {
+   "id": "xwx18",
+   "question": "What was your first concert?"
+  },
+  {
+   "id": "xwx19",
+   "question": "What's your Wi-Fi called – or what would you call it?"
+  },
+  {
+   "id": "xwx20",
+   "question": "What's your favorite emoji?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx21",
+   "question": "What's the longest you've gone without your phone?"
+  },
+  {
+   "id": "xwx22",
+   "question": "Which game did you always win as a kid?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx23",
+   "question": "What would you do if you were invisible for a day?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx24",
+   "question": "What's your favorite word?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx25",
+   "question": "Which pet did you have – or always want?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx26",
+   "question": "What's the craziest thing you've done for love?"
+  },
+  {
+   "id": "xwx27",
+   "question": "Which mistake do you keep making?"
+  },
+  {
+   "id": "xwx28",
+   "question": "What's your favorite place in your town?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx29",
+   "question": "What did you last google?"
+  },
+  {
+   "id": "xwx30",
+   "question": "Which talent do you wish you had?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx31",
+   "question": "What was your most unusual side job?"
+  },
+  {
+   "id": "xwx32",
+   "question": "What do you do wrong on purpose?"
+  },
+  {
+   "id": "xwx33",
+   "question": "What invention is the world still missing?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx34",
+   "question": "What has been the best day of your life so far?"
+  },
+  {
+   "id": "xwx35",
+   "question": "What could you talk about for hours?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx36",
+   "question": "What's your best money-saving tip?"
+  },
+  {
+   "id": "xwx37",
+   "question": "Which plant have you killed?"
+  },
+  {
+   "id": "xwx38",
+   "question": "What's at the top of your bucket list?"
+  },
+  {
+   "id": "xwx39",
+   "question": "What do you eat when you're sad?"
+  },
+  {
+   "id": "xwx40",
+   "question": "Which teacher do you remember most – and why?"
+  },
+  {
+   "id": "xwx41",
+   "question": "What's your silliest accident?"
+  },
+  {
+   "id": "xwx42",
+   "question": "What's your favorite smell?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx43",
+   "question": "Which celebrity have you met (or almost met)?"
+  },
+  {
+   "id": "xwx44",
+   "question": "How would you spend a free day with no obligations?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx45",
+   "question": "Which word can you never pronounce right?"
+  },
+  {
+   "id": "xwx46",
+   "question": "What's your favorite board game?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx47",
+   "question": "Which household chore do you hate most?"
+  },
+  {
+   "id": "xwx48",
+   "question": "What did you collect as a kid?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx49",
+   "question": "What was your most expensive bad purchase?"
+  },
+  {
+   "id": "xwx50",
+   "question": "What's your oddest superstition?"
+  },
+  {
+   "id": "xwx51",
+   "question": "Which place disappointed you the most?"
+  },
+  {
+   "id": "xwx52",
+   "question": "Which song makes you dance instantly?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx53",
+   "question": "What would you never eat again?"
+  },
+  {
+   "id": "xwx54",
+   "question": "What would you name a boat?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx55",
+   "question": "What's the most childish thing you still do?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx56",
+   "question": "What was your first thought this morning?"
+  },
+  {
+   "id": "xwx57",
+   "question": "Which TV show would you like to live in?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx58",
+   "question": "Which sound do you hate?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwx59",
+   "question": "What's your best life advice in one sentence?"
+  },
+  {
+   "id": "xwx60",
+   "question": "What would you hide in a time capsule?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn1",
+   "question": "What's your favourite meal at your grandparents'?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn2",
+   "question": "Which animal is totally underrated?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn3",
+   "question": "What would you invent if you were an inventor?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn4",
+   "question": "What colour would your dream house be?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn5",
+   "question": "What's the best thing about your home?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn6",
+   "question": "Which game could you play for hours?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn7",
+   "question": "What's your favourite weather?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn8",
+   "question": "Which fairy tale do you like best?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn9",
+   "question": "What would you show an alien first?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn10",
+   "question": "What's your favourite ice cream?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn11",
+   "question": "What would you name your pet dragon?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn12",
+   "question": "What's the funniest thing that happened to you this year?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn13",
+   "question": "Which country do you really want to visit?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn14",
+   "question": "What's – or was – your favourite school subject?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn15",
+   "question": "Which film character would you like to be?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn16",
+   "question": "What's your favourite sound in nature?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn17",
+   "question": "What would you like a whole room full of?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn18",
+   "question": "What's your favourite piece of playground equipment?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn19",
+   "question": "Which food did you hate as a child but like now?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn20",
+   "question": "Which job would you like to try for one day?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn21",
+   "question": "Which is the best season – and why?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn22",
+   "question": "Your favourite joke in one sentence?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn23",
+   "question": "What would you go and see with a time machine?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn24",
+   "question": "Your favourite place to read or relax?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn25",
+   "question": "What's the nicest present you've given?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn26",
+   "question": "Which animal would you like to be for a day?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn27",
+   "question": "Your favourite dish to cook yourself?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn28",
+   "question": "Which toy would you still love to have today?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn29",
+   "question": "What's your favourite holiday of the year?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn30",
+   "question": "Which sport would you love to be really good at?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xwn31",
+   "question": "What's the most pointless thing you've ever bought?"
+  },
+  {
+   "id": "xwn32",
+   "question": "Which habit would you like to break?"
+  },
+  {
+   "id": "xwn33",
+   "question": "Your best tip against boredom?"
+  },
+  {
+   "id": "xwn34",
+   "question": "Which song do you secretly have on repeat?"
+  },
+  {
+   "id": "xwn35",
+   "question": "What did you last plan to do and not do?"
+  },
+  {
+   "id": "xwn36",
+   "question": "Which advert do you know by heart?"
+  },
+  {
+   "id": "xwn37",
+   "question": "Your favourite place to think?"
+  },
+  {
+   "id": "xwn38",
+   "question": "Which app would you delete at once if you could?"
+  },
+  {
+   "id": "xwn39",
+   "question": "Your best purchase in recent years?"
+  },
+  {
+   "id": "xwn40",
+   "question": "Which task have you been putting off for months?"
+  },
+  {
+   "id": "xwn41",
+   "question": "The best decision you've ever made?"
+  },
+  {
+   "id": "xwn42",
+   "question": "Which little thing instantly cheers you up?"
+  },
+  {
+   "id": "xwn43",
+   "question": "What do you cook to impress guests?"
+  },
+  {
+   "id": "xwn44",
+   "question": "Your favourite sound in the kitchen?"
+  },
+  {
+   "id": "xwn45",
+   "question": "Which memory always makes you laugh?"
+  },
+  {
+   "id": "xwn46",
+   "question": "What's your bedtime ritual?"
+  },
+  {
+   "id": "xwn47",
+   "question": "Which phrase do your parents say all the time?"
+  },
+  {
+   "id": "xwn48",
+   "question": "The longest queue you've ever stood in – and what for?"
+  },
+  {
+   "id": "xwn49",
+   "question": "Which city would you never visit again?"
+  },
+  {
+   "id": "xwn50",
+   "question": "The strangest thing you've ever found?"
+  },
+  {
+   "id": "xwn51",
+   "question": "Which trend did you completely miss?"
+  },
+  {
+   "id": "xwn52",
+   "question": "What gave you your last fit of laughter?"
+  },
+  {
+   "id": "xwn53",
+   "question": "Which skill do you have that nobody expects?"
+  },
+  {
+   "id": "xwn54",
+   "question": "Your favourite canteen meal?"
+  },
+  {
+   "id": "xwn55",
+   "question": "Which series would you love to forget and watch fresh?"
+  },
+  {
+   "id": "xwn56",
+   "question": "Your personal record – in anything?"
+  },
+  {
+   "id": "xwn57",
+   "question": "Which piece of advice did you ignore and regret?"
+  },
+  {
+   "id": "xwn58",
+   "question": "What would you do if tomorrow were a day off?"
+  },
+  {
+   "id": "xwn59",
+   "question": "Which book or film do you recommend to everyone?"
+  },
+  {
+   "id": "xwn60",
+   "question": "Your favourite thing on your desk?"
+  },
+  {
+   "id": "xwn61",
+   "question": "Which word do you just find funny?"
+  },
+  {
+   "id": "xwn62",
+   "question": "What did you once win a prize or certificate for?"
+  },
+  {
+   "id": "xwn63",
+   "question": "The most spontaneous thing you've ever done?"
+  },
+  {
+   "id": "xwn64",
+   "question": "What would you never lend to anyone?"
+  },
+  {
+   "id": "xwn65",
+   "question": "What's your plan for retirement?"
+  },
+  {
+   "id": "xwn66",
+   "question": "What was your worst date?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn67",
+   "question": "Your most embarrassing message sent to the wrong person?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn68",
+   "question": "What do you secretly google?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn69",
+   "question": "Your worst hangover – and from what?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn70",
+   "question": "Which excuse have you used to skip a party?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn71",
+   "question": "Your most embarrassing moment at a party?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn72",
+   "question": "Your worst pick-up line?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn73",
+   "question": "Your dumbest idea after midnight?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn74",
+   "question": "Which lie do you tell most often?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn75",
+   "question": "Your most embarrassing nickname?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn76",
+   "question": "The most embarrassing thing your parents know about you?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn77",
+   "question": "Your worst 2 a.m. online purchase?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn78",
+   "question": "What would you do if your ex walked in now?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn79",
+   "question": "What have you been caught doing?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn80",
+   "question": "What's your biggest vice?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn81",
+   "question": "Which song do you sing drunk at karaoke?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn82",
+   "question": "Your most embarrassing slip of the tongue?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn83",
+   "question": "Which secret have you kept the longest?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn84",
+   "question": "The craziest thing you've done on holiday?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn85",
+   "question": "Which rule did you break most as a teenager?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn86",
+   "question": "Who did you secretly have a crush on as a teenager?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn87",
+   "question": "Your most embarrassing photo online?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn88",
+   "question": "What have you claimed you could do but couldn't?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn89",
+   "question": "The cheesiest thing you've ever done for someone?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn90",
+   "question": "Your worst excuse for being late?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn91",
+   "question": "What food someone cooked for you have you secretly thrown away?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn92",
+   "question": "What's in your last search nobody should see?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn93",
+   "question": "Your most embarrassing dance move?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn94",
+   "question": "What have you found the morning after a party?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn95",
+   "question": "Which message did you send and regret instantly?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn96",
+   "question": "The clumsiest thing that happened to you while flirting?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn97",
+   "question": "Your secret weakness when it comes to food?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn98",
+   "question": "What have you cringed hard at on someone else's behalf?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn99",
+   "question": "The funniest excuse someone has given you?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xwn100",
+   "question": "Which compliment embarrassed you most?",
+   "stufe": "frech"
   }
  ]
 }

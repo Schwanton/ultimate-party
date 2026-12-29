@@ -1,6 +1,6 @@
 # Inhalte & Content-Packs
 
-Fragen, Prompts und Begriffe liegen als **Content-Packs** vor: JSON-Dateien in `games/<spiel>/content/<sprache>/`. Jede Datei ist ein Pack. Im TV unter **Einstellungen → Inhalte** kann man Packs an- und ausschalten – z. B. den Basis-Pack ausschalten und nur ein eigenes „Firmenfeier“-Pack spielen.
+Fragen, Prompts und Begriffe liegen als **Content-Packs** vor: JSON-Dateien in `games/<spiel>/content/<sprache>/`. Jede Datei ist ein Pack. Die mitgelieferten Inhalte stehen je Spiel in einem Basis-Pack (`basis.json`). Legst du ein weiteres Pack dazu, erscheinen im TV unter **Einstellungen → Spiele & Fragen** beim Spiel Schalter zum An- und Ausschalten – z. B. den Basis-Pack ausschalten und nur ein eigenes „Firmenfeier“-Pack spielen. Mindestens ein Pack bleibt immer an.
 
 UP! merkt sich innerhalb eines Raums, was schon gespielt wurde, und nimmt bevorzugt neue Einträge.
 

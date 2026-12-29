@@ -2,6 +2,11 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.97.0
+
+- **Alle Fragen in einem Topf:** Bei Mic Drop, Flunkerfakt, Vernissage und Wer war's? gibt es kein „Basis“ und „Extra“ mehr. Alle Fragen sind immer dabei, und was ihr schon gespielt habt, bleibt gespielt
+- **Aufgeräumte Einstellungen:** Schalter für Fragenpakete erscheinen nur noch, wenn ein Spiel mehr als ein Paket hat, zum Beispiel mit eurem eigenen
+
 ## 0.96.0
 
 - **Figurendle, jetzt auch mit Pokémon:** Errate 386 Pokémon aus den Generationen 1 bis 3. Die Hinweise sind Typ 1, Typ 2, Lebensraum, Farbe, Entwicklungsstufe, Höhe und Gewicht

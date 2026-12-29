@@ -32,8 +32,13 @@ if (file) {
   }
 } else {
   for (const g of allGames()) {
-    for (const { info } of g.packs) {
-      if (info.error) {
+    for (const { info, pack } of g.packs) {
+      const ids = (pack?.items ?? []).flatMap((x) => (x.id === undefined ? [] : [String(x.id)]));
+      const double = ids.filter((x, i) => ids.indexOf(x) !== i);
+      if (double.length) {
+        errors++;
+        console.log(`✘ ${info.key}: "id" doppelt vergeben: ${double.join(', ')}`);
+      } else if (info.error) {
         errors++;
         console.log(`✘ ${info.key}: ${info.error}`);
       } else console.log(`✔ ${info.key}: ${info.count} Einträge`);

@@ -1,7 +1,7 @@
 {
  "name": "Basis",
  "author": "UP!",
- "version": "2.0.0",
+ "version": "2.1.0",
  "description": "Mitgelieferte Fragen",
  "items": [
   {
@@ -88,6 +88,902 @@
    "id": "74",
    "prompt": "Ein schlechter Name für eine Zahnarztpraxis",
    "stufe": "familie"
+  },
+  {
+   "id": "x5",
+   "prompt": "Ein Schild, das man nie an einer Haustür sehen will",
+   "stufe": "familie"
+  },
+  {
+   "id": "x6",
+   "prompt": "Die schlechteste Durchsage im Flugzeug",
+   "stufe": "familie"
+  },
+  {
+   "id": "x14",
+   "prompt": "Was der Nachbar wirklich in seiner Garage macht",
+   "stufe": "familie"
+  },
+  {
+   "id": "x15",
+   "prompt": "Ein Titel für einen Actionfilm über Rentner"
+  },
+  {
+   "id": "x22",
+   "prompt": "Was man auf keinen Fall in eine Kontaktanzeige schreiben sollte"
+  },
+  {
+   "id": "x25",
+   "prompt": "Ein Name für eine Boyband aus Opas",
+   "stufe": "familie"
+  },
+  {
+   "id": "x27",
+   "prompt": "Ein Gericht, das nur aus Resten besteht, mit einem schicken Namen",
+   "stufe": "familie"
+  },
+  {
+   "id": "x32",
+   "prompt": "Die ehrlichste Bewertung für ein Hotel mit einem Stern",
+   "stufe": "familie"
+  },
+  {
+   "id": "x46",
+   "prompt": "Was man nie auf einen Geburtstagskuchen schreiben sollte",
+   "stufe": "familie"
+  },
+  {
+   "id": "x49",
+   "prompt": "Der schlechteste Name für eine Fluggesellschaft",
+   "stufe": "familie"
+  },
+  {
+   "id": "x55",
+   "prompt": "Ein Satz, der jede Videokonferenz sofort beendet"
+  },
+  {
+   "id": "x63",
+   "prompt": "Die unhöflichste Art, sich zu verabschieden",
+   "stufe": "familie"
+  },
+  {
+   "id": "x77",
+   "prompt": "Eine schlechte Idee für ein Tattoo"
+  },
+  {
+   "id": "x79",
+   "prompt": "Der seltsamste Grund für eine Krankmeldung"
+  },
+  {
+   "id": "x94",
+   "prompt": "Was die Großeltern heimlich im Internet machen"
+  },
+  {
+   "id": "x105",
+   "prompt": "Was ein Papagei verrät, wenn er zu viel gehört hat",
+   "stufe": "familie"
+  },
+  {
+   "id": "x110",
+   "prompt": "Was man im Wartezimmer beim Arzt besser nicht sagt"
+  },
+  {
+   "id": "x119",
+   "prompt": "Der schlechteste Spruch, um nach einem Date noch auf einen Kaffee mit reinzukommen",
+   "stufe": "frech"
+  },
+  {
+   "id": "x120",
+   "prompt": "Was in der Nachricht steht, die man um 3 Uhr nachts besser nicht abschickt",
+   "stufe": "frech"
+  },
+  {
+   "id": "x124",
+   "prompt": "Das Peinlichste, was man beim ersten Treffen mit den Schwiegereltern sagen kann",
+   "stufe": "frech"
+  },
+  {
+   "id": "x125",
+   "prompt": "Ein ehrlicher Text für ein Dating-Profil",
+   "stufe": "frech"
+  },
+  {
+   "id": "x130",
+   "prompt": "Was man auf einer Firmenfeier nach dem dritten Glas besser nicht sagt",
+   "stufe": "frech"
+  },
+  {
+   "id": "x131",
+   "prompt": "Der wahre Grund, warum der Ex sich wieder meldet",
+   "stufe": "frech"
+  },
+  {
+   "id": "x133",
+   "prompt": "Was im Gruppenchat steht, wenn du die Party früh verlässt",
+   "stufe": "frech"
+  },
+  {
+   "id": "x135",
+   "prompt": "Was man nie beim Speed-Dating fragen sollte",
+   "stufe": "frech"
+  },
+  {
+   "id": "x138",
+   "prompt": "Was deine Nachbarn über deine letzte Party erzählen",
+   "stufe": "frech"
+  },
+  {
+   "id": "x141",
+   "prompt": "Der schlechteste Grund, Schluss zu machen",
+   "stufe": "frech"
+  },
+  {
+   "id": "x143",
+   "prompt": "Was man nie in eine Hochzeitsrede einbauen sollte",
+   "stufe": "frech"
+  },
+  {
+   "id": "x148",
+   "prompt": "Das schlechteste Kompliment, das man jemandem machen kann",
+   "stufe": "frech"
+  },
+  {
+   "id": "x150",
+   "prompt": "Ein Grund, warum der Mitbewohner auszieht",
+   "stufe": "frech"
+  },
+  {
+   "id": "x154",
+   "prompt": "Was man im Fitnessstudio auf keinen Fall laut sagen sollte",
+   "stufe": "frech"
+  },
+  {
+   "id": "x155",
+   "prompt": "Was Oma wirklich über deine neue Frisur denkt",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn1",
+   "prompt": "{name} wurde aus dem Zoo geworfen. Was ist passiert?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn2",
+   "prompt": "Was {name} googelt, sobald niemand hinschaut"
+  },
+  {
+   "id": "xn3",
+   "prompt": "{name} hält auf deiner Hochzeit eine Rede. Wie lautet der erste Satz?"
+  },
+  {
+   "id": "xn4",
+   "prompt": "{name} regiert ab morgen Deutschland. Wie lautet das erste Gesetz?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn5",
+   "prompt": "Über {name} gibt es jetzt eine True-Crime-Doku. Wie heißt sie?"
+  },
+  {
+   "id": "xn6",
+   "prompt": "Der Warnhinweis, der auf {name} kleben müsste",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn7",
+   "prompt": "{name} hat eine Sekte gegründet. Woran müssen alle glauben?"
+  },
+  {
+   "id": "xn8",
+   "prompt": "Was die Nachbarn der Polizei über {name} erzählen"
+  },
+  {
+   "id": "xn9",
+   "prompt": "{name} sagt: „Es ist nicht das, wonach es aussieht.“ Wonach sieht es aus?"
+  },
+  {
+   "id": "xn10",
+   "prompt": "{name} hat Hausverbot im Baumarkt. Was steht in der Begründung?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn11",
+   "prompt": "{name} wurde verhaftet. Wie lautet die Schlagzeile?"
+  },
+  {
+   "id": "xn12",
+   "prompt": "{name} hat einen Weltrekord aufgestellt. Worin?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn13",
+   "prompt": "{name} eröffnet ein Restaurant. Warum ist es nach einem Tag wieder zu?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn14",
+   "prompt": "{name} bekommt ein eigenes Denkmal. Was steht auf der Tafel?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn15",
+   "prompt": "{name} hat einen Zaubertrank gebraut. Was passiert, wenn man ihn trinkt?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn16",
+   "prompt": "{name} unterrichtet ab morgen ein neues Schulfach. Welches?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn17",
+   "prompt": "{name} sitzt auf einer einsamen Insel fest. Was steht in der Flaschenpost?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn18",
+   "prompt": "Der Titel der Autobiografie von {name}",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn19",
+   "prompt": "Die Ausrede, mit der {name} immer durchkommt",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn20",
+   "prompt": "{name} war eine Nacht im Supermarkt eingeschlossen. Was finden die Angestellten am Morgen?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn21",
+   "prompt": "{name} begrüßt die ersten Außerirdischen. Was geht dabei schief?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn22",
+   "prompt": "Eine Ein-Stern-Bewertung für eine Stadtführung mit {name}",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn23",
+   "prompt": "{name} hat einen Tag lang auf dein Haustier aufgepasst. Was ist jetzt anders?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn24",
+   "prompt": "{name} hat etwas erfunden, das sofort verboten wurde. Was?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn25",
+   "prompt": "{name} soll auf fremde Kinder aufpassen. Warum sagen die Eltern wieder ab?"
+  },
+  {
+   "id": "xn26",
+   "prompt": "{name} klingelt nachts um drei bei dir. Wie lautet die Begründung?"
+  },
+  {
+   "id": "xn27",
+   "prompt": "Was der Geheimdienst über {name} notiert hat"
+  },
+  {
+   "id": "xn28",
+   "prompt": "{name} hat im Lotto gewonnen. Warum ist nach einer Woche alles weg?"
+  },
+  {
+   "id": "xn29",
+   "prompt": "{name} macht die Durchsage im Flugzeug. Was hören die Passagiere?"
+  },
+  {
+   "id": "xn30",
+   "prompt": "Der wahre Grund, warum {name} nicht mehr zum Klassentreffen eingeladen wird"
+  },
+  {
+   "id": "xn31",
+   "prompt": "Das Letzte, was {name} sagte, bevor im ganzen Haus der Strom ausfiel"
+  },
+  {
+   "id": "xn32",
+   "prompt": "{name} bringt ein eigenes Parfüm heraus. Wonach riecht es?"
+  },
+  {
+   "id": "xn33",
+   "prompt": "Was im Arbeitszeugnis von {name} zwischen den Zeilen steht"
+  },
+  {
+   "id": "xn34",
+   "prompt": "{name} ist auf einer Dating-App. Was steht im Profil?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn35",
+   "prompt": "Der Anmachspruch, mit dem {name} es wirklich versucht hat",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn36",
+   "prompt": "Was {name} nach dem dritten Cocktail allen erzählt",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn37",
+   "prompt": "Warum {name} in deiner Lieblingsbar Hausverbot hat",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn38",
+   "prompt": "Die Nachricht, die {name} um 3 Uhr nachts an die falsche Person schickt",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn39",
+   "prompt": "Das erste Date mit {name} ist nach zehn Minuten vorbei. Warum?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn40",
+   "prompt": "{name} wacht nach der Party auf einem fremden Sofa auf. Wie lautet die erste Frage?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn41",
+   "prompt": "{name} plant die letzte Party vor deiner Hochzeit. Was steht auf dem Programm?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn42",
+   "prompt": "{name} hat ein Trinkspiel erfunden. Wie lautet die wichtigste Regel?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn43",
+   "prompt": "Der Pilot hat vergessen, das Mikro auszuschalten. Was hören alle Passagiere?"
+  },
+  {
+   "id": "xn44",
+   "prompt": "Eine Ein-Stern-Bewertung für den Himmel",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn45",
+   "prompt": "Der Betreff der E-Mail, die aus Versehen an die ganze Firma ging"
+  },
+  {
+   "id": "xn46",
+   "prompt": "Die Polizei öffnet deinen Kofferraum. Was sagst du als Erstes?"
+  },
+  {
+   "id": "xn47",
+   "prompt": "Was auf dem Zettel steht, den der Nachbar an deine Tür geklebt hat",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn48",
+   "prompt": "Mit welchem Satz ruinierst du ein perfektes Vorstellungsgespräch in letzter Sekunde?"
+  },
+  {
+   "id": "xn49",
+   "prompt": "Deine Zahnärztin schaut dir in den Mund und holt das ganze Team dazu. Was sagt sie?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn50",
+   "prompt": "Dein Handy liest im vollen Zug aus Versehen eine Nachricht laut vor. Welche?"
+  },
+  {
+   "id": "xn51",
+   "prompt": "Die Durchsage im Supermarkt, nach der alle ihre Einkaufswagen stehen lassen",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn52",
+   "prompt": "Das Erste, was dein Date sagt, nachdem es deine Wohnung gesehen hat",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn53",
+   "prompt": "Was auf dem Schild steht, das nur wegen dir im Schwimmbad hängt",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn54",
+   "prompt": "Du wirst nachts im Museum erwischt. Wie lautet deine Ausrede?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn55",
+   "prompt": "Du öffnest dem Paketboten die Tür und bereust es sofort. Warum?"
+  },
+  {
+   "id": "xn56",
+   "prompt": "Eine Ein-Stern-Bewertung für deine letzte Geburtstagsfeier",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn57",
+   "prompt": "Deine Familie hat eine Chatgruppe ohne dich. Wie heißt sie?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn58",
+   "prompt": "Das Flugzeug landet auf der falschen Insel. Woran merkst du es zuerst?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn59",
+   "prompt": "Du hast aus Versehen den Drachen des Königs freigelassen. Wie erklärst du es ihm?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn60",
+   "prompt": "Der Satz, mit dem man garantiert aus der Bibliothek fliegt",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn61",
+   "prompt": "Eine Ein-Stern-Bewertung für das Meer",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn62",
+   "prompt": "Eine Ein-Stern-Bewertung für die Arche Noah",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn63",
+   "prompt": "Dein Wunsch an die gute Fee ging schief. Was hast du jetzt?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn64",
+   "prompt": "Der Lehrer verlässt kurz den Raum. Was findet er, als er zurückkommt?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn65",
+   "prompt": "Die Lehrerin ruft deine Eltern an. Wie lautet ihr erster Satz?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn66",
+   "prompt": "Der Elternbrief, nach dem kein Kind mehr auf Klassenfahrt darf",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn67",
+   "prompt": "Du bist aus Versehen König geworden. Welcher Fehler passiert dir am ersten Tag?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn68",
+   "prompt": "Die Geisterbahn hat geschlossen. Was war den Besuchern zu gruselig?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn69",
+   "prompt": "Der Zauberer hat den Trick vermasselt. Was sagt er dem Publikum?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn70",
+   "prompt": "Was der Weihnachtsmann über deine Familie in sein Notizbuch schreibt",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn71",
+   "prompt": "Der Osterhase wurde gefeuert. Was steht im Kündigungsschreiben?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn72",
+   "prompt": "Du versteckst dich im Schrank und wirst gefunden. Was sagst du?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn73",
+   "prompt": "Oma hat ein neues Hobby. Warum macht sich die Familie Sorgen?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn74",
+   "prompt": "Das Schild am Eingang zum schlechtesten Freizeitpark der Welt",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn75",
+   "prompt": "Der Eiswagen fährt durch die Straße und alle rennen weg. Warum?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn76",
+   "prompt": "Der Roboter im Haushalt streikt. Was fordert er?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn77",
+   "prompt": "Der letzte Satz im Reisetagebuch eines sehr schlechten Entdeckers",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn78",
+   "prompt": "Was der Wetterbericht noch nie ansagen musste",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn79",
+   "prompt": "Der Moderator liest den falschen Zettel vor. Was hört ganz Deutschland?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn80",
+   "prompt": "Das steht im Kleingedruckten auf der Einladung zum Kindergeburtstag",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn81",
+   "prompt": "Der Museumsführer hat keine Ahnung. Wie erklärt er die Mona Lisa?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn82",
+   "prompt": "Die Hüpfburg musste geräumt werden. Was war der Grund?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn83",
+   "prompt": "Du triffst dich selbst in 30 Jahren. Welche Warnung bekommst du?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn84",
+   "prompt": "Die Durchsage im Zug, bei der niemand mehr lacht",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn85",
+   "prompt": "Dein Klassenfoto ist ruiniert. Was ist im Hintergrund zu sehen?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn86",
+   "prompt": "Das Schlimmste, was der Tierarzt über dein Haustier sagen kann",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn87",
+   "prompt": "Der Koch kommt persönlich an deinen Tisch. Was muss er dir gestehen?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn88",
+   "prompt": "Die Regel im Hotel, bei der man sofort wieder auscheckt",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn89",
+   "prompt": "Der Satz, den man vom Chirurgen kurz vor der Narkose nicht hören will"
+  },
+  {
+   "id": "xn90",
+   "prompt": "Du wachst aus der Narkose auf. Was hast du dem Personal alles erzählt?"
+  },
+  {
+   "id": "xn91",
+   "prompt": "Die Yogalehrerin verliert die Geduld. Was sagt sie?"
+  },
+  {
+   "id": "xn92",
+   "prompt": "Bei der Trauung ruft jemand „Halt!“. Was kommt danach?"
+  },
+  {
+   "id": "xn93",
+   "prompt": "Der Trauredner hat die Zettel verwechselt. Wie fängt die Rede an?"
+  },
+  {
+   "id": "xn94",
+   "prompt": "Das Testament wird verlesen. Was bekommst ausgerechnet du?"
+  },
+  {
+   "id": "xn95",
+   "prompt": "Dein Bildschirm wird noch geteilt. Was sehen gerade alle Kollegen?"
+  },
+  {
+   "id": "xn96",
+   "prompt": "Deine Abwesenheitsnotiz, nach der dich niemand mehr anschreibt"
+  },
+  {
+   "id": "xn97",
+   "prompt": "Der Zettel am Bürokühlschrank, nach dem niemand mehr dort isst"
+  },
+  {
+   "id": "xn98",
+   "prompt": "Der Vermieter steht unangemeldet vor der Tür. Was versteckst du zuerst?"
+  },
+  {
+   "id": "xn99",
+   "prompt": "Dein Taxifahrer dreht sich langsam um. Was sagt er?"
+  },
+  {
+   "id": "xn100",
+   "prompt": "Der Friseur sagt „Ups“. Was sagt er als Nächstes?"
+  },
+  {
+   "id": "xn101",
+   "prompt": "Das Navi führt dich an einen dunklen See. Was sagt es dann?"
+  },
+  {
+   "id": "xn102",
+   "prompt": "Was der Zoll in deinem Koffer findet und niemand erklären kann"
+  },
+  {
+   "id": "xn103",
+   "prompt": "Die Selbsthilfegruppe, in die du eigentlich gehörst"
+  },
+  {
+   "id": "xn104",
+   "prompt": "Eine Ein-Stern-Bewertung für die eigene Hochzeit"
+  },
+  {
+   "id": "xn105",
+   "prompt": "Eine Ein-Stern-Bewertung für die Hölle"
+  },
+  {
+   "id": "xn106",
+   "prompt": "Was die Vormieter in der Wohnung zurückgelassen haben, ohne etwas zu sagen"
+  },
+  {
+   "id": "xn107",
+   "prompt": "Dein Chef schreibt „Haben Sie kurz Zeit?“. Was ist aufgeflogen?"
+  },
+  {
+   "id": "xn108",
+   "prompt": "Der erste Satz einer Entschuldigung, die alles nur schlimmer macht"
+  },
+  {
+   "id": "xn109",
+   "prompt": "Die Kleinanzeige, bei der man lieber nicht nachfragt"
+  },
+  {
+   "id": "xn110",
+   "prompt": "Der Durchsuchungsbefehl gilt nur für eine Schublade. Was ist drin?"
+  },
+  {
+   "id": "xn111",
+   "prompt": "Die Therapeutin klappt ihr Notizbuch zu. Was sagt sie?"
+  },
+  {
+   "id": "xn112",
+   "prompt": "Die Schlagzeile, mit der dein Heimatort weltberühmt wird"
+  },
+  {
+   "id": "xn113",
+   "prompt": "Dein Horoskop für morgen ist erschreckend genau. Was steht drin?"
+  },
+  {
+   "id": "xn114",
+   "prompt": "Der Handwerker schaut hinter die Wand und pfeift leise. Was sagt er?"
+  },
+  {
+   "id": "xn115",
+   "prompt": "Deine Eltern finden dein Dating-Profil. Welche Zeile lesen sie laut vor?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn116",
+   "prompt": "Das Date läuft perfekt. Mit welchem Geständnis machst du alles kaputt?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn117",
+   "prompt": "Du stehst morgens in fremden Schuhen vor deiner Tür. Was ist passiert?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn118",
+   "prompt": "Eine Ein-Stern-Bewertung für dich als Date",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn119",
+   "prompt": "Dein Ex hat einen Song über dich geschrieben. Wie heißt er?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn120",
+   "prompt": "Du hast das Mikro auf der Hochzeit und zwei Gläser zu viel. Was sagst du?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn121",
+   "prompt": "Die Notiz in deinem Handy von letzter Nacht, die du nicht mehr verstehst",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn122",
+   "prompt": "Der Barkeeper gibt dir nichts mehr. Was hast du gerade gesagt?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn123",
+   "prompt": "Beim Kennenlernen fragen die Schwiegereltern nach deinen Hobbys. Welche Antwort war falsch?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn124",
+   "prompt": "Du hast aus Versehen ein drei Jahre altes Foto geliked. Wie redest du dich raus?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn125",
+   "prompt": "Der Name deines WLANs, der die Nachbarn endgültig verstört",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn126",
+   "prompt": "Warum die Nachbarn deinen Namen jetzt auch kennen",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn127",
+   "prompt": "Der letzte Eintrag im Gästebuch der Ferienwohnung nach eurer Party",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn128",
+   "prompt": "Das Schild vor der gefährlichsten Bäckerei der Stadt",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn129",
+   "prompt": "Dein Hund kann einen Tag lang sprechen. Was verrät er als Erstes?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn130",
+   "prompt": "Eine Superkraft, die in der Öffentlichkeit nur peinlich ist",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn131",
+   "prompt": "Eine Eissorte, wegen der die Polizei kommen musste",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn132",
+   "prompt": "Mit diesem Hobby hast du nach einer Woche keine Nachbarn mehr",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn133",
+   "prompt": "Der dümmste Streit, der je in einem Auto geführt wurde",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn134",
+   "prompt": "Der Name für einen Hund, den man im Park nicht laut rufen will",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn135",
+   "prompt": "Aliens landen im Garten deiner Nachbarn. Was steht am nächsten Tag in der Zeitung?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn136",
+   "prompt": "Das Gerücht, das der Osterhase unbedingt loswerden will",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn137",
+   "prompt": "Die Regel im Schwimmbad, zu der es eine lange Geschichte gibt",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn138",
+   "prompt": "Dein Kühlschrank darf dich bewerten. Was schreibt er?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn139",
+   "prompt": "Der letzte Satz in einem sehr schlechten Krimi",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn140",
+   "prompt": "Du sollst einen Geist rauswerfen. Wie formulierst du es?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn141",
+   "prompt": "Das ehrlichste Etikett auf einer Tüte Chips",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn142",
+   "prompt": "Kinder regieren das Land. Was ist ab sofort verboten?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn143",
+   "prompt": "Du gewinnst Gold in etwas, worauf niemand stolz wäre. Worin?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn144",
+   "prompt": "Das Geschenk zum 18. Geburtstag, nach dem niemand mehr feiert"
+  },
+  {
+   "id": "xn145",
+   "prompt": "Das Klassentreffen eskaliert. Wer hat was gesagt?"
+  },
+  {
+   "id": "xn146",
+   "prompt": "Ein Gesetz, das nur wegen deiner Schwiegereltern gemacht wurde"
+  },
+  {
+   "id": "xn147",
+   "prompt": "Heiratsantrag im Baumarkt. Wie lautet der Text?"
+  },
+  {
+   "id": "xn148",
+   "prompt": "Was auf dem T-Shirt eines Superschurken im Urlaub steht"
+  },
+  {
+   "id": "xn149",
+   "prompt": "Die letzte Durchsage des Kapitäns, bevor alle zu den Rettungsbooten rennen"
+  },
+  {
+   "id": "xn150",
+   "prompt": "Der Satz auf einer Beerdigung, nach dem alle dich anschauen"
+  },
+  {
+   "id": "xn151",
+   "prompt": "Im Escape Room geht die Tür auf. Warum gehst du lieber zurück?"
+  },
+  {
+   "id": "xn152",
+   "prompt": "Die Hochzeitsreise beginnt mit einem schlechten Zeichen. Welchem?"
+  },
+  {
+   "id": "xn153",
+   "prompt": "Was dein Kater am Sonntagmorgen zu dir sagt",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn154",
+   "prompt": "Der Türsteher schüttelt den Kopf. Wie begründet er es?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn155",
+   "prompt": "Der schlechteste Name für einen Cocktail",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn156",
+   "prompt": "Die schlechteste Ausrede, warum du nicht zurückgeschrieben hast",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn157",
+   "prompt": "Warum das Trinkspiel nach fünf Minuten abgebrochen wurde",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn158",
+   "prompt": "Dein Chef trifft dich nachts im Club. Was sagst du?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn159",
+   "prompt": "Was der Taxifahrer um 4 Uhr nachts nie wieder hören will",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn160",
+   "prompt": "Eine ehrliche Bewertung deines letzten Dates in fünf Wörtern",
+   "stufe": "frech"
   }
  ]
 }

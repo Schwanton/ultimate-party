@@ -4,6 +4,7 @@
  *
  * - eigene Content-Packs aus dem alten Ordner wandern in den neuen
  * - der alte, mitgelieferte Ordner wird gelöscht (nur wenn er von UP! stammt und der neue da ist)
+ * - das frühere Zusatz-Paket „Extra“ wird entfernt, weil seine Fragen jetzt im Basis-Paket stehen
  * - Gespeichertes in .up-data (Kartenstapel, Raum-Einstellungen, Spielstände, Schlüssel) zieht mit um
  */
 
@@ -30,6 +31,9 @@ export const RENAMED_GAMES: Record<string, string> = {
 export const MOVED_GAMES: Record<string, string> = {
   abgrund: 'Schwanton/up-abgrund',
 };
+
+/** Spiele, bei denen das Paket „Extra“ im Basis-Paket aufgegangen ist (Eintrag „5“ aus Extra heißt dort „x5“) */
+const MERGED_EXTRA = ['flunkerfakt', 'mic-drop', 'vernissage', 'wer-wars'];
 
 const DATA = path.join(ROOT, '.up-data');
 
@@ -158,6 +162,53 @@ function migrateData(data: string) {
   }
 }
 
+/** Altes Paket „Extra“ entfernen und schon gespielte Fragen daraus im Kartenstapel weiter als gespielt führen */
+function migrateExtraPacks(games: string, data: string, log: (s: string) => void) {
+  const merged: string[] = []; // "<spiel>/<sprache>"
+  for (const game of MERGED_EXTRA) {
+    for (const lang of ['de', 'en']) {
+      const dir = path.join(games, game, 'content', lang);
+      const file = path.join(dir, 'extra.json');
+      if (!fs.existsSync(path.join(dir, 'basis.json'))) continue;
+      if (fs.existsSync(file)) {
+        // Ein eigenes Paket, das zufällig extra.json heißt, bleibt unangetastet
+        const pack = readJson(file) as { name?: string; author?: string } | undefined;
+        if (pack?.name !== 'Extra' || pack.author !== 'UP!') continue;
+        fs.rmSync(file, { force: true });
+        log(`Paket „Extra“ von ${game} (${lang}) entfernt, die Fragen stehen jetzt im Basis-Paket`);
+      }
+      merged.push(`${game}/${lang}`);
+    }
+  }
+
+  const decksFile = path.join(data, 'decks.json');
+  const decks = readJson(decksFile) as Record<string, string[]> | undefined;
+  if (decks && typeof decks === 'object') {
+    let changed = false;
+    for (const id of merged) {
+      const old = `${id}/extra#`;
+      if (!Array.isArray(decks[id]) || !decks[id].some((k) => k.startsWith(old))) continue;
+      decks[id] = [...new Set(decks[id].map((k) => (k.startsWith(old) ? `${id}/basis#x${k.slice(old.length)}` : k)))];
+      changed = true;
+    }
+    if (changed) writeJson(decksFile, decks);
+  }
+
+  const roomsFile = path.join(data, 'rooms.json');
+  const rooms = readJson(roomsFile) as Record<string, { settings?: { disabledPacks?: string[] } }> | undefined;
+  if (rooms && typeof rooms === 'object') {
+    const gone = new Set(merged.map((id) => `${id}/extra`));
+    let changed = false;
+    for (const room of Object.values(rooms)) {
+      const list = room?.settings?.disabledPacks;
+      if (!Array.isArray(list) || !list.some((k) => gone.has(k))) continue;
+      room.settings!.disabledPacks = list.filter((k) => !gone.has(k));
+      changed = true;
+    }
+    if (changed) writeJson(roomsFile, rooms);
+  }
+}
+
 /** Umgezogene Spiele aus games/ nach spiele/ verschieben und als installiert eintragen */
 function migrateMoved(games: string, installed: string, data: string, log: (s: string) => void) {
   for (const [id, repo] of Object.entries(MOVED_GAMES)) {
@@ -204,5 +255,10 @@ export function migrateRenamedGames(log: (s: string) => void = (s) => console.lo
     migrateData(dirs.data);
   } catch (e) {
     console.error('[UP!] Gespeicherte Daten konnten nicht umgestellt werden:', (e as Error).message);
+  }
+  try {
+    migrateExtraPacks(dirs.games, dirs.data, log);
+  } catch (e) {
+    console.error('[UP!] Zusammengelegte Fragenpakete konnten nicht aufgeräumt werden:', (e as Error).message);
   }
 }

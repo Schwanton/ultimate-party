@@ -200,9 +200,18 @@ function GamesPage({ onManage, ...p }: PageProps & { onManage: () => void }) {
           const name = gameName(g, lang);
           const off = hidden.includes(g.id);
           const packs = host.packs.filter((x) => x.game === g.id && x.lang === lang);
+          // Schalter erst ab zwei Paketen: Ein einzelnes lässt sich nicht sinnvoll abschalten
+          const showPacks = packs.length > 1 || packs.some((x) => x.error);
+          const usable = packs.filter((x) => !x.error);
+          const chosen = usable.filter((x) => !disabled.includes(x.key));
+          const packsOn = chosen.length ? chosen : usable; // alle aus = alle an (wie im Server)
+          const setPack = (key: string, on: boolean) => {
+            const off = usable.filter((x) => (x.key === key ? !on : !packsOn.includes(x))).map((x) => x.key);
+            net.send('settings', { patch: { disabledPacks: [...disabled.filter((k) => !usable.some((x) => x.key === k)), ...off] } });
+          };
           const deck = host.decks?.find((d) => d.game === g.id);
           const missing = keyMissing(g);
-          const canOpen = packs.length > 0 || !!deck || !!g.secrets?.length;
+          const canOpen = showPacks || !!deck || !!g.secrets?.length;
           const open = canOpen && openId === g.id;
           const status = off ? t('settings.hidden') : deck ? t(deck.left === deck.total ? 'settings.deckFresh' : 'settings.deckLeft', { left: deck.left, total: deck.total }) : '';
           const head = (
@@ -224,7 +233,7 @@ function GamesPage({ onManage, ...p }: PageProps & { onManage: () => void }) {
               </div>
               {open && (
                 <div style={{ padding: '4px 16px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  {packs.length > 0 && (
+                  {showPacks && (
                     <div role="group" aria-label={t('settings.packs')} style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
                       {packs.map((x) => (
                         <div key={x.key} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 14px 10px 18px', borderRadius: 16, background: 'var(--surface)' }}>
@@ -232,8 +241,8 @@ function GamesPage({ onManage, ...p }: PageProps & { onManage: () => void }) {
                             <div style={{ fontSize: 19, fontWeight: 700 }}>{x.name}</div>
                             <div style={{ fontSize: 16, color: x.error ? 'var(--orange)' : 'var(--muted)' }}>{x.error ?? t('settings.packCount', { n: x.count })}</div>
                           </div>
-                          <Switch on={!x.error && !disabled.includes(x.key)} disabled={!!x.error} label={x.name}
-                            onChange={(on) => net.send('settings', { patch: { disabledPacks: on ? disabled.filter((k) => k !== x.key) : [...disabled, x.key] } })} />
+                          <Switch on={packsOn.includes(x)} disabled={!!x.error || (packsOn.length === 1 && packsOn[0] === x)} label={x.name}
+                            onChange={(on) => setPack(x.key, on)} />
                         </div>
                       ))}
                     </div>

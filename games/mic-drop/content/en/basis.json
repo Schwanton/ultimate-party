@@ -1,7 +1,7 @@
 {
  "name": "Basic",
  "author": "UP!",
- "version": "2.0.0",
+ "version": "2.1.0",
  "description": "Built-in prompts",
  "items": [
   {
@@ -88,6 +88,902 @@
    "id": "74",
    "prompt": "A bad name for a dentist's office",
    "stufe": "familie"
+  },
+  {
+   "id": "x5",
+   "prompt": "A sign you never want to see on a front door",
+   "stufe": "familie"
+  },
+  {
+   "id": "x6",
+   "prompt": "The worst announcement on a plane",
+   "stufe": "familie"
+  },
+  {
+   "id": "x14",
+   "prompt": "What your neighbor is really doing in the garage",
+   "stufe": "familie"
+  },
+  {
+   "id": "x15",
+   "prompt": "A title for an action movie about retirees"
+  },
+  {
+   "id": "x22",
+   "prompt": "Something you should never write in a dating profile"
+  },
+  {
+   "id": "x25",
+   "prompt": "A name for a boy band made of grandpas",
+   "stufe": "familie"
+  },
+  {
+   "id": "x27",
+   "prompt": "A fancy name for a dish made only of leftovers",
+   "stufe": "familie"
+  },
+  {
+   "id": "x32",
+   "prompt": "The most honest review of a one-star hotel",
+   "stufe": "familie"
+  },
+  {
+   "id": "x46",
+   "prompt": "Something you should never write on a birthday cake",
+   "stufe": "familie"
+  },
+  {
+   "id": "x49",
+   "prompt": "The worst name for an airline",
+   "stufe": "familie"
+  },
+  {
+   "id": "x55",
+   "prompt": "A sentence that instantly ends any video call"
+  },
+  {
+   "id": "x63",
+   "prompt": "The rudest way to say goodbye",
+   "stufe": "familie"
+  },
+  {
+   "id": "x77",
+   "prompt": "A bad idea for a tattoo"
+  },
+  {
+   "id": "x79",
+   "prompt": "The strangest excuse for calling in sick"
+  },
+  {
+   "id": "x94",
+   "prompt": "What grandparents secretly do on the internet"
+  },
+  {
+   "id": "x105",
+   "prompt": "What a parrot reveals after hearing too much",
+   "stufe": "familie"
+  },
+  {
+   "id": "x110",
+   "prompt": "Something you shouldn't say in a doctor's waiting room"
+  },
+  {
+   "id": "x119",
+   "prompt": "The worst line to get invited in for coffee after a date",
+   "stufe": "frech"
+  },
+  {
+   "id": "x120",
+   "prompt": "What's in the message you'd better not send at 3 a.m.",
+   "stufe": "frech"
+  },
+  {
+   "id": "x124",
+   "prompt": "The most embarrassing thing to say when meeting the in-laws",
+   "stufe": "frech"
+  },
+  {
+   "id": "x125",
+   "prompt": "An honest dating profile text",
+   "stufe": "frech"
+  },
+  {
+   "id": "x130",
+   "prompt": "What you'd better not say at the office party after the third drink",
+   "stufe": "frech"
+  },
+  {
+   "id": "x131",
+   "prompt": "The real reason your ex gets back in touch",
+   "stufe": "frech"
+  },
+  {
+   "id": "x133",
+   "prompt": "What the group chat says when you leave the party early",
+   "stufe": "frech"
+  },
+  {
+   "id": "x135",
+   "prompt": "What you should never ask at speed dating",
+   "stufe": "frech"
+  },
+  {
+   "id": "x138",
+   "prompt": "What your neighbours say about your last party",
+   "stufe": "frech"
+  },
+  {
+   "id": "x141",
+   "prompt": "The worst reason to break up",
+   "stufe": "frech"
+  },
+  {
+   "id": "x143",
+   "prompt": "What you should never put in a wedding speech",
+   "stufe": "frech"
+  },
+  {
+   "id": "x148",
+   "prompt": "The worst compliment you can give someone",
+   "stufe": "frech"
+  },
+  {
+   "id": "x150",
+   "prompt": "A reason your flatmate moves out",
+   "stufe": "frech"
+  },
+  {
+   "id": "x154",
+   "prompt": "What you should never say out loud at the gym",
+   "stufe": "frech"
+  },
+  {
+   "id": "x155",
+   "prompt": "What Grandma really thinks of your new haircut",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn1",
+   "prompt": "{name} got thrown out of the zoo. What happened?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn2",
+   "prompt": "What {name} googles when nobody is looking"
+  },
+  {
+   "id": "xn3",
+   "prompt": "{name} gives a speech at your wedding. What is the opening line?"
+  },
+  {
+   "id": "xn4",
+   "prompt": "{name} runs the country from tomorrow. What is the first law?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn5",
+   "prompt": "There is now a true crime documentary about {name}. What is it called?"
+  },
+  {
+   "id": "xn6",
+   "prompt": "The warning label that should be stuck on {name}",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn7",
+   "prompt": "{name} has founded a cult. What does everyone have to believe?"
+  },
+  {
+   "id": "xn8",
+   "prompt": "What the neighbours tell the police about {name}"
+  },
+  {
+   "id": "xn9",
+   "prompt": "{name} says: “It's not what it looks like.” What does it look like?"
+  },
+  {
+   "id": "xn10",
+   "prompt": "{name} is banned from the hardware store. What reason is given?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn11",
+   "prompt": "{name} has been arrested. What is the headline?"
+  },
+  {
+   "id": "xn12",
+   "prompt": "{name} has set a world record. In what?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn13",
+   "prompt": "{name} opens a restaurant. Why does it close after one day?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn14",
+   "prompt": "{name} gets a statue. What does the plaque say?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn15",
+   "prompt": "{name} has brewed a magic potion. What happens when you drink it?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn16",
+   "prompt": "{name} teaches a new school subject from tomorrow. Which one?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn17",
+   "prompt": "{name} is stuck on a desert island. What does the message in the bottle say?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn18",
+   "prompt": "The title of the autobiography by {name}",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn19",
+   "prompt": "The excuse {name} always gets away with",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn20",
+   "prompt": "{name} was locked in the supermarket overnight. What do the staff find in the morning?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn21",
+   "prompt": "{name} welcomes the first aliens. What goes wrong?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn22",
+   "prompt": "A one-star review of a city tour with {name}",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn23",
+   "prompt": "{name} looked after your pet for a day. What is different now?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn24",
+   "prompt": "{name} invented something that was banned immediately. What?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn25",
+   "prompt": "{name} is supposed to babysit. Why do the parents cancel?"
+  },
+  {
+   "id": "xn26",
+   "prompt": "{name} rings your doorbell at 3 a.m. What is the explanation?"
+  },
+  {
+   "id": "xn27",
+   "prompt": "What the secret service has written down about {name}"
+  },
+  {
+   "id": "xn28",
+   "prompt": "{name} won the lottery. Why is all the money gone after a week?"
+  },
+  {
+   "id": "xn29",
+   "prompt": "{name} makes the announcement on the plane. What do the passengers hear?"
+  },
+  {
+   "id": "xn30",
+   "prompt": "The real reason {name} is no longer invited to the class reunion"
+  },
+  {
+   "id": "xn31",
+   "prompt": "The last thing {name} said before the whole building lost power"
+  },
+  {
+   "id": "xn32",
+   "prompt": "{name} launches a perfume. What does it smell like?"
+  },
+  {
+   "id": "xn33",
+   "prompt": "What the job reference for {name} says between the lines"
+  },
+  {
+   "id": "xn34",
+   "prompt": "{name} is on a dating app. What does the profile say?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn35",
+   "prompt": "The chat-up line {name} actually tried",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn36",
+   "prompt": "What {name} tells everyone after the third cocktail",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn37",
+   "prompt": "Why {name} is banned from your favourite bar",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn38",
+   "prompt": "The message {name} sends to the wrong person at 3 a.m.",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn39",
+   "prompt": "The first date with {name} is over after ten minutes. Why?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn40",
+   "prompt": "{name} wakes up on a stranger's sofa after the party. What is the first question?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn41",
+   "prompt": "{name} plans the last party before your wedding. What is on the schedule?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn42",
+   "prompt": "{name} invented a drinking game. What is the most important rule?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn43",
+   "prompt": "The pilot forgot to switch off the microphone. What do all the passengers hear?"
+  },
+  {
+   "id": "xn44",
+   "prompt": "A one-star review of heaven",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn45",
+   "prompt": "The subject line of the email that accidentally went to the whole company"
+  },
+  {
+   "id": "xn46",
+   "prompt": "The police open the boot of your car. What do you say first?"
+  },
+  {
+   "id": "xn47",
+   "prompt": "What it says on the note your neighbour stuck to your door",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn48",
+   "prompt": "Which sentence ruins a perfect job interview at the last second?"
+  },
+  {
+   "id": "xn49",
+   "prompt": "Your dentist looks into your mouth and calls in the whole team. What does she say?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn50",
+   "prompt": "On a packed train your phone reads a message out loud by accident. Which one?"
+  },
+  {
+   "id": "xn51",
+   "prompt": "The supermarket announcement that makes everyone abandon their trolleys",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn52",
+   "prompt": "The first thing your date says after seeing your flat",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn53",
+   "prompt": "What it says on the sign that hangs in the swimming pool only because of you",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn54",
+   "prompt": "You are caught in a museum at night. What is your excuse?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn55",
+   "prompt": "You open the door to the delivery driver and regret it instantly. Why?"
+  },
+  {
+   "id": "xn56",
+   "prompt": "A one-star review of your last birthday party",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn57",
+   "prompt": "Your family has a group chat without you. What is it called?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn58",
+   "prompt": "The plane lands on the wrong island. What is the first clue?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn59",
+   "prompt": "You accidentally set the king's dragon free. How do you explain it to him?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn60",
+   "prompt": "The sentence guaranteed to get you kicked out of the library",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn61",
+   "prompt": "A one-star review of the sea",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn62",
+   "prompt": "A one-star review of Noah's Ark",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn63",
+   "prompt": "Your wish to the good fairy went wrong. What have you got now?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn64",
+   "prompt": "The teacher leaves the room for a moment. What does he find when he returns?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn65",
+   "prompt": "The teacher calls your parents. What is her opening line?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn66",
+   "prompt": "The letter to parents that puts an end to all school trips",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn67",
+   "prompt": "You became king by accident. What mistake do you make on day one?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn68",
+   "prompt": "The ghost train has closed. What was too scary for the visitors?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn69",
+   "prompt": "The magician messed up the trick. What does he tell the audience?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn70",
+   "prompt": "What Santa writes in his notebook about your family",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn71",
+   "prompt": "The Easter Bunny got fired. What does the letter say?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn72",
+   "prompt": "You are hiding in the wardrobe and get found. What do you say?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn73",
+   "prompt": "Grandma has a new hobby. Why is the family worried?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn74",
+   "prompt": "The sign at the entrance to the worst theme park in the world",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn75",
+   "prompt": "The ice cream van comes down the street and everyone runs away. Why?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn76",
+   "prompt": "The household robot is on strike. What does it demand?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn77",
+   "prompt": "The last line in the travel diary of a very bad explorer",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn78",
+   "prompt": "Something the weather forecast has never had to announce",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn79",
+   "prompt": "The newsreader reads out the wrong note. What does the whole country hear?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn80",
+   "prompt": "What the small print on the birthday party invitation says",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn81",
+   "prompt": "The museum guide has no clue. How does he explain the Mona Lisa?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn82",
+   "prompt": "The bouncy castle had to be evacuated. What was the reason?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn83",
+   "prompt": "You meet yourself 30 years from now. What warning do you get?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn84",
+   "prompt": "The train announcement that makes everyone stop laughing",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn85",
+   "prompt": "Your class photo is ruined. What can be seen in the background?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn86",
+   "prompt": "The worst thing the vet could say about your pet",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn87",
+   "prompt": "The chef comes to your table in person. What does he have to confess?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn88",
+   "prompt": "The hotel rule that makes you check out immediately",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn89",
+   "prompt": "Something you don't want to hear from the surgeon just before the anaesthetic"
+  },
+  {
+   "id": "xn90",
+   "prompt": "You wake up from the anaesthetic. What did you tell the staff?"
+  },
+  {
+   "id": "xn91",
+   "prompt": "The yoga teacher loses her patience. What does she say?"
+  },
+  {
+   "id": "xn92",
+   "prompt": "Someone shouts “Stop!” during the wedding ceremony. What comes next?"
+  },
+  {
+   "id": "xn93",
+   "prompt": "The wedding officiant mixed up the notes. How does the speech begin?"
+  },
+  {
+   "id": "xn94",
+   "prompt": "The will is being read out. What do you, of all people, get?"
+  },
+  {
+   "id": "xn95",
+   "prompt": "You are still sharing your screen. What can all your colleagues see?"
+  },
+  {
+   "id": "xn96",
+   "prompt": "The out-of-office reply after which nobody ever emails you again"
+  },
+  {
+   "id": "xn97",
+   "prompt": "The note on the office fridge after which nobody eats there any more"
+  },
+  {
+   "id": "xn98",
+   "prompt": "The landlord turns up unannounced. What do you hide first?"
+  },
+  {
+   "id": "xn99",
+   "prompt": "Your taxi driver slowly turns around. What does he say?"
+  },
+  {
+   "id": "xn100",
+   "prompt": "The hairdresser says “oops”. What does he say next?"
+  },
+  {
+   "id": "xn101",
+   "prompt": "The sat nav leads you to a dark lake. What does it say then?"
+  },
+  {
+   "id": "xn102",
+   "prompt": "What customs find in your suitcase that nobody can explain"
+  },
+  {
+   "id": "xn103",
+   "prompt": "The support group you really belong in"
+  },
+  {
+   "id": "xn104",
+   "prompt": "A one-star review of your own wedding"
+  },
+  {
+   "id": "xn105",
+   "prompt": "A one-star review of hell"
+  },
+  {
+   "id": "xn106",
+   "prompt": "What the previous tenants left behind in the flat without mentioning it"
+  },
+  {
+   "id": "xn107",
+   "prompt": "Your boss writes “Do you have a minute?”. What came to light?"
+  },
+  {
+   "id": "xn108",
+   "prompt": "The first line of an apology that only makes things worse"
+  },
+  {
+   "id": "xn109",
+   "prompt": "The classified ad you'd rather not ask about"
+  },
+  {
+   "id": "xn110",
+   "prompt": "The search warrant is only for one drawer. What is in it?"
+  },
+  {
+   "id": "xn111",
+   "prompt": "The therapist closes her notebook. What does she say?"
+  },
+  {
+   "id": "xn112",
+   "prompt": "The headline that makes your home town world-famous"
+  },
+  {
+   "id": "xn113",
+   "prompt": "Your horoscope for tomorrow is frighteningly precise. What does it say?"
+  },
+  {
+   "id": "xn114",
+   "prompt": "The builder looks behind the wall and whistles softly. What does he say?"
+  },
+  {
+   "id": "xn115",
+   "prompt": "Your parents find your dating profile. Which line do they read out loud?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn116",
+   "prompt": "The date is going perfectly. Which confession ruins it all?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn117",
+   "prompt": "You are at your front door in the morning wearing someone else's shoes. What happened?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn118",
+   "prompt": "A one-star review of you as a date",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn119",
+   "prompt": "Your ex wrote a song about you. What is it called?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn120",
+   "prompt": "You have the microphone at the wedding and two drinks too many. What do you say?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn121",
+   "prompt": "The note on your phone from last night that no longer makes sense",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn122",
+   "prompt": "The bartender refuses to serve you. What did you just say?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn123",
+   "prompt": "Meeting your partner's parents, you are asked about your hobbies. Which answer was wrong?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn124",
+   "prompt": "You accidentally liked a three-year-old photo. How do you talk your way out of it?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn125",
+   "prompt": "The name of your Wi-Fi that finally disturbs the neighbours",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn126",
+   "prompt": "Why the neighbours now know your name too",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn127",
+   "prompt": "The last entry in the holiday flat's guest book after your party",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn128",
+   "prompt": "The sign outside the most dangerous bakery in town",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn129",
+   "prompt": "Your dog can talk for one day. What does it reveal first?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn130",
+   "prompt": "A superpower that is nothing but embarrassing in public",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn131",
+   "prompt": "An ice cream flavour that got the police involved",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn132",
+   "prompt": "With this hobby you have no neighbours left after a week",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn133",
+   "prompt": "The dumbest argument ever held in a car",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn134",
+   "prompt": "A dog's name you don't want to shout in the park",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn135",
+   "prompt": "Aliens land in your neighbours' garden. What does the paper say the next day?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn136",
+   "prompt": "The rumour the Easter Bunny desperately wants to get rid of",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn137",
+   "prompt": "The swimming pool rule with a long story behind it",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn138",
+   "prompt": "Your fridge gets to review you. What does it write?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn139",
+   "prompt": "The last line of a very bad crime novel",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn140",
+   "prompt": "You have to evict a ghost. How do you put it?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn141",
+   "prompt": "The most honest label on a bag of crisps",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn142",
+   "prompt": "Children run the country. What is banned from now on?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn143",
+   "prompt": "You win gold in something nobody would be proud of. In what?",
+   "stufe": "familie"
+  },
+  {
+   "id": "xn144",
+   "prompt": "The 18th birthday present that ends the party"
+  },
+  {
+   "id": "xn145",
+   "prompt": "The class reunion gets out of hand. Who said what?"
+  },
+  {
+   "id": "xn146",
+   "prompt": "A law that was made purely because of your in-laws"
+  },
+  {
+   "id": "xn147",
+   "prompt": "A marriage proposal in the hardware store. What are the words?"
+  },
+  {
+   "id": "xn148",
+   "prompt": "What a supervillain's holiday T-shirt says"
+  },
+  {
+   "id": "xn149",
+   "prompt": "The captain's last announcement before everyone runs for the lifeboats"
+  },
+  {
+   "id": "xn150",
+   "prompt": "The sentence at a funeral that makes everyone look at you"
+  },
+  {
+   "id": "xn151",
+   "prompt": "The door of the escape room opens. Why would you rather go back in?"
+  },
+  {
+   "id": "xn152",
+   "prompt": "The honeymoon starts with a bad omen. What is it?"
+  },
+  {
+   "id": "xn153",
+   "prompt": "What your hangover says to you on Sunday morning",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn154",
+   "prompt": "The bouncer shakes his head. What reason does he give?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn155",
+   "prompt": "The worst name for a cocktail",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn156",
+   "prompt": "The worst excuse for not texting back",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn157",
+   "prompt": "Why the drinking game was stopped after five minutes",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn158",
+   "prompt": "Your boss runs into you at a club at night. What do you say?",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn159",
+   "prompt": "What the taxi driver never wants to hear again at 4 a.m.",
+   "stufe": "frech"
+  },
+  {
+   "id": "xn160",
+   "prompt": "An honest five-word review of your last date",
+   "stufe": "frech"
   }
  ]
 }

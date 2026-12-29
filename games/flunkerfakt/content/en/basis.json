@@ -1,7 +1,7 @@
 {
  "name": "Basic",
  "author": "UP!",
- "version": "2.0.0",
+ "version": "2.1.0",
  "description": "Strange but true facts. Source listed for each question.",
  "items": [
   {
@@ -1511,6 +1511,801 @@
     "a wax ear plug"
    ],
    "source": "Wikipedia: Percy Spencer"
+  },
+  {
+   "id": "x2",
+   "question": "A blue whale's tongue weighs about as much as an ___.",
+   "answer": "elephant",
+   "alternatives": [
+    "an elephant"
+   ],
+   "decoys": [
+    "horse",
+    "SUV",
+    "ox"
+   ],
+   "source": "NOAA Fisheries: Blue Whale"
+  },
+  {
+   "id": "x7",
+   "question": "The name LEGO comes from the Danish “leg godt”, meaning ___.",
+   "answer": "play well",
+   "alternatives": [
+    "play good"
+   ],
+   "decoys": [
+    "build more",
+    "little bricks",
+    "colourful world"
+   ],
+   "source": "LEGO Group: The LEGO Group History"
+  },
+  {
+   "id": "x10",
+   "question": "Manatees are most closely related to ___.",
+   "answer": "elephants",
+   "alternatives": [
+    "elephant"
+   ],
+   "decoys": [
+    "seals",
+    "whales",
+    "walruses"
+   ],
+   "source": "Wikipedia: Sirenia"
+  },
+  {
+   "id": "x11",
+   "question": "The closest living relatives of whales are ___.",
+   "answer": "hippos",
+   "alternatives": [
+    "hippopotamuses",
+    "hippopotami"
+   ],
+   "decoys": [
+    "seals",
+    "sharks",
+    "manatees"
+   ],
+   "source": "Wikipedia: Whippomorpha"
+  },
+  {
+   "id": "x16",
+   "question": "Butterflies taste with their ___.",
+   "answer": "feet",
+   "alternatives": [
+    "legs"
+   ],
+   "decoys": [
+    "wings",
+    "antennae",
+    "eyes"
+   ],
+   "source": "Library of Congress: How do butterflies taste?"
+  },
+  {
+   "id": "x17",
+   "question": "Sharks existed long before the first ___.",
+   "answer": "trees",
+   "alternatives": [
+    "tree"
+   ],
+   "decoys": [
+    "insects",
+    "fish",
+    "corals"
+   ],
+   "source": "Natural History Museum: sharks older than trees"
+  },
+  {
+   "id": "x19",
+   "question": "The word “muscle” comes from the Latin word for ___.",
+   "answer": "little mouse",
+   "alternatives": [
+    "mouse"
+   ],
+   "decoys": [
+    "strength",
+    "knot",
+    "rope"
+   ],
+   "source": "Etymonline: muscle"
+  },
+  {
+   "id": "x20",
+   "question": "Rats make laughter-like sounds when you ___ them.",
+   "answer": "tickle",
+   "alternatives": [
+    "tickle them"
+   ],
+   "decoys": [
+    "feed",
+    "pet",
+    "sing to"
+   ],
+   "source": "Science (2016): Rats laugh when tickled"
+  },
+  {
+   "id": "x22",
+   "question": "The world's first webcam pointed at a ___.",
+   "answer": "coffee pot",
+   "alternatives": [
+    "coffee machine",
+    "coffee maker"
+   ],
+   "decoys": [
+    "cat",
+    "traffic light",
+    "fish tank"
+   ],
+   "source": "Wikipedia: Trojan Room coffee pot"
+  },
+  {
+   "id": "x23",
+   "question": "Elephants are one of the few mammals that cannot ___.",
+   "answer": "jump",
+   "alternatives": [
+    "leap"
+   ],
+   "decoys": [
+    "swim",
+    "walk backwards",
+    "lie down"
+   ],
+   "source": "Smithsonian's National Zoo: elephant facts"
+  },
+  {
+   "id": "x24",
+   "question": "Under their white fur, polar bears have ___ skin.",
+   "answer": "black",
+   "alternatives": [
+    "dark"
+   ],
+   "decoys": [
+    "pink",
+    "blue",
+    "transparent"
+   ],
+   "source": "Polar Bears International: Polar bear facts"
+  },
+  {
+   "id": "x25",
+   "question": "An apple floats because it is about one quarter ___.",
+   "answer": "air",
+   "alternatives": [],
+   "decoys": [
+    "fat",
+    "sugar",
+    "foam"
+   ],
+   "source": "Library of Congress: Why do apples float?"
+  },
+  {
+   "id": "x27",
+   "question": "Giraffes have the same number of neck bones as ___.",
+   "answer": "humans",
+   "alternatives": [
+    "people",
+    "us"
+   ],
+   "decoys": [
+    "swans",
+    "ostriches",
+    "snakes"
+   ],
+   "source": "Smithsonian's National Zoo: Giraffe"
+  },
+  {
+   "id": "x28",
+   "question": "The kiwifruit used to be called the “Chinese ___”.",
+   "answer": "gooseberry",
+   "alternatives": [
+    "gooseberries"
+   ],
+   "decoys": [
+    "plum",
+    "fig",
+    "potato"
+   ],
+   "source": "Wikipedia: Kiwifruit"
+  },
+  {
+   "id": "x29",
+   "question": "American Charles Osborne had the ___ for 68 years.",
+   "answer": "hiccups",
+   "alternatives": [
+    "hiccup"
+   ],
+   "decoys": [
+    "giggles",
+    "flu",
+    "yawns"
+   ],
+   "source": "Guinness World Records: Longest attack of hiccups"
+  },
+  {
+   "id": "x30",
+   "question": "Honeybees can tell human ___ apart.",
+   "answer": "faces",
+   "alternatives": [
+    "face"
+   ],
+   "decoys": [
+    "voices",
+    "colours",
+    "footsteps"
+   ],
+   "source": "Journal of Experimental Biology (Dyer et al., 2005)"
+  },
+  {
+   "id": "x31",
+   "question": "Cows have ___ and are less stressed when they're close to them.",
+   "answer": "best friends",
+   "alternatives": [
+    "friends",
+    "best friend"
+   ],
+   "decoys": [
+    "favourite songs",
+    "favourite spots",
+    "mirrors"
+   ],
+   "source": "Northampton University (Krista McLennan, 2013)"
+  },
+  {
+   "id": "x32",
+   "question": "A blue whale's heart is about the size of a ___.",
+   "answer": "bumper car",
+   "alternatives": [
+    "small car",
+    "car"
+   ],
+   "decoys": [
+    "football",
+    "fridge",
+    "bicycle"
+   ],
+   "source": "Wikipedia: Blue whale"
+  },
+  {
+   "id": "x34",
+   "question": "Tardigrades have survived a trip to ___.",
+   "answer": "space",
+   "alternatives": [
+    "outer space"
+   ],
+   "decoys": [
+    "a volcano",
+    "an acid bath",
+    "a freezer"
+   ],
+   "source": "Wikipedia: Tardigrade (FOTON-M3, 2007)"
+  },
+  {
+   "id": "x35",
+   "question": "Switzerland has enough nuclear shelters for ___.",
+   "answer": "its entire population",
+   "alternatives": [
+    "everyone",
+    "the whole population"
+   ],
+   "decoys": [
+    "all its cows",
+    "half the people",
+    "all its banks"
+   ],
+   "source": "Wikipedia: Civil defense in Switzerland"
+  },
+  {
+   "id": "x36",
+   "question": "In 2008, Edinburgh Zoo's penguin Nils Olav was made a ___ by the Norwegian King's Guard.",
+   "answer": "knight",
+   "alternatives": [
+    "Sir",
+    "general",
+    "major general",
+    "colonel",
+    "brigadier",
+    "officer"
+   ],
+   "decoys": [
+    "mayor",
+    "chef",
+    "prince"
+   ],
+   "source": "Wikipedia: Nils Olav"
+  },
+  {
+   "id": "x37",
+   "question": "Napoleon was once attacked by a horde of ___ during a hunt.",
+   "answer": "rabbits",
+   "alternatives": [
+    "bunnies",
+    "rabbit"
+   ],
+   "decoys": [
+    "geese",
+    "wild boars",
+    "goats"
+   ],
+   "source": "Wikipedia: Napoleon (rabbit hunt, 1807)"
+  },
+  {
+   "id": "x38",
+   "question": "In 1932 Australia fought a 'war' against ___ – and lost.",
+   "answer": "emus",
+   "alternatives": [
+    "emu"
+   ],
+   "decoys": [
+    "kangaroos",
+    "koalas",
+    "rabbits"
+   ],
+   "source": "Wikipedia: Emu War"
+  },
+  {
+   "id": "x39",
+   "question": "Oxford University is older than the ___ Empire.",
+   "answer": "Aztec",
+   "alternatives": [
+    "Aztecs"
+   ],
+   "decoys": [
+    "Roman",
+    "Egyptian",
+    "Greek"
+   ],
+   "source": "Wikipedia: University of Oxford / Tenochtitlan"
+  },
+  {
+   "id": "x40",
+   "question": "Cleopatra lived closer in time to the moon landing than to the building of the ___.",
+   "answer": "Great Pyramid",
+   "alternatives": [
+    "pyramids",
+    "pyramid"
+   ],
+   "decoys": [
+    "Great Wall",
+    "Acropolis",
+    "Colosseum"
+   ],
+   "source": "Wikipedia: Great Pyramid of Giza"
+  },
+  {
+   "id": "x41",
+   "question": "Sloths are so slow that ___ grow in their fur.",
+   "answer": "algae",
+   "alternatives": [
+    "green algae"
+   ],
+   "decoys": [
+    "cacti",
+    "ferns",
+    "flowers"
+   ],
+   "source": "Wikipedia: Sloth"
+  },
+  {
+   "id": "x44",
+   "question": "Napoleon hung the Mona Lisa in his ___ for a while.",
+   "answer": "bedroom",
+   "alternatives": [
+    "bedchamber"
+   ],
+   "decoys": [
+    "bathroom",
+    "stable",
+    "tent"
+   ],
+   "source": "Wikipedia: Mona Lisa"
+  },
+  {
+   "id": "x45",
+   "question": "Levi Hutchins' first alarm clock could only ring at ___ o'clock.",
+   "answer": "4",
+   "alternatives": [
+    "four",
+    "4 a.m."
+   ],
+   "decoys": [
+    "6",
+    "7",
+    "12"
+   ],
+   "source": "Wikipedia: Alarm clock"
+  },
+  {
+   "id": "x46",
+   "question": "Hippos sweat a ___ liquid that works like sunscreen.",
+   "answer": "red",
+   "alternatives": [
+    "reddish",
+    "pink"
+   ],
+   "decoys": [
+    "green",
+    "blue",
+    "golden"
+   ],
+   "source": "Wikipedia: Hippopotamus"
+  },
+  {
+   "id": "x49",
+   "question": "Large stores of pistachios can spontaneously ___.",
+   "answer": "catch fire",
+   "alternatives": [
+    "combust",
+    "ignite"
+   ],
+   "decoys": [
+    "open",
+    "multiply",
+    "salt themselves"
+   ],
+   "source": "Wikipedia: Pistachio"
+  },
+  {
+   "id": "x52",
+   "question": "The teddy bear is named after a ___.",
+   "answer": "US president",
+   "alternatives": [
+    "president",
+    "Theodore Roosevelt",
+    "Roosevelt"
+   ],
+   "decoys": [
+    "circus director",
+    "baker",
+    "toymaker"
+   ],
+   "source": "Wikipedia: Teddy bear"
+  },
+  {
+   "id": "x53",
+   "question": "Bubble wrap was originally meant to be ___.",
+   "answer": "wallpaper",
+   "alternatives": [
+    "textured wallpaper"
+   ],
+   "decoys": [
+    "a bath mat",
+    "a raincoat",
+    "a toy"
+   ],
+   "source": "Wikipedia: Bubble wrap"
+  },
+  {
+   "id": "x54",
+   "question": "Play-Doh was originally a ___.",
+   "answer": "wallpaper cleaner",
+   "alternatives": [
+    "cleaner"
+   ],
+   "decoys": [
+    "chewing gum",
+    "putty",
+    "bread dough"
+   ],
+   "source": "Wikipedia: Play-Doh"
+  },
+  {
+   "id": "x55",
+   "question": "Super Mario was called ___ in his first game.",
+   "answer": "Jumpman",
+   "alternatives": [
+    "Jump Man"
+   ],
+   "decoys": [
+    "Mr. Video",
+    "Plumberman",
+    "Luigi"
+   ],
+   "source": "Wikipedia: Mario"
+  },
+  {
+   "id": "x56",
+   "question": "The necktie goes back to ___ soldiers.",
+   "answer": "Croatian",
+   "alternatives": [
+    "Croatia"
+   ],
+   "decoys": [
+    "Roman",
+    "Scottish",
+    "Japanese"
+   ],
+   "source": "Wikipedia: Necktie (cravat)"
+  },
+  {
+   "id": "x61",
+   "question": "Carrots were originally mostly ___.",
+   "answer": "purple",
+   "alternatives": [
+    "violet",
+    "yellow"
+   ],
+   "decoys": [
+    "blue",
+    "black",
+    "striped"
+   ],
+   "source": "Wikipedia: Carrot"
+  },
+  {
+   "id": "x65",
+   "question": "Crocodiles can't stick out their ___.",
+   "answer": "tongues",
+   "alternatives": [
+    "tongue"
+   ],
+   "decoys": [
+    "claws",
+    "teeth",
+    "eyes"
+   ],
+   "source": "Wikipedia: Crocodile"
+  },
+  {
+   "id": "x73",
+   "question": "Sunsets on Mars are ___.",
+   "answer": "blue",
+   "alternatives": [
+    "bluish"
+   ],
+   "decoys": [
+    "green",
+    "pink",
+    "golden"
+   ],
+   "source": "NASA: Curiosity sunset images"
+  },
+  {
+   "id": "x79",
+   "question": "Humans are the only animals with a ___.",
+   "answer": "chin",
+   "alternatives": [
+    "proper chin"
+   ],
+   "decoys": [
+    "belly button",
+    "thumb",
+    "smile"
+   ],
+   "source": "Wikipedia: Chin"
+  },
+  {
+   "id": "x80",
+   "question": "In medieval Europe, ___ were sometimes put on trial.",
+   "answer": "animals",
+   "alternatives": [
+    "pigs"
+   ],
+   "decoys": [
+    "trees",
+    "ghosts",
+    "dolls"
+   ],
+   "source": "Wikipedia: Animal trial"
+  },
+  {
+   "id": "x84",
+   "question": "The world's first text message said '___'.",
+   "answer": "Merry Christmas",
+   "alternatives": [
+    "Happy Christmas"
+   ],
+   "decoys": [
+    "Hello world",
+    "Test",
+    "On my way"
+   ],
+   "source": "Wikipedia: SMS (1992)"
+  },
+  {
+   "id": "x85",
+   "question": "The first YouTube video was filmed at a ___.",
+   "answer": "zoo",
+   "alternatives": [
+    "Zoo"
+   ],
+   "decoys": [
+    "bathroom",
+    "supermarket",
+    "cinema"
+   ],
+   "source": "Wikipedia: Me at the zoo"
+  },
+  {
+   "id": "x86",
+   "question": "The song 'Happy Birthday' was ___ until 2016.",
+   "answer": "under copyright",
+   "alternatives": [
+    "copyrighted",
+    "protected"
+   ],
+   "decoys": [
+    "banned",
+    "unknown",
+    "English only"
+   ],
+   "source": "Wikipedia: Happy Birthday to You"
+  },
+  {
+   "id": "x90",
+   "question": "Canada has more ___ than the rest of the world combined.",
+   "answer": "lakes",
+   "alternatives": [
+    "lake"
+   ],
+   "decoys": [
+    "moose",
+    "hockey sticks",
+    "maple trees"
+   ],
+   "source": "Wikipedia: List of lakes of Canada"
+  },
+  {
+   "id": "x95",
+   "question": "Horses can't ___.",
+   "answer": "vomit",
+   "alternatives": [
+    "throw up",
+    "be sick"
+   ],
+   "decoys": [
+    "lie down",
+    "turn around",
+    "scratch"
+   ],
+   "source": "Wikipedia: Horse (digestion)"
+  },
+  {
+   "id": "x96",
+   "question": "Chickens are close living relatives of the ___.",
+   "answer": "Tyrannosaurus",
+   "alternatives": [
+    "T. rex",
+    "Tyrannosaurus rex",
+    "dinosaurs"
+   ],
+   "decoys": [
+    "platypus",
+    "penguin",
+    "mole"
+   ],
+   "source": "Wikipedia: Tyrannosaurus (protein studies)"
+  },
+  {
+   "id": "x98",
+   "question": "A polar bear's hairs are actually ___.",
+   "answer": "transparent",
+   "alternatives": [
+    "colourless",
+    "clear"
+   ],
+   "decoys": [
+    "yellow",
+    "grey",
+    "pink"
+   ],
+   "source": "Wikipedia: Polar bear"
+  },
+  {
+   "id": "x99",
+   "question": "Bananas are very slightly ___.",
+   "answer": "radioactive",
+   "alternatives": [
+    "radioactive (potassium)"
+   ],
+   "decoys": [
+    "magnetic",
+    "poisonous",
+    "electric"
+   ],
+   "source": "Wikipedia: Banana equivalent dose"
+  },
+  {
+   "id": "x104",
+   "question": "In Switzerland it's illegal to keep just one ___.",
+   "answer": "guinea pig",
+   "alternatives": [
+    "guinea pigs"
+   ],
+   "decoys": [
+    "horse",
+    "goldfish",
+    "rabbit"
+   ],
+   "source": "Wikipedia: Animal welfare in Switzerland"
+  },
+  {
+   "id": "x106",
+   "question": "Saturn is so low in density that it would ___ in water.",
+   "answer": "float",
+   "alternatives": [
+    "not sink"
+   ],
+   "decoys": [
+    "explode",
+    "evaporate",
+    "glow"
+   ],
+   "source": "Wikipedia: Saturn"
+  },
+  {
+   "id": "x108",
+   "question": "The country with the most time zones is ___.",
+   "answer": "France",
+   "alternatives": [
+    "France (with overseas territories)"
+   ],
+   "decoys": [
+    "Russia",
+    "the USA",
+    "China"
+   ],
+   "source": "Wikipedia: Time in France"
+  },
+  {
+   "id": "x109",
+   "question": "The country with the most pyramids is ___.",
+   "answer": "Sudan",
+   "alternatives": [
+    "the Sudan"
+   ],
+   "decoys": [
+    "Egypt",
+    "Mexico",
+    "Peru"
+   ],
+   "source": "Wikipedia: Nubian pyramids"
+  },
+  {
+   "id": "x110",
+   "question": "In 1969 the American Falls at Niagara were ___ for a few months.",
+   "answer": "turned off",
+   "alternatives": [
+    "drained",
+    "dried up",
+    "shut off"
+   ],
+   "decoys": [
+    "frozen",
+    "lit up",
+    "sold"
+   ],
+   "source": "Wikipedia: Niagara Falls"
+  },
+  {
+   "id": "x111",
+   "question": "The sandwich is named after an English ___.",
+   "answer": "earl",
+   "alternatives": [
+    "Earl",
+    "count"
+   ],
+   "decoys": [
+    "baker",
+    "harbour",
+    "sailor"
+   ],
+   "source": "Wikipedia: John Montagu, 4th Earl of Sandwich"
+  },
+  {
+   "id": "x112",
+   "question": "Selling chewing gum is largely banned in ___.",
+   "answer": "Singapore",
+   "alternatives": [
+    "Singapur"
+   ],
+   "decoys": [
+    "Japan",
+    "Dubai",
+    "Norway"
+   ],
+   "source": "Wikipedia: Chewing gum sales ban in Singapore"
   }
  ]
 }
