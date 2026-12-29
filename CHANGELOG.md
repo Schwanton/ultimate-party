@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.98.1
+
+- **Figurendle, neuer Hinweis bei Pokémon:** Ein Feld zeigt jetzt die Generation, mit Pfeil für früher oder später. Ist nur eine Generation eingeschaltet, fällt das Feld weg
+
 ## 0.98.0
 
 - **Flunkerfakt, 64 weitere Fakten:** Noch mehr kuriose Geschichten aus aller Welt, von schrägen Erfindungen bis zu seltsamen Museen. Insgesamt sind es jetzt 213, auf Deutsch und Englisch

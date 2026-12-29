@@ -111,10 +111,11 @@ export default {
     const themes = defs.filter((d) => figsAll.filter((f) => f.thema === d.thema).length >= 5);
     // Einstellung „Thema“; ist das Pack ausgeschaltet, zählt der Zufall
     const def = themes.find((d) => d.thema === ctx.options.thema) ?? (themes.length ? shuffle(themes)[0] : null);
-    const cols: Col[] = (def?.spalten ?? []).filter((c) => c && typeof c.key === 'string' && typeof c.label === 'string');
     // Generationen gelten nur, wenn das Thema Pokémon fest gewählt ist (sonst sind die Schalter nicht zu sehen); alle aus = alle an
     const gens = ctx.options.thema === 'pokemon' && def?.thema === 'pokemon' ? [1, 2, 3].filter((g) => ctx.options[`gen${g}`] !== 'aus') : [];
     const figs = figsAll.filter((f) => def && f.thema === def.thema && (!gens.length || gens.includes(Number(f.generation))));
+    // Ist nur eine Generation dabei, wäre das Feld „Generation“ immer grün und fällt weg
+    const cols: Col[] = (def?.spalten ?? []).filter((c) => c && typeof c.key === 'string' && typeof c.label === 'string' && !(gens.length === 1 && c.key === 'generation'));
     const byId = new Map(figs.map((f) => [f.id, f]));
     let imgs = imageIndex();
     const useWiki = ctx.options.bilder !== 'aus';
