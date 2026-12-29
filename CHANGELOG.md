@@ -2,6 +2,12 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.96.0
+
+- **Figurendle, jetzt auch mit Pokémon:** Errate 386 Pokémon aus den Generationen 1 bis 3. Die Hinweise sind Typ 1, Typ 2, Lebensraum, Farbe, Entwicklungsstufe, Höhe und Gewicht
+- **Figurendle, Thema wählen:** In den Einstellungen gibt es One Piece, Pokémon oder Zufall. Bei Pokémon lässt sich jede Generation einzeln an- und ausschalten
+- **Figurendle, Orange bei den Typen:** Stimmt der Typ, steht aber an der anderen Stelle, wird das Feld orange
+
 ## 0.95.0
 
 - **Flunkerfakt, 84 neue Fakten:** Verrückte Gesetze, Pannen, Rekorde, seltsame Bräuche und Promi-Geschichten, auf Deutsch und Englisch. Fast immer könnt ihr jetzt eine ganze Geschichte erfinden statt nur eine Zahl

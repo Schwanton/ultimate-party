@@ -1,13 +1,14 @@
 {
  "name": "One Piece",
  "author": "UP!",
- "version": "1.2.0",
+ "version": "1.2.1",
  "description": "206 One Piece characters, values from the One Piece Wiki (onepiece.fandom.com, Nov 2026). Images are downloaded from the wiki onto your computer.",
  "items": [
   {
    "thema": "one-piece",
    "id": "op-spalten",
    "titel": "One Piece",
+   "hinweis": "Unofficial fan project, not affiliated with the owners of One Piece (Eiichiro Oda, Shueisha, Toei Animation). Names and images belong to them.",
    "wiki": "https://onepiece.fandom.com",
    "spalten": [
     {

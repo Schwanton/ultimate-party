@@ -71,8 +71,9 @@ Ein Figurendle-Pack beschreibt ein Thema: einen Eintrag mit den Spalten und viel
   "werte": { "haus": "Gryffindor", "faecher": ["Arithmantik"], "alter": 18, "buch": "Stein der Weisen" } }
 ```
 
-- Spaltenarten: `gleich` (gleicher Text = grün), `liste` (gleiche Liste = grün, Überschneidung = orange), `zahl` (Pfeil nach oben/unten; orange, wenn höchstens `nah` bzw. `nahProzent` Prozent daneben; `format: "gross"` zeigt „3 Mrd.“), `reihe` (Reihenfolge aus `werte`, mit Pfeil).
+- Spaltenarten: `gleich` (gleicher Text = grün; mit `tausch: "<key>"` orange, wenn der Text in der anderen Spalte steht, `leer` = Text für „nichts“), `liste` (gleiche Liste = grün, Überschneidung = orange), `zahl` (Pfeil nach oben/unten; orange, wenn höchstens `nah` bzw. `nahProzent` Prozent daneben; `format: "gross"` zeigt „3 Mrd.“), `reihe` (Reihenfolge aus `werte`, mit Pfeil).
 - `bekanntheit`: 1 = sehr bekannt, 2 = normal, 3 = nur für Profis (Einstellung „Gesuchte Figuren“). Tippen kann man immer alle Figuren.
+- Beim Spalten-Eintrag möglich: `hinweis` (Rechte-Hinweis im Intro), `beispiele` (Beispiel-Felder im Intro), `unterzeile` (Text unter dem Namen in der Handy-Liste), `bildart: "ganz"` (Bild nicht zuschneiden), `kachelfarben` (Farbe je Wert für Figuren ohne Bild). Beispiel: `pokemon.json`.
 - `auch`: weitere Namen, unter denen man die Figur findet.
 - **Bilder aus dem Netz:** Hat eine Figur `"bild": "https://…"`, zeigt das Spiel dieses Bild (Einstellung „Figurenbilder“, abschaltbar) und speichert beim Spielstart im Hintergrund eine Kopie auf deinem Rechner in `.up-data/bilder/figurendle/` (Protokoll: `protokoll.txt` im selben Ordner).
 - **Bilder** gehören nicht ins Repository. Lege sie auf dem Rechner, auf dem UP! läuft, in den Ordner `.up-data/bilder/figurendle/` – Dateiname wie die Figur ohne Themen-Kürzel, z. B. `law.webp` für `op-law` (webp, png oder jpg). Fehlt ein Bild, zeigt das Spiel den Anfangsbuchstaben.

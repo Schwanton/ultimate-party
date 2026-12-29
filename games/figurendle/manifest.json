@@ -5,8 +5,8 @@
     "en": "Figurendle"
   },
   "description": {
-    "de": "Errate die geheime Figur, zum Beispiel aus One Piece. Jeder Tipp zeigt dir in Grün, Orange und Rot, wie nah du dran bist.",
-    "en": "Guess the secret character, for example from One Piece. Every guess shows in green, orange and red how close you are."
+    "de": "Errate die geheime Figur aus One Piece oder Pokémon. Jeder Tipp zeigt dir in Grün, Orange und Rot, wie nah du dran bist.",
+    "en": "Guess the secret character from One Piece or Pokémon. Every guess shows in green, orange and red how close you are."
   },
   "minPlayers": 1,
   "maxPlayers": 12,
@@ -20,9 +20,128 @@
   "contentFields": [
     "thema"
   ],
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": "UP!",
   "options": [
+    {
+      "id": "thema",
+      "label": {
+        "de": "Thema",
+        "en": "Theme"
+      },
+      "default": "zufall",
+      "choices": [
+        {
+          "value": "zufall",
+          "label": {
+            "de": "Zufall",
+            "en": "Random"
+          }
+        },
+        {
+          "value": "one-piece",
+          "label": {
+            "de": "One Piece",
+            "en": "One Piece"
+          }
+        },
+        {
+          "value": "pokemon",
+          "label": {
+            "de": "Pokémon",
+            "en": "Pokémon"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen1",
+      "label": {
+        "de": "Generation 1",
+        "en": "Generation 1"
+      },
+      "help": {
+        "de": "Welche Pokémon dabei sind. Sind alle drei aus, zählen alle.",
+        "en": "Which Pokémon are included. If all three are off, all of them count."
+      },
+      "default": "an",
+      "choices": [
+        {
+          "value": "an",
+          "label": {
+            "de": "An",
+            "en": "On"
+          }
+        },
+        {
+          "value": "aus",
+          "label": {
+            "de": "Aus",
+            "en": "Off"
+          }
+        }
+      ],
+      "showIf": {
+        "id": "thema",
+        "value": "pokemon"
+      }
+    },
+    {
+      "id": "gen2",
+      "label": {
+        "de": "Generation 2",
+        "en": "Generation 2"
+      },
+      "default": "an",
+      "choices": [
+        {
+          "value": "an",
+          "label": {
+            "de": "An",
+            "en": "On"
+          }
+        },
+        {
+          "value": "aus",
+          "label": {
+            "de": "Aus",
+            "en": "Off"
+          }
+        }
+      ],
+      "showIf": {
+        "id": "thema",
+        "value": "pokemon"
+      }
+    },
+    {
+      "id": "gen3",
+      "label": {
+        "de": "Generation 3",
+        "en": "Generation 3"
+      },
+      "default": "an",
+      "choices": [
+        {
+          "value": "an",
+          "label": {
+            "de": "An",
+            "en": "On"
+          }
+        },
+        {
+          "value": "aus",
+          "label": {
+            "de": "Aus",
+            "en": "Off"
+          }
+        }
+      ],
+      "showIf": {
+        "id": "thema",
+        "value": "pokemon"
+      }
+    },
     {
       "id": "variante",
       "label": {
@@ -99,8 +218,8 @@
         {
           "value": "wiki",
           "label": {
-            "de": "Aus dem Wiki laden (nur auf diesem Rechner)",
-            "en": "Download from the wiki (this computer only)"
+            "de": "Aus dem Netz laden (nur auf diesem Rechner)",
+            "en": "Download from the web (this computer only)"
           }
         },
         {

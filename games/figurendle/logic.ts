@@ -2,7 +2,7 @@
  * Figurendle – Vergleich einer getippten Figur mit der gesuchten (ohne Netzwerk, auch für Tests).
  *
  * Spaltenarten (aus dem Content-Pack):
- *   gleich – gleicher Text = grün, sonst rot
+ *   gleich – gleicher Text = grün, sonst rot; mit „tausch“ orange, wenn der Text in der anderen Spalte steht (z. B. Typ 1 / Typ 2)
  *   liste  – gleiche Liste = grün, Überschneidung = orange, sonst rot
  *   zahl   – gleich = grün, nah dran (nah / nahProzent) = orange, sonst rot; Pfeil zeigt, ob die gesuchte Zahl höher oder niedriger ist
  *   reihe  – Reihenfolge aus „werte“ (z. B. Arcs): gleich = grün, sonst rot mit Pfeil
@@ -22,6 +22,8 @@ export interface Col {
   nah?: number;
   nahProzent?: number;
   werte?: string[];
+  /** nur bei „gleich“: Schlüssel der Spalte, in der derselbe Text als „teilweise“ zählt */
+  tausch?: string;
 }
 
 export interface Fig {
@@ -74,7 +76,7 @@ export function valueText(fig: Fig, col: Col, lang: string): string {
     const n = asNum(v);
     return n == null ? '?' : formatNumber(n, col, lang);
   }
-  return v == null || v === '' ? '?' : String(v);
+  return v == null || v === '' ? col.leer ?? '?' : String(v);
 }
 
 export function compareCell(guess: Fig, secret: Fig, col: Col, lang: string): Cell {
@@ -104,7 +106,9 @@ export function compareCell(guess: Fig, secret: Fig, col: Col, lang: string): Ce
     if (ia < 0 || ib < 0) return { t, c: 'r' };
     return { t, c: 'r', a: ib > ia ? 'u' : 'd' };
   }
-  return { t, c: String(gv ?? '') === String(sv ?? '') ? 'g' : 'r' };
+  const own = String(gv ?? '');
+  if (own === String(sv ?? '')) return { t, c: 'g' };
+  return { t, c: col.tausch && own && own === String(secret.werte[col.tausch] ?? '') ? 'o' : 'r' };
 }
 
 export function compare(guess: Fig, secret: Fig, cols: Col[], lang: string): Cell[] {

@@ -1,13 +1,14 @@
 {
  "name": "One Piece",
  "author": "UP!",
- "version": "1.2.0",
+ "version": "1.2.1",
  "description": "206 One-Piece-Figuren, Werte aus dem One-Piece-Wiki (onepiece.fandom.com, Stand Nov. 2026). Bilder werden aus dem Wiki auf deinen Rechner geladen.",
  "items": [
   {
    "thema": "one-piece",
    "id": "op-spalten",
    "titel": "One Piece",
+   "hinweis": "Inoffizielles Fanprojekt, nicht mit den Rechteinhabern von One Piece (Eiichiro Oda, Shueisha, Toei Animation) verbunden. Namen und Bilder gehören ihnen.",
    "wiki": "https://onepiece.fandom.com",
    "spalten": [
     {

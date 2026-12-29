@@ -13,7 +13,19 @@ import { fileURLToPath } from 'node:url';
 import { CardStats, Scores, pickCards, shuffle, type GameContext, type GameServerModule } from '@up/sdk';
 import { compare, consistent, soloPoints, valueText, type Cell, type Col, type Fig } from './logic';
 
-interface ColDef { thema: string; titel?: string; spalten: Col[] }
+interface ColDef {
+  thema: string; titel?: string; spalten: Col[];
+  /** Hinweis zu den Rechten, steht im Intro */
+  hinweis?: string;
+  /** Beispiel-Felder im Intro: [Text, Farbe] */
+  beispiele?: [string, 'g' | 'o' | 'r'][];
+  /** "ganz": Bild ganz zeigen statt oben bündig zuschneiden */
+  bildart?: string;
+  /** Text unter dem Namen in der Handy-Liste, {feld} = Feld der Figur */
+  unterzeile?: string;
+  /** Wert -> Farbe: Kachel für Figuren ohne Bild */
+  kachelfarben?: Record<string, string>;
+}
 
 const T = { intro: 8, revealSolo: 5, revealStep: 0.45, revealMax: 14, revealBrett: 9, scores: 7, cooldown: 3 };
 const LETTER_AFTER = 10;
@@ -97,19 +109,25 @@ export default {
     const defs = all.filter((x) => Array.isArray(x.spalten)) as unknown as ColDef[];
     const figsAll = all.filter((x) => typeof x.name === 'string' && x.werte && typeof x.werte === 'object') as unknown as Fig[];
     const themes = defs.filter((d) => figsAll.filter((f) => f.thema === d.thema).length >= 5);
-    const def = themes.length ? shuffle(themes)[0] : null;
+    // Einstellung „Thema“; ist das Pack ausgeschaltet, zählt der Zufall
+    const def = themes.find((d) => d.thema === ctx.options.thema) ?? (themes.length ? shuffle(themes)[0] : null);
     const cols: Col[] = (def?.spalten ?? []).filter((c) => c && typeof c.key === 'string' && typeof c.label === 'string');
-    const figs = figsAll.filter((f) => def && f.thema === def.thema);
+    // Generationen gelten nur, wenn das Thema Pokémon fest gewählt ist (sonst sind die Schalter nicht zu sehen); alle aus = alle an
+    const gens = ctx.options.thema === 'pokemon' && def?.thema === 'pokemon' ? [1, 2, 3].filter((g) => ctx.options[`gen${g}`] !== 'aus') : [];
+    const figs = figsAll.filter((f) => def && f.thema === def.thema && (!gens.length || gens.includes(Number(f.generation))));
     const byId = new Map(figs.map((f) => [f.id, f]));
     let imgs = imageIndex();
     const useWiki = ctx.options.bilder !== 'aus';
     // Eigenes Bild auf diesem Rechner, sonst (Einstellung „Figurenbilder“) direkt aus dem Wiki
     const img = (f: Fig) => imgs.get(f.id.toLowerCase()) ?? imgs.get(shortId(f.id)) ?? (useWiki && typeof f.bild === 'string' && /^https:\/\//.test(f.bild) ? f.bild : null);
     const sub = (f: Fig) => {
+      if (def?.unterzeile) return def.unterzeile.replace(/\{(\w+)\}/g, (_, k: string) => String(f[k] ?? ''));
       const g = f.werte[cols[1]?.key ?? ''];
       return Array.isArray(g) ? String(g[0] ?? '') : g ? String(g) : '';
     };
-    const makeList = () => figs.map((f) => ({ id: f.id, n: f.name, a: f.auch ?? [], s: sub(f), img: img(f) })).sort((a, b) => a.n.localeCompare(b.n));
+    /** Farben der Kachel, wenn es kein Bild gibt */
+    const tile = (f: Fig) => (def?.kachelfarben ? cols.map((c) => def.kachelfarben![String(f.werte[c.key] ?? '')]).filter(Boolean).slice(0, 2) : undefined);
+    const makeList = () => figs.map((f) => ({ id: f.id, n: f.name, a: f.auch ?? [], s: sub(f), img: img(f), k: tile(f) })).sort((a, b) => a.n.localeCompare(b.n));
     let figList = makeList();
     // Fehlende Bilder im Hintergrund aus dem Wiki laden (Einstellung „Figurenbilder“), nicht in automatischen Tests
     if (useWiki && process.env.UP_NO_UPDATE !== '1') {
@@ -137,7 +155,7 @@ export default {
     let winner: string | null = null;
 
     const mult = () => (round === secrets.length - 1 && secrets.length > 1 ? 2 : 1);
-    const base = () => ({ mode, round: round + 1, total: secrets.length, mult: mult(), cols: cols.map((c) => c.label), short: cols.map((c) => c.kurz || c.label), figs: figList });
+    const base = () => ({ mode, round: round + 1, total: secrets.length, mult: mult(), cols: cols.map((c) => c.label), short: cols.map((c) => c.kurz || c.label), figs: figList, fit: def?.bildart });
     const letter = (misses: number) => (misses >= LETTER_AFTER ? secret.name.charAt(0).toUpperCase() : null);
     const connected = (id: string) => ctx.player(id)?.connected !== false;
 
@@ -148,7 +166,7 @@ export default {
         ctx.after(6, () => finish());
         return;
       }
-      ctx.setHostView({ screen: 'intro', mode, theme: def.titel ?? def.thema, total: secrets.length });
+      ctx.setHostView({ screen: 'intro', mode, theme: def.titel ?? def.thema, note: def.hinweis, examples: def.beispiele, total: secrets.length });
       ctx.setAllPlayerViews(() => ({ screen: 'intro', mode }));
       ctx.after(T.intro, next);
     }
@@ -201,7 +219,7 @@ export default {
         const misses = board.length;
         ctx.setHostView({
           screen: 'guess', ...base(), figs: undefined,
-          board: board.slice().reverse().slice(0, 12).map((b) => ({ name: b.fig.name, by: b.by, cells: b.cells, gain: b.gain, img: img(b.fig) })),
+          board: board.slice().reverse().slice(0, 12).map((b) => ({ name: b.fig.name, by: b.by, cells: b.cells, gain: b.gain, img: img(b.fig), k: tile(b.fig) })),
           misses, letter: letter(misses), letterAfter: LETTER_AFTER,
           gains: [...gains].filter(([, g]) => g > 0).sort((a, b) => b[1] - a[1]).map(([id, g]) => ({ id, g })),
         });
@@ -324,7 +342,7 @@ export default {
       if (phase !== 'guess') return;
       phase = 'reveal';
       const facts = cols.map((c) => ({ label: c.label, text: valueText(secret, c, lang) }));
-      const sec = { name: secret.name, img: img(secret), facts };
+      const sec = { name: secret.name, img: img(secret), k: tile(secret), facts };
       let wait: number;
       if (mode === 'solo') {
         const paths = ids
@@ -353,7 +371,7 @@ export default {
       ctx.setAllPlayerViews((p) => {
         const s = solo.get(p.id);
         const points = mode === 'solo' ? s?.points ?? 0 : gains.get(p.id) ?? 0;
-        return { screen: 'reveal', name: secret.name, img: img(secret), points, place: mode === 'solo' ? s?.place ?? 0 : winner === p.id ? 1 : 0, mode };
+        return { screen: 'reveal', fit: def?.bildart, name: secret.name, img: img(secret), points, place: mode === 'solo' ? s?.place ?? 0 : winner === p.id ? 1 : 0, mode };
       });
       ctx.after(wait, next);
     }

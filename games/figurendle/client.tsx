@@ -26,7 +26,12 @@ const pop = (k: number, on: boolean): CSSProperties => (on ? { animation: `fdPop
 
 type Color = 'g' | 'o' | 'r';
 interface Cell { t: string; c: Color; a?: 'u' | 'd' }
-interface FigEntry { id: string; n: string; a: string[]; s: string; img: string | null }
+interface FigEntry { id: string; n: string; a: string[]; s: string; img: string | null; k?: string[] }
+
+/** Bild oben bündig zuschneiden (Standard) oder ganz zeigen */
+const fitOf = (fit?: string): CSSProperties => (fit === 'ganz' ? { objectFit: 'contain' } : { objectFit: 'cover', objectPosition: 'top' });
+/** Kachel ohne Bild: Farben der Figur (z. B. ihre Typen), sonst Papier */
+const tileOf = (k?: string[]): CSSProperties => (k?.length ? { background: k.length > 1 ? `linear-gradient(135deg, ${k[0]} 50%, ${k[1]} 50%)` : k[0], color: '#fff' } : {});
 
 function useFonts() {
   useEffect(() => {
@@ -121,7 +126,7 @@ function HostIntro({ view, t }: HostViewProps) {
       </div>
       <Panel style={{ padding: '18px 22px', display: 'flex', flexDirection: 'column', gap: 12, marginTop: 'auto' }}>
         <div style={{ display: 'flex', gap: 10 }}>
-          {[['Nami', 'r'], ['East Blue', 'g'], ['Paramecia', 'o'], ['366 Mio. ↑', 'r']].map(([txt, c]) => (
+          {((view.examples ?? [['Nami', 'r'], ['East Blue', 'g'], ['Paramecia', 'o'], ['366 Mio. ↑', 'r']]) as string[][]).map(([txt, c]) => (
             <span key={txt} style={{ background: C[c as Color], color: FG[c as Color], padding: '10px 16px', borderRadius: 5, fontWeight: 800, fontSize: 20 }}>{txt}</span>
           ))}
         </div>
@@ -129,6 +134,7 @@ function HostIntro({ view, t }: HostViewProps) {
         <span style={{ fontSize: 20, color: MUTED, fontWeight: 700 }}>{t(view.mode === 'brett' ? 'intro.points.brett' : 'intro.points.solo')}</span>
         <span style={{ fontSize: 20, color: MUTED }}>{t('intro.unlimited')}</span>
       </Panel>
+      {view.note && <span style={{ paddingLeft: 24, fontSize: 16, lineHeight: 1.3, color: MUTED }}>{view.note}</span>}
     </Frame>
   );
 }
@@ -197,7 +203,7 @@ function CellBox({ cell, h = 50, size = 14, anim }: { cell: Cell; h?: number; si
 }
 
 function HostBrett({ view, t, player }: HostViewProps) {
-  const board = view.board as { name: string; by: string; cells: Cell[]; gain: number; img?: string | null }[];
+  const board = view.board as { name: string; by: string; cells: Cell[]; gain: number; img?: string | null; k?: string[] }[];
   const cols = (view.short ?? view.cols) as string[];
   const len = view.misses as number;
   const prev = useRef(len);
@@ -236,7 +242,8 @@ function HostBrett({ view, t, player }: HostViewProps) {
             <div key={len - i} className={i === 0 ? 'anim-up' : undefined} style={{ display: 'grid', gridTemplateColumns: grid, gap: 7 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                 {b.img
-                  ? <img src={b.img} alt="" referrerPolicy="no-referrer" style={{ width: 58, height: 70, objectFit: 'cover', objectPosition: 'top', borderRadius: 4, border: `2px solid ${EDGE}`, flex: 'none', background: '#d8bf86' }} />
+                  ? <img src={b.img} alt="" referrerPolicy="no-referrer" style={{ width: 58, height: 70, ...fitOf(view.fit), borderRadius: 4, border: `2px solid ${EDGE}`, flex: 'none', background: '#d8bf86' }} />
+                  : b.k?.length ? <span style={{ width: 58, height: 70, borderRadius: 4, border: `2px solid ${EDGE}`, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: DISPLAY, fontSize: 34, ...tileOf(b.k) }}>{b.name.charAt(0)}</span>
                   : p && <Avatar player={p} size={46} flat />}
                 <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, lineHeight: 1.12 }}>
                   <span style={{ fontSize: 22, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{b.name}</span>
@@ -256,17 +263,17 @@ function HostBrett({ view, t, player }: HostViewProps) {
   );
 }
 
-function Poster({ secret, t }: { secret: { name: string; img: string | null; facts: { label: string; text: string }[] }; t: HostViewProps['t'] }) {
+function Poster({ secret, fit, t }: { fit?: string; secret: { name: string; img: string | null; k?: string[]; facts: { label: string; text: string }[] }; t: HostViewProps['t'] }) {
   const bounty = secret.facts.find((f) => /kopfgeld|bounty/i.test(f.label));
   return (
     <div className="anim-pop" style={{ width: 390, flex: 'none', background: POSTER, border: `3px solid #6b4a1e`, boxShadow: '0 10px 24px rgba(70,45,15,.35)', transform: 'rotate(-1.5deg)', padding: '18px 22px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, alignSelf: 'flex-start' }}>
       <span style={{ fontFamily: DISPLAY, fontSize: 72, lineHeight: 0.9, letterSpacing: 2 }}>{t('reveal.wanted')}</span>
-      <div style={{ width: 320, height: 290, border: `3px solid ${INK}`, background: '#d8bf86', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      <div style={{ width: 320, height: 290, border: `3px solid ${INK}`, background: '#d8bf86', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', ...(secret.img ? {} : tileOf(secret.k)) }}>
         {secret.img
-          ? <img referrerPolicy="no-referrer" src={secret.img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', filter: 'sepia(.25)' }} />
-          : <span style={{ fontFamily: DISPLAY, fontSize: 120, color: '#a88a52' }}>{secret.name.charAt(0)}</span>}
+          ? <img referrerPolicy="no-referrer" src={secret.img} alt="" style={{ width: '100%', height: '100%', ...fitOf(fit), ...(fit === 'ganz' ? {} : { filter: 'sepia(.25)' }) }} />
+          : <span style={{ fontFamily: DISPLAY, fontSize: 120, color: secret.k?.length ? '#fff' : '#a88a52' }}>{secret.name.charAt(0)}</span>}
       </div>
-      <span style={{ fontFamily: DISPLAY, fontSize: 20, letterSpacing: 3 }}>{t('reveal.deadOrAlive')}</span>
+      {bounty && <span style={{ fontFamily: DISPLAY, fontSize: 20, letterSpacing: 3 }}>{t('reveal.deadOrAlive')}</span>}
       <span style={{ fontFamily: DISPLAY, fontSize: secret.name.length > 18 ? 34 : 44, lineHeight: 1, color: RUST, textAlign: 'center' }}>{secret.name}</span>
       {bounty && /\d/.test(bounty.text) && <span style={{ fontSize: 28, fontWeight: 800, letterSpacing: 1 }}>฿ {bounty.text}</span>}
     </div>
@@ -285,7 +292,7 @@ function HostReveal({ view, t, player }: HostViewProps) {
   return (
     <Frame pad="30px 40px" gap={0}>
       <div style={{ display: 'flex', gap: 34, flex: 1, minHeight: 0 }}>
-        <Poster secret={secret} t={t} />
+        <Poster secret={secret} fit={view.fit} t={t} />
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
             <span style={{ fontFamily: DISPLAY, fontSize: 50, lineHeight: 1, color: RUST }}>{view.mode === 'solo' ? t('reveal.paths') : view.winner ? t('reveal.brettWinner', { name: player(view.winner)?.name ?? '?' }) : t('reveal.brettNobody')}</span>
@@ -425,7 +432,7 @@ function matches(f: FigEntry, q: string) {
   return false;
 }
 
-function Search({ figs, tried, disabled, onPick, t, label }: { figs: FigEntry[]; tried: string[]; disabled?: ReactNode; onPick: (id: string) => void; t: ControllerViewProps['t']; label: string }) {
+function Search({ fit, figs, tried, disabled, onPick, t, label }: { fit?: string; figs: FigEntry[]; tried: string[]; disabled?: ReactNode; onPick: (id: string) => void; t: ControllerViewProps['t']; label: string }) {
   const [q, setQ] = useState('');
   const done = useMemo(() => new Set(tried), [tried]);
   const query = norm(q).trim();
@@ -446,8 +453,8 @@ function Search({ figs, tried, disabled, onPick, t, label }: { figs: FigEntry[];
             return (
               <button key={f.id} type="button" disabled={off} onClick={() => { onPick(f.id); setQ(''); }}
                 style={{ width: '100%', minHeight: 52, display: 'flex', alignItems: 'center', gap: 10, padding: '6px 12px', border: 0, borderBottom: '1px solid #e3d3ad', background: 'transparent', fontFamily: FONT, textAlign: 'left', cursor: off ? 'default' : 'pointer', opacity: done.has(f.id) ? 0.45 : 1 }}>
-                <span style={{ width: 38, height: 38, borderRadius: 6, background: '#d8bf86', color: MUTED, fontWeight: 800, fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', overflow: 'hidden' }}>
-                  {f.img ? <img referrerPolicy="no-referrer" src={f.img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} /> : f.n.charAt(0)}
+                <span style={{ width: 38, height: 38, borderRadius: 6, background: '#d8bf86', color: MUTED, fontWeight: 800, fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', overflow: 'hidden', ...(f.img ? {} : tileOf(f.k)) }}>
+                  {f.img ? <img referrerPolicy="no-referrer" src={f.img} alt="" style={{ width: '100%', height: '100%', ...fitOf(fit) }} /> : f.n.charAt(0)}
                 </span>
                 <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15, minWidth: 0 }}>
                   <span style={{ fontSize: 18, fontWeight: 800, color: INK }}>{f.n}</span>
@@ -499,7 +506,7 @@ function PhoneSolo({ view, t, send, room }: ControllerViewProps) {
     <Phone>
       <PhoneTop right={<>{t('round', { n: view.round, total: view.total })}<br />{t('phone.tries', { n: view.misses })}</>} />
       <LetterHint view={view} t={t} />
-      <Search figs={view.figs} tried={view.tried} onPick={(id) => send({ type: 'guess', id })} t={t} label={t('phone.who')} />
+      <Search fit={view.fit} figs={view.figs} tried={view.tried} onPick={(id) => send({ type: 'guess', id })} t={t} label={t('phone.who')} />
       {!view.letter && view.misses >= 5 && <span style={{ fontSize: 14, color: MUTED }}>{t('phone.letterIn', { n: view.letterAfter })}</span>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 2 }}>
         {guesses.map((g, i) => (
@@ -555,7 +562,7 @@ function PhoneBrett({ view, t, send }: ControllerViewProps) {
         <span style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.25 }}>{t('phone.brettInfo')}</span>
       </div>
       <LetterHint view={view} t={t} />
-      <Search figs={view.figs} tried={view.tried} disabled={cool} onPick={(id) => send({ type: 'guess', id })} t={t} label={t('phone.yourTip')} />
+      <Search fit={view.fit} figs={view.figs} tried={view.tried} disabled={cool} onPick={(id) => send({ type: 'guess', id })} t={t} label={t('phone.yourTip')} />
       <span style={{ fontSize: 14, color: MUTED, marginTop: -8 }}>{t('phone.pause')}</span>
       {mine.length > 0 && (
         <div style={{ background: CARD, border: `2px solid ${EDGE}`, borderRadius: 8, padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -598,7 +605,7 @@ function PhoneSolved({ view, t, send, player }: ControllerViewProps) {
       <span style={{ fontSize: 22, fontWeight: 800, textAlign: 'center', marginTop: 10 }}>{t('phone.placeTries', { place: view.place, n: view.tries })}</span>
       <div style={{ background: POSTER, border: '3px solid #6b4a1e', borderRadius: 6, padding: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
         <span style={{ fontSize: 14, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 1, color: MUTED }}>{t('phone.figure')}</span>
-        {view.img && <img referrerPolicy="no-referrer" src={view.img} alt="" style={{ width: 120, height: 120, objectFit: 'cover', objectPosition: 'top', border: `3px solid ${INK}` }} />}
+        {view.img && <img referrerPolicy="no-referrer" src={view.img} alt="" style={{ width: 120, height: 120, ...fitOf(view.fit), border: `3px solid ${INK}` }} />}
         <span style={{ fontFamily: DISPLAY, fontSize: 38, lineHeight: 1.05, color: RUST, textAlign: 'center' }}>{view.name}</span>
         <span style={{ fontSize: 15, fontWeight: 700, color: C.r }}>{t('phone.secret')}</span>
       </div>
@@ -630,7 +637,7 @@ function PhoneReveal({ view, t }: ControllerViewProps) {
     <Phone>
       <PhoneTop />
       <PhoneMsg title={view.place ? t('phone.found') : t('phone.notFound')} text={t('phone.solution')}>
-        {view.img && <img referrerPolicy="no-referrer" src={view.img} alt="" style={{ width: 140, height: 140, objectFit: 'cover', objectPosition: 'top', border: `3px solid ${INK}` }} />}
+        {view.img && <img referrerPolicy="no-referrer" src={view.img} alt="" style={{ width: 140, height: 140, ...fitOf(view.fit), border: `3px solid ${INK}` }} />}
         <span style={{ fontFamily: DISPLAY, fontSize: 40, color: RUST, lineHeight: 1.05 }}>{view.name}</span>
         <span style={{ fontSize: 30, fontWeight: 800, color: view.points ? C.g : MUTED }}>+{view.points}</span>
       </PhoneMsg>
