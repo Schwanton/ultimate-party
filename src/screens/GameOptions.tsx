@@ -53,6 +53,6 @@ export function optionsSummary(game: GameManifest, values: Record<string, unknow
   return defs.filter((d) => optionVisible(d, current)).map((d) => {
     const v = current[d.id];
     const shown = d.choices ? (d.choices.find((c) => c.value === v)?.label[lang] ?? String(v)) : String(v);
-    return `${d.label[lang] ?? d.label.en}: ${shown}`;
+    return `${(d.label[lang] ?? d.label.en).replace(/\?$/, '')}: ${shown}`;
   }).join(' · ');
 }

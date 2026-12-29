@@ -2,6 +2,13 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.100.0
+
+- **Eigene Fragen schreiben:** In der Lobby gibt es am Handy den neuen Knopf „Fragen schreiben“. Alle können mitmachen, bei Mic Drop, Wer war's?, Montagsmaler, Vernissage, Mainstream und Hochstapler
+- **Eigene Fragenpakete:** Legt für jedes Spiel so viele Pakete an, wie ihr wollt, und gebt ihnen einen Namen. Bei Mic Drop könnt ihr auch einen Namen aus der Runde einbauen
+- **Pakete anhaken:** In den Spiel-Einstellungen wählt ihr, welche Fragen dabei sind. Mehrere Pakete kommen etwa gleich oft dran. Eigene Pakete gelten für den Abend, beim nächsten Mal hakt ihr neu an
+- **Ohne Spoiler:** Am Handy sieht niemand, was andere geschrieben haben. Umbenennen, ansehen und löschen geht am UP!-Rechner unter „Spiele & Fragen“
+
 ## 0.99.0
 
 - **Figurendle, eigener Look für Pokémon:** Beim Thema Pokémon spielt ihr jetzt auf einer Wiese mit Himmel und Hügeln, auf dem Fernseher und dem Handy. One Piece behält die Seekarte

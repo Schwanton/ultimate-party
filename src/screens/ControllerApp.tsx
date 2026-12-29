@@ -9,6 +9,7 @@ import { useFinaleRunning } from './finale';
 import { FilmPhone } from './Film';
 import { PhoneIntro, PhoneLobby, listGames } from './PhoneLobby';
 import { ReportButton, ReportSheet } from './Melden';
+import { PhoneWrite } from './Fragenpakete';
 import { FeedbackCard } from './Spieldaten';
 import { PhoneSettings } from './PhoneSettings';
 import { offeredGames } from './SettingsParts';
@@ -158,8 +159,9 @@ function InRoom() {
   const [reportOpen, setReportOpen] = useState(false);
   // Einstellungen am Handy: nur für den VIP, gehen zu, wenn ein Spiel startet oder die Krone weitergeht
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [writing, setWriting] = useState(false);
   const busy = room.phase === 'game' || !!room.intro || !!room.olympia;
-  useEffect(() => { if (busy) setPartyOpen(false); }, [busy]);
+  useEffect(() => { if (busy) { setPartyOpen(false); setWriting(false); } }, [busy]);
   const ended = room.party?.ended;
   const wasEnded = useRef(ended);
   useEffect(() => {
@@ -221,10 +223,12 @@ function InRoom() {
     content = <AvatarPicker onDone={() => setPicking(false)} />;
   } else if (settingsOpen && !noSettings) {
     content = <PhoneSettings onClose={() => setSettingsOpen(false)} />;
+  } else if (writing && !busy) {
+    content = <PhoneWrite games={offeredGames(listGames(true), room)} onClose={() => setWriting(false)} />;
   } else if (partyOpen && room.party && !busy) {
     content = <PhoneParty room={room} party={room.party} me={me} games={listGames(true)} t={t} onClose={() => setPartyOpen(false)} />;
   } else {
-    content = <PhoneLobby onEditAvatar={() => setPicking(true)} onParty={() => setPartyOpen(true)} onSettings={() => setSettingsOpen(true)} onReport={() => setReportOpen(true)} />;
+    content = <PhoneLobby onEditAvatar={() => setPicking(true)} onParty={() => setPartyOpen(true)} onSettings={() => setSettingsOpen(true)} onReport={() => setReportOpen(true)} onWrite={() => setWriting(true)} />;
   }
 
   return (

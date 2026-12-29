@@ -23,6 +23,14 @@ const PATHS = {
   muted: 'M4 9.5v5h3.5L13 19V5L7.5 9.5Z M17 9.5l5 5 M22 9.5l-5 5',
   down: 'M6 9l6 6l6 -6',
   close: 'M5 5L19 19 M19 5L5 19',
+  left: 'M15 5L8 12L15 19',
+  right: 'M9 5L16 12L9 19',
+  plus: 'M12 5V19 M5 12H19',
+  check: 'M5 12.5L10 17.5L19.5 7',
+  pen: 'M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
+  trash: 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v5 M14 11v5',
+  eye: 'M2.5 12Q12 2 21.5 12Q12 22 2.5 12Z M15 12a3 3 0 1 1 -6 0a3 3 0 1 1 6 0',
+  download: 'M12 4V15 M7 10.5L12 15.5L17 10.5 M4 20H20',
   shuffle: 'M3 7h4L16 17h5 M3 17h4l2.5 -2.8 M13.2 9.8L16 7h5 M18.5 4.5L21 7l-2.5 2.5 M18.5 14.5L21 17l-2.5 2.5',
 };
 export type IconName = keyof typeof PATHS;

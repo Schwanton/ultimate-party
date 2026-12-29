@@ -2,12 +2,13 @@
 
 import { useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
-import type { SoundLevels, Translate } from '@up/sdk';
+import type { PackChoice, SoundLevels, Translate } from '@up/sdk';
 import { LOCAL_TV, net, useNet, type HostData } from '../net';
 import { useT } from '../i18n';
 import { Avatar, Crown, sfx } from '../ui';
 import { GameCover, gameName } from './GameLibrary';
 import { GameManager } from './GameManager';
+import { ExtraPackRows, FragenKatalog, PackView } from './Fragenpakete';
 import { ConfirmButton, Icon, PartyRows, Row, SOUND_DEFAULTS, SoundSliders, Switch, partyChanged, resetParty } from './SettingsParts';
 import { ReportsDialog, canReadReports } from './Melden';
 import { DataRow, DataShareDialog } from './Spieldaten';
@@ -86,10 +87,11 @@ export function HostSettings({ onClose }: { onClose: () => void }) {
 
 interface PageProps { t: Translate; title: string; onClose: () => void }
 
-function Page({ t, title, sub, action, onClose, children }: PageProps & { sub?: string; action?: ReactNode; children: ReactNode }) {
+function Page({ t, title, sub, action, onBack, onClose, children }: PageProps & { sub?: string; action?: ReactNode; onBack?: () => void; children: ReactNode }) {
   return (
     <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', padding: '26px 32px 0 36px' }}>
       <header style={{ flex: 'none', minHeight: 66, display: 'flex', alignItems: 'center', gap: 12, paddingBottom: 14 }}>
+        {onBack && <button aria-label={t('packs.back')} title={t('packs.back')} onClick={onBack} style={{ width: 52, height: 52, flex: 'none', border: 0, borderRadius: 16, background: 'var(--surface-2)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon name="left" /></button>}
         <div style={{ flex: 1, minWidth: 0 }}>
           <h2 style={{ fontSize: 34, lineHeight: 1.1 }}>{title}</h2>
           {sub && <p style={{ marginTop: 4, fontSize: 17, lineHeight: 1.3, color: 'var(--muted)' }}>{sub}</p>}
@@ -191,10 +193,29 @@ function GamesPage({ onManage, ...p }: PageProps & { onManage: () => void }) {
   const games = host.games.filter((g) => !g.hidden).sort((a, b) => gameName(a, lang).localeCompare(gameName(b, lang), lang));
   const visible = games.filter((g) => !hidden.includes(g.id)).length;
   const updates = host.spiele?.updates ?? 0;
+  const [viewKey, setViewKey] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const [catalog, setCatalog] = useState(false);
+  const [error, setError] = useState('');
+  const viewed = host.choices?.find((x) => x.key === viewKey);
+  const viewedGame = viewed && games.find((g) => g.id === viewed.game);
+  if (viewed && viewedGame) {
+    return (
+      <Page {...p} title={viewed.name} sub={t('packs.viewSub', { game: gameName(viewedGame, lang) })} onBack={() => { setViewKey(null); setShowAll(false); }}
+        action={<button className="up-set-btn" aria-pressed={showAll} onClick={() => setShowAll((x) => !x)}><Icon name="eye" size={20} />{t(showAll ? 'packs.hideAll' : 'packs.showAll')}</button>}>
+        <PackView pack={viewed} game={viewedGame} t={t} lang={lang} all={showAll} />
+      </Page>
+    );
+  }
+  if (catalog) {
+    return <Page {...p} title={t('packs.catalog')} sub={t('packs.catalogSub')} onBack={() => setCatalog(false)}><FragenKatalog games={games} lang={lang} t={t} /></Page>;
+  }
   return (
-    <Page {...p} sub={t('settings.gamesSub')} action={(
+    <Page {...p} sub={t('settings.gamesSub')} action={(<>
+      {!!host.fragen?.list.length && <button className="up-set-btn" style={{ background: 'var(--yellow)', color: 'var(--bg)' }} onClick={() => setCatalog(true)}><Icon name="download" size={20} />{t('packs.catalog')}</button>}
       <button className="up-set-btn" onClick={onManage}>{t('spiele.manage')}{updates > 0 && <span style={{ color: 'var(--green)' }}>{updates}</span>}</button>
-    )}>
+    </>)}>
+      {error && <p role="alert" className="up-error" style={{ marginBottom: 10 }}>{error}</p>}
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {games.map((g) => {
           const name = gameName(g, lang);
@@ -211,15 +232,16 @@ function GamesPage({ onManage, ...p }: PageProps & { onManage: () => void }) {
           };
           const deck = host.decks?.find((d) => d.game === g.id);
           const missing = keyMissing(g);
-          const canOpen = showPacks || !!deck || !!g.secrets?.length;
+          const choices: PackChoice[] = (host.choices ?? []).filter((x) => x.game === g.id);
+          const canOpen = choices.length > 0 || showPacks || !!deck || !!g.secrets?.length;
           const open = canOpen && openId === g.id;
-          const status = off ? t('settings.hidden') : deck ? t(deck.left === deck.total ? 'settings.deckFresh' : 'settings.deckLeft', { left: deck.left, total: deck.total }) : '';
+          const status = off ? t('settings.hidden') : choices.length ? t('packs.packs', { n: choices.length }) : deck ? t(deck.left === deck.total ? 'settings.deckFresh' : 'settings.deckLeft', { left: deck.left, total: deck.total }) : '';
           const head = (
             <>
               <span style={{ position: 'relative', flex: 'none', width: 96, height: 54, borderRadius: 12, overflow: 'hidden', filter: off ? 'grayscale(1) brightness(.55)' : undefined }}><GameCover g={g} lang={lang} letterSize={48} /></span>
               <b style={{ flex: 1, minWidth: 0, fontSize: 21, color: off ? 'var(--muted)' : undefined, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</b>
               {missing && !off && <span style={{ flex: 'none', padding: '6px 14px', borderRadius: 14, background: 'var(--orange)', color: 'var(--bg)', fontSize: 16, fontWeight: 700 }}>{t('settings.keyMissing')}</span>}
-              {deck && !off && <span aria-hidden="true" style={{ flex: 'none', width: 84, height: 10, borderRadius: 5, background: 'var(--bg)', overflow: 'hidden' }}><span style={{ display: 'block', height: 10, borderRadius: 5, width: `${deck.total ? (deck.left / deck.total) * 100 : 0}%`, background: 'var(--yellow)' }} /></span>}
+              {deck && !off && !choices.length && <span aria-hidden="true" style={{ flex: 'none', width: 84, height: 10, borderRadius: 5, background: 'var(--bg)', overflow: 'hidden' }}><span style={{ display: 'block', height: 10, borderRadius: 5, width: `${deck.total ? (deck.left / deck.total) * 100 : 0}%`, background: 'var(--yellow)' }} /></span>}
               <span style={{ flex: 'none', minWidth: status ? 162 : 0, fontSize: 17, color: 'var(--muted)', whiteSpace: 'nowrap' }}>{status}</span>
               <span style={{ width: 26, flex: 'none', display: 'flex' }}>{canOpen && <Icon name="down" size={26} flip={open} />}</span>
             </>
@@ -247,6 +269,7 @@ function GamesPage({ onManage, ...p }: PageProps & { onManage: () => void }) {
                       ))}
                     </div>
                   )}
+                  <ExtraPackRows packs={choices} t={t} onError={setError} onView={(x) => setViewKey(x.key)} />
                   {deck && (
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20 }}>
                       <p style={{ fontSize: 17, color: 'var(--muted)' }}>{deck.left === deck.total ? t('settings.deckHelpFresh') : t('settings.deckHelp', { n: deck.total - deck.left })}</p>

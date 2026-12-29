@@ -22,7 +22,9 @@ import { storeGet, storeSet } from './store';
 import { deckStatus, drawnSet, markDrawn, refill, resetDeck, unmarkDrawn } from './decks';
 import { updateStatus } from './update';
 import { spieleStatus } from './spiele';
-import { lastSettings, rememberRoom, rememberedRoom } from './roomstore';
+import { lastSettings, rememberRoom, rememberedRoom, type Evening } from './roomstore';
+import { createOwn, extraPacks, fragenStatus, ownExists, ownItems, removeOwnItem, wroteIn, writeOwn, type Author, type ExtraPack } from './pakete';
+import type { PackChoice } from '../sdk/pakete';
 import { PARTY_GAP_MS, Party, type PartyMember } from './party';
 import { addReport, noteError, reportCount } from './meldungen';
 import { Anonymous, Recording, collecting, dataStatus, type Outcome } from './spieldaten';
@@ -40,6 +42,9 @@ const VIP_AWAY_MS = 10_000;
 const VIP_KEEP_MS = 6 * 3600_000;
 const BOT_NAMES = ['Ada', 'Bruno', 'Cleo', 'Dario', 'Elif', 'Finn', 'Greta', 'Hugo', 'Ida', 'Juri', 'Kim', 'Lio', 'Mila', 'Nils', 'Oda', 'Pia'];
 
+/** Fragenpaket mit Inhalt, wie es das Spiel zieht */
+type Source = Pick<ExtraPack, 'info' | 'pack'> & { kind: PackChoice['kind'] };
+
 interface PlayerState {
   info: PlayerInfo;
   token: string;
@@ -52,6 +57,8 @@ interface PlayerState {
   lastSent?: string;
   /** Spiele, auf die der Spieler Lust hat („Herzen“), gespeichert unter seinem Namen */
   hearts: string[];
+  /** Fragenpaket, in das gerade geschrieben wird */
+  writing?: string;
   /** letzte Meldung „Hier hakt was“ */
   reportedAt?: number;
   /** Kennung des Handys (für den Rückblick: erkennt Leute nach dem Wiederkommen) */
@@ -87,6 +94,10 @@ interface RunningGame {
   /** Spieldaten (null = Sammeln ist aus) */
   daten: Recording | null;
   crashed?: boolean;
+  /** Karten, die in diesem Spiel schon gezogen wurden */
+  taken: Set<string>;
+  /** wie oft jedes Fragenpaket in diesem Spiel dran war (alle mitgelieferten zählen zusammen) */
+  packUse: Map<string, number>;
 }
 
 /** Ein geplanter Aufruf eines Spiels (ctx.after, ctx.timer …) – lässt sich anhalten */
@@ -114,6 +125,8 @@ const FEEDBACK_MS = 10 * 60_000;
 
 /** Dauer des Startmoments vor jedem Spiel (ms) */
 const INTRO_MS = 3000;
+
+const newEvening = (): Evening => ({ id: randomUUID().slice(0, 8), at: Date.now(), on: [] });
 
 const defaultSettings = (): RoomSettings => ({ allowPhotos: true, disabledPacks: [], timeFactor: 1, gameOptions: {} });
 
@@ -167,6 +180,9 @@ export class Room {
   /** nach einem Neustart wiederhergestellt (alte Handys dürfen automatisch neu beitreten) */
   restored = false;
   private order = 0;
+  /** Der heutige Abend: Eigene Fragenpakete sind nur für ihn angehakt */
+  evening: Evening = newEvening();
+  private eveningSaved = 0;
   private flushQueued = false;
   private lastHostSent = new WeakMap<WebSocket, string>();
 
@@ -255,6 +271,7 @@ export class Room {
       if (p.sockets.delete(ws)) {
         if (p.sockets.size === 0 && !p.info.isBot) {
           p.info.connected = false;
+          p.writing = undefined;
           p.lastSeen = Date.now();
           if (this.game?.memberIds.has(p.info.id)) this.game.daten?.dropped(p.info.id);
         }
@@ -472,7 +489,7 @@ export class Room {
   /** Raum merken, damit er nach einem Neustart (z. B. Update) mit gleichem Code weiterläuft */
   remember() {
     const o = this.vipOwner ?? undefined;
-    rememberRoom(this.code, { token: this.hostToken, lang: this.lang, settings: this.settings, vipOwner: o && { name: o.name, device: o.device, at: o.gone ?? Date.now() } });
+    rememberRoom(this.code, { token: this.hostToken, lang: this.lang, settings: this.settings, evening: this.evening, vipOwner: o && { name: o.name, device: o.device, at: o.gone ?? Date.now() } });
   }
 
   updateSettings(patch: Partial<RoomSettings> & { lang?: Lang }) {
@@ -754,7 +771,7 @@ export class Room {
     }
     players.forEach((p) => (p.info.role = 'player'));
     const g: RunningGame = {
-      id: m.id, loaded, server: null, hostView: null, timers: new Set(), finished: false, ranking: null, finale: null, film: null, pausedAt: null, pausedBy: null, shift: 0, startedAt: realNow(), daten: null,
+      id: m.id, loaded, server: null, hostView: null, timers: new Set(), finished: false, ranking: null, finale: null, film: null, pausedAt: null, pausedBy: null, shift: 0, startedAt: realNow(), daten: null, taken: new Set(), packUse: new Map(),
       memberIds: new Set([...players, ...(m.audience ? rest : [])].map((p) => p.info.id)),
     };
     this.game = g;
@@ -1527,7 +1544,7 @@ export class Room {
         }
       },
       content: <T,>() => room.contentFor(g) as T[],
-      deck: <T extends { id?: string },>(opts?: { filter?: (item: T) => boolean }) => room.deckFor<T>(g, opts?.filter),
+      deck: <T extends { id?: string },>(opts?: { filter?: (item: T) => boolean; noFill?: boolean }) => room.deckFor<T>(g, opts?.filter, opts?.noFill),
       store: {
         get: <T,>(key: string) => storeGet<T>(g.id, key),
         set: (key: string, value: unknown) => storeSet(g.id, key, value),
@@ -1635,57 +1652,86 @@ export class Room {
     };
   }
 
+  /* ---------------- Fragenpakete ---------------- */
+
+  /** Alle Pakete eines Spiels in Raumsprache: mitgelieferte, heruntergeladene, eigene */
+  private sources(loaded: LoadedGame): Source[] {
+    const normal = loaded.packs.flatMap(({ info, pack }): Source[] => (pack && info.lang === this.lang ? [{ kind: 'normal', info, pack }] : []));
+    return [...normal, ...extraPacks(loaded.manifest.id, this.lang)];
+  }
+
+  private ticked(s: Source) {
+    return s.kind === 'eigen' ? this.evening.on.includes(s.info.key) : !this.settings.disabledPacks.includes(s.info.key);
+  }
+
   /**
-   * Aktivierte Packs eines Spiels in Raumsprache. Sind alle abgeschaltet, gelten alle:
-   * Ohne Inhalte ließe sich das Spiel nicht spielen (und ein einzelnes Pack hat keinen Schalter).
+   * Womit gespielt wird. on = angehakte Pakete; sind alle aus oder leer, gelten alle nicht selbst geschriebenen.
+   * fill = normale Fragen zum Auffüllen, wenn sie nicht angehakt sind und die gewählten Pakete nicht reichen.
    */
-  private activePacks(packs: LoadedGame['packs']) {
-    const usable = packs.flatMap(({ info, pack }) => (pack && info.lang === this.lang ? [{ info, pack }] : []));
-    const on = usable.filter(({ info }) => !this.settings.disabledPacks.includes(info.key));
-    return on.length ? on : usable;
+  private activeSources(loaded: LoadedGame): { on: Source[]; fill: Source[] } {
+    const all = this.sources(loaded).filter((s) => s.pack.items.length > 0);
+    let on = all.filter((s) => this.ticked(s));
+    if (!on.length) on = all.filter((s) => s.kind !== 'eigen');
+    return { on, fill: on.some((s) => s.kind === 'normal') ? [] : all.filter((s) => s.kind === 'normal') };
   }
 
-  /** Alle Karten (Content-Einträge) der aktivierten Packs in Raumsprache, mit eindeutigem Schlüssel */
-  private cardsFor(g: RunningGame) {
-    const out: { key: string; item: object }[] = [];
-    for (const { info, pack } of this.activePacks(g.loaded.packs)) {
-      pack.items.forEach((item, i) => {
-        const key = `${info.key}#${item.id ?? i}`;
-        out.push({ key, item: { ...item, id: key } });
-      });
-    }
-    return out;
+  /** Karten (Content-Einträge) mit eindeutigem Schlüssel */
+  private cardsOf(sources: Source[]) {
+    return sources.flatMap((s) => {
+      const keys = cardKeys(s);
+      const group = s.kind === 'normal' ? 'normal' : s.info.key;
+      return s.pack.items.map((item, i) => ({ key: keys[i], group, item: { ...item, id: keys[i], ...(s.kind === 'normal' ? {} : { paket: true }) } }));
+    });
   }
 
-  /** Kartenstapel (siehe server/decks.ts): gezogene Karten kommen erst wieder, wenn der Stapel leer ist. */
-  deckFor<T extends { id?: string }>(g: RunningGame, filter?: (item: T) => boolean) {
+  /**
+   * Kartenstapel (siehe server/decks.ts): gezogene Karten kommen erst wieder, wenn der Stapel leer ist.
+   * Mehrere Pakete kommen etwa gleich oft dran, damit ein kleines nicht untergeht.
+   */
+  deckFor<T extends { id?: string }>(g: RunningGame, filter?: (item: T) => boolean, noFill = false) {
     const deckId = `${g.id}/${this.lang}`;
-    const taken = new Set<string>(); // in diesem Spiel schon gezogen
-    const cards = () => this.cardsFor(g).filter((c) => {
+    type Card = ReturnType<Room['cardsOf']>[number];
+    const fits = (c: Card) => {
       try {
-        return !filter || filter(c.item as T);
+        return !filter || filter(c.item as unknown as T);
       } catch {
         return false;
       }
-    });
-    const draw = (): T | undefined => {
-      const all = cards();
-      if (!all.length) return undefined;
+    };
+    const cards = () => {
+      const { on, fill } = this.activeSources(g.loaded);
+      return { on: this.cardsOf(on).filter(fits), fill: noFill ? [] : this.cardsOf(fill).filter(fits), limited: noFill && fill.length > 0 };
+    };
+    /** Frische Karten; gibt es keine mehr, wird aufgefüllt (außer mit Karten aus diesem Spiel) */
+    const available = (list: Card[]) => {
       const drawn = drawnSet(deckId);
-      let fresh = all.filter((c) => !drawn.has(c.key) && !taken.has(c.key));
-      if (!fresh.length) {
-        // Stapel aufgebraucht: wieder auffüllen (außer den Karten aus diesem Spiel)
-        refill(deckId, all.map((c) => c.key));
-        fresh = all.filter((c) => !taken.has(c.key));
-        if (!fresh.length) {
-          taken.clear();
-          fresh = all;
-        }
+      const unused = list.filter((c) => !g.taken.has(c.key));
+      const fresh = unused.filter((c) => !drawn.has(c.key));
+      if (!fresh.length && unused.length) refill(deckId, list.map((c) => c.key));
+      return fresh.length ? fresh : unused;
+    };
+    const draw = (): T | undefined => {
+      const { on, fill, limited } = cards();
+      let choice = available(on);
+      if (!choice.length) choice = available(fill);
+      if (!choice.length) {
+        // wirklich alles war in diesem Spiel schon dran
+        if (limited) return undefined;
+        choice = [...on, ...fill];
+        for (const c of choice) g.taken.delete(c.key);
+        refill(deckId, choice.map((c) => c.key));
       }
-      const c = fresh[Math.floor(Math.random() * fresh.length)];
+      if (!choice.length) return undefined;
+      const uses = (c: Card) => g.packUse.get(c.group) ?? 0;
+      const least = Math.min(...new Set(choice.map(uses)));
+      const groups = [...new Set(choice.filter((c) => uses(c) === least).map((c) => c.group))];
+      const group = groups[Math.floor(Math.random() * groups.length)];
+      const pile = choice.filter((c) => c.group === group);
+      const c = pile[Math.floor(Math.random() * pile.length)];
       markDrawn(deckId, c.key);
-      taken.add(c.key);
-      return { ...(c.item as T) };
+      g.taken.add(c.key);
+      g.packUse.set(group, least + 1);
+      return { ...(c.item as unknown as T) };
     };
     return {
       draw,
@@ -1699,35 +1745,152 @@ export class Room {
         return out;
       },
       putBack: (card: T) => {
-        if (!card?.id) return;
+        if (!card?.id || !g.taken.delete(card.id)) return;
         unmarkDrawn(deckId, card.id);
-        taken.delete(card.id);
+        const c = this.cardsOf(this.sources(g.loaded)).find((x) => x.key === card.id);
+        if (c) g.packUse.set(c.group, Math.max(0, (g.packUse.get(c.group) ?? 0) - 1));
       },
       get size() {
-        return cards().length;
+        return cards().on.length;
       },
       get left() {
         const drawn = drawnSet(deckId);
-        return cards().filter((c) => !drawn.has(c.key)).length;
+        return cards().on.filter((c) => !drawn.has(c.key)).length;
       },
     };
   }
 
-  /** Content-Einträge: aktivierte Packs in Raumsprache, noch nicht gespielte zuerst. */
+  /** Content-Einträge: angehakte Pakete in Raumsprache, noch nicht gespielte zuerst. */
   private contentFor(g: RunningGame) {
-    const fresh: object[] = [];
-    const used: object[] = [];
-    for (const { info, pack } of this.activePacks(g.loaded.packs)) {
-      pack.items.forEach((item, i) => {
-        const key = `${info.key}#${item.id ?? i}`;
-        const entry = { ...item, id: key };
-        (this.usedContent.has(key) ? used : fresh).push(entry);
-      });
-    }
-    const list = [...shuffle(fresh), ...shuffle(used)];
+    const { on, fill } = this.activeSources(g.loaded);
+    const part = (sources: Source[]) => {
+      const items = this.cardsOf(sources).map((c) => c.item);
+      return [...shuffle(items.filter((x) => !this.usedContent.has(x.id))), ...shuffle(items.filter((x) => this.usedContent.has(x.id)))];
+    };
+    const list = [...part(on), ...part(fill)];
     // Wer Content abruft, verbraucht ihn – grob: die ersten 30 merken
-    list.slice(0, 30).forEach((e) => this.usedContent.add((e as { id: string }).id));
+    list.slice(0, 30).forEach((e) => this.usedContent.add(e.id));
     return list;
+  }
+
+  /** Pakete aller Spiele, die mehr als die normalen Fragen haben (Namen und Anzahl, nie der Inhalt) */
+  private packChoices(): PackChoice[] {
+    return allGames().filter((g) => !g.manifest.hidden || DEV).flatMap((g) => {
+      const all = this.sources(g);
+      if (all.every((s) => s.kind === 'normal')) return [];
+      const { on } = this.activeSources(g);
+      return all.map((s): PackChoice => {
+        const writing = [...this.players.values()].filter((p) => p.writing === s.info.key).map((p) => p.info.id);
+        return {
+          key: s.info.key, game: g.manifest.id, kind: s.kind, name: s.info.name, count: s.info.count,
+          left: deckStatus(`${g.manifest.id}/${this.lang}`, cardKeys(s)).left,
+          on: s.pack.items.length ? on.some((x) => x.info.key === s.info.key) : this.ticked(s),
+          ...(writing.length ? { writing } : {}),
+        };
+      });
+    });
+  }
+
+  /** Der Haken regelt den Zugang: Der VIP sieht alle Pakete, sonst nur heute angehakte und die, in die man schon geschrieben hat */
+  private packsFor(p: PlayerState, choices: PackChoice[]) {
+    if (p.info.id === this.vipId) return choices;
+    return choices.filter((c) => c.kind === 'eigen' && this.mayWrite(p, c.key));
+  }
+
+  private mayWrite(p: PlayerState, key: string) {
+    return p.info.id === this.vipId || this.evening.on.includes(key) || wroteIn(key, this.author(p).by);
+  }
+
+  private author(p: PlayerState): Author {
+    // ohne Kennung (privater Modus) gilt es nur, solange man im Raum bleibt
+    return { by: p.device ? `d:${p.device}` : `p:${this.code}:${p.token.slice(0, 8)}`, evening: this.evening.id };
+  }
+
+  /** Es tut sich etwas. Nach einer langen Pause beginnt ein neuer Abend: Eigene Pakete sind dann nicht mehr angehakt. */
+  beat() {
+    const now = Date.now();
+    if (this.phase === 'lobby' && now - this.evening.at > PARTY_GAP_MS) {
+      this.evening = newEvening();
+      this.wakeNormalPacks();
+      this.touch();
+    }
+    this.evening.at = now;
+    if (now - this.eveningSaved > 5 * 60_000) {
+      this.eveningSaved = now;
+      this.remember();
+    }
+  }
+
+  /** Ist kein gefülltes Paket mehr angehakt, gelten wieder die normalen Fragen – auch wenn später eigene dazukommen */
+  wakeNormalPacks() {
+    this.evening.on = this.evening.on.filter(ownExists);
+    for (const g of allGames()) {
+      const all = this.sources(g);
+      if (all.some((s) => s.pack.items.length && this.ticked(s))) continue;
+      const keys = all.map((s) => s.info.key);
+      this.settings.disabledPacks = this.settings.disabledPacks.filter((k) => !keys.includes(k));
+    }
+  }
+
+  /** Paket an- oder abhaken (TV oder VIP). Mindestens eins mit Fragen bleibt an. */
+  tickPack(key: string, on: boolean) {
+    const loaded = this.phase === 'lobby' && !this.intro ? getGame(key.split('/')[0]) : undefined;
+    const all = loaded ? this.sources(loaded) : [];
+    const target = all.find((s) => s.info.key === key);
+    if (!loaded || !target) return;
+    const chosen = new Set(this.activeSources(loaded).on.map((s) => s.info.key));
+    if (on) chosen.add(key);
+    else chosen.delete(key);
+    if (!all.some((s) => s.pack.items.length && chosen.has(s.info.key))) return;
+    if (target.kind === 'eigen') this.tickOwn(key, on);
+    const base = all.filter((s) => s.kind !== 'eigen').map((s) => s.info.key);
+    this.settings.disabledPacks = [...this.settings.disabledPacks.filter((k) => !base.includes(k)), ...base.filter((k) => !chosen.has(k))];
+    this.remember();
+    this.touch();
+  }
+
+  private tickOwn(key: string, on: boolean) {
+    this.evening.on = [...this.evening.on.filter((k) => k !== key), ...(on ? [key] : [])];
+  }
+
+  /** Nachrichten der Handys rund ums Schreiben. Fremde Fragen verlassen den Rechner dabei nie. */
+  ownPack(playerId: string, msg: { t: string; gameId?: unknown; key?: unknown; itemId?: unknown; name?: unknown; item?: unknown }): object {
+    const p = this.players.get(playerId);
+    if (!p) return { ok: false, error: 'invalid' };
+    const who = this.author(p);
+    if (msg.t === 'pakete:create') {
+      const res = createOwn(String(msg.gameId), this.lang, msg.name, who);
+      if (res.ok) this.packWritten(res.key);
+      return res;
+    }
+    const key = typeof msg.key === 'string' ? msg.key : '';
+    if (msg.t === 'pakete:at') {
+      const next = key && ownExists(key) && this.mayWrite(p, key) ? key : undefined;
+      if (p.writing !== next) {
+        p.writing = next;
+        this.touch();
+      }
+      return { ok: true };
+    }
+    if (!ownExists(key)) return { ok: false, error: 'pack_gone' };
+    if (!this.mayWrite(p, key)) return { ok: false, error: 'pack_closed' };
+    if (msg.t === 'pakete:mine') return { ok: true, items: ownItems(key, who) };
+    const res = msg.t === 'pakete:remove'
+      ? removeOwnItem(key, String(msg.itemId), who)
+      : writeOwn(key, msg.item, who, msg.itemId === undefined ? undefined : String(msg.itemId));
+    if (res.ok && msg.t === 'pakete:write') this.packWritten(key);
+    if (res.ok && msg.t === 'pakete:remove') this.wakeNormalPacks();
+    this.touch();
+    return res.ok ? { ok: true, items: ownItems(key, who) } : res;
+  }
+
+  /** Wer heute in ein Paket schreibt, will es heute auch spielen */
+  private packWritten(key: string) {
+    if (!this.evening.on.includes(key)) {
+      this.tickOwn(key, true);
+      this.remember();
+    }
+    this.touch();
   }
 
   /* ---------------- Senden ---------------- */
@@ -1774,10 +1937,7 @@ export class Room {
   /** Kartenstapel aller Spiele in Raumsprache: wie viele Karten sind noch nicht gezogen? */
   deckOverview() {
     return allGames().filter((g) => !g.manifest.noDeck && (!g.manifest.hidden || DEV)).flatMap((g) => {
-      const keys: string[] = [];
-      for (const { info, pack } of this.activePacks(g.packs)) {
-        pack.items.forEach((item, i) => keys.push(`${info.key}#${item.id ?? i}`));
-      }
+      const keys = this.activeSources(g).on.flatMap(cardKeys);
       return keys.length ? [{ game: g.manifest.id, ...deckStatus(`${g.manifest.id}/${this.lang}`, keys) }] : [];
     });
   }
@@ -1792,6 +1952,8 @@ export class Room {
       games: allGames().map((g) => ({ ...g.manifest, warning: g.warning, secretsSet: secretStatus(g.manifest.id, (g.manifest.secrets ?? []).map((x) => x.id)) })),
       packs: allGames().flatMap((g) => g.packs.map((p) => p.info)),
       decks: this.deckOverview(),
+      choices: this.packChoices(),
+      fragen: fragenStatus(),
       notice: this.notice,
       results: this.results,
       update: updateStatus(),
@@ -1814,9 +1976,10 @@ export class Room {
         send(ws, msg);
       }
     }
+    const choices = this.phase === 'lobby' ? this.packChoices() : [];
     for (const p of this.players.values()) {
       if (!p.sockets.size) continue;
-      const body = `"room":${room},"me":${JSON.stringify(p.info)},"view":${JSON.stringify(p.view)},"viewVersion":${p.viewVersion}`;
+      const body = `"room":${room},"me":${JSON.stringify(p.info)},"packs":${JSON.stringify(this.packsFor(p, choices))},"view":${JSON.stringify(p.view)},"viewVersion":${p.viewVersion}`;
       if (p.lastSent === body) continue;
       p.lastSent = body;
       const msg = `{"t":"state","role":"player","now":${now},${body}}`;
@@ -1830,6 +1993,8 @@ export class Room {
     for (const p of this.players.values()) for (const ws of p.sockets) send(ws, msg);
   }
 }
+
+const cardKeys = ({ info, pack }: Source) => pack.items.map((item, i) => `${info.key}#${item.id ?? i}`);
 
 function send(ws: WebSocket, msg: string) {
   if (ws.readyState === 1) ws.send(msg);
@@ -1847,6 +2012,7 @@ export function createRoom(lang: Lang): Room {
   } while (rooms.has(code));
   const room = new Room(code, lang);
   room.useSettings(lastSettings());
+  room.wakeNormalPacks();
   rooms.set(code, room);
   room.remember();
   return room;
@@ -1864,6 +2030,9 @@ export function restoreRoom(code: unknown, token: unknown): Room | undefined {
   if (saved && saved.token !== token) return undefined;
   const room = new Room(c, saved?.lang === 'en' ? 'en' : 'de', token);
   room.useSettings(saved?.settings);
+  // Neustart am selben Abend (z. B. Update): Haken bleiben
+  if (saved?.evening && Date.now() - saved.evening.at < PARTY_GAP_MS) room.evening = saved.evening;
+  room.wakeNormalPacks();
   if (saved) room.party = Party.load(c);
   if (saved?.vipOwner) room.restoreVip(saved.vipOwner);
   room.restored = true;

@@ -21,8 +21,22 @@
     "category",
     "task"
   ],
-  "version": "2.5.2",
+  "version": "2.6.0",
   "author": "UP!",
+  "write": {
+    "field": "task",
+    "max": 120,
+    "label": { "de": "Deine Aufgabe", "en": "Your task" },
+    "example": { "de": "Hand hoch, wenn du schon mal schwarzgefahren bist.", "en": "Raise your hand if you have ever ridden without a ticket." },
+    "category": {
+      "field": "category",
+      "choices": [
+        { "value": "hands", "label": { "de": "Hand heben", "en": "Raise hand" }, "example": { "de": "Hand hoch, wenn du ein Instrument spielen kannst.", "en": "Raise your hand if you can play an instrument." } },
+        { "value": "number", "label": { "de": "Finger zeigen", "en": "Show fingers" }, "example": { "de": "Wie viele Tassen Kaffee trinkst du am Tag?", "en": "How many cups of coffee do you drink a day?" } },
+        { "value": "point", "label": { "de": "Auf jemanden zeigen", "en": "Point at someone" }, "example": { "de": "Zeig auf die Person, die immer zu spät kommt.", "en": "Point at the person who is always late." } }
+      ]
+    }
+  },
   "options": [
     {
       "id": "mode",

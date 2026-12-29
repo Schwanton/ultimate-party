@@ -4,6 +4,23 @@ Fragen, Prompts und Begriffe liegen als **Content-Packs** vor: JSON-Dateien in `
 
 UP! merkt sich innerhalb eines Raums, was schon gespielt wurde, und nimmt bevorzugt neue Einträge.
 
+## Eigene und heruntergeladene Pakete
+
+Neben den mitgelieferten Packs gibt es zusätzliche Fragenpakete. Sie liegen in `.up-data/pakete/` und werden von Updates nie angefasst (Code: `server/pakete.ts`, `src/screens/Fragenpakete.tsx`):
+
+- **`eigene/<id>.json`** – am Handy geschrieben. Welche Spiele das anbieten, steht im Manifest unter `write` (siehe `GameWrite` in `sdk/types.ts`). Eigene Pakete sind nur für den heutigen Abend angehakt; der Haken regelt auch, wer hineinschreiben darf.
+- **`katalog/<spiel>/<sprache>/<id>.json`** – aus dem Katalog „Mehr Fragen“. Der Knopf erscheint erst, wenn der Katalog Pakete enthält.
+
+Einträge aus solchen Paketen bekommen beim Ziehen `paket: true`. Sind mehrere Pakete angehakt, zieht `ctx.deck()` etwa gleich oft aus jedem. Reichen die angehakten nicht, füllt UP! mit normalen Fragen auf (`noFill: true` verhindert das).
+
+**Katalog:** `fragen.json` im Katalog-Repository (`Schwanton/up-spiele`), daneben je Sprache eine Datei `fragen/<spiel>/<id>.<sprache>.json` im Aufbau unten. Jeder Eintrag braucht eine feste `id`, ein Paket mindestens 30 Einträge.
+
+```json
+{ "pakete": [{ "id": "reisen", "game": "mic-drop", "name": { "de": "Reisen", "en": "Travel" }, "description": { "de": "…", "en": "…" }, "version": "1.0.0", "langs": { "de": 60, "en": 60 } }] }
+```
+
+Zum Testen eines anderen Katalogs: `UP_FRAGEN_URL=http://…/fragen.json`.
+
 ## Aufbau
 
 ```json

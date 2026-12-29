@@ -1,7 +1,7 @@
 /** Verbindung zum UP!-Server (WebSocket) mit automatischem Wiederverbinden. */
 
 import { useSyncExternalStore } from 'react';
-import { ANIMALS, type Animal, type GameManifest, type PlayerInfo, type RoomSnapshot, type SoundLevels } from '@up/sdk';
+import { ANIMALS, type Animal, type GameManifest, type Lang, type PackChoice, type PlayerInfo, type RoomSnapshot, type SoundLevels } from '@up/sdk';
 
 export interface PackInfo {
   key: string;
@@ -43,11 +43,26 @@ export interface SpieleStatus {
   github?: 'token' | 'gh' | 'none';
 }
 
+export interface FragenEntry {
+  id: string;
+  game: string;
+  name: Record<string, string>;
+  description?: Record<string, string>;
+  version: string;
+  langs: Partial<Record<Lang, number>>;
+  installed?: string;
+  update?: boolean;
+}
+
 export interface HostData {
   games: (GameManifest & { warning?: string; secretsSet?: Record<string, boolean> })[];
   packs: PackInfo[];
   /** Kartenstapel je Spiel (Raumsprache) */
   decks?: { game: string; total: number; left: number }[];
+  /** Fragenpakete aller Spiele, die mehr als die normalen Fragen haben */
+  choices?: PackChoice[];
+  /** Katalog „Mehr Fragen“ */
+  fragen?: { list: FragenEntry[]; busy?: string; error?: string };
   notice: string | null;
   results: { gameId: string; ranking: { playerId: string; score: number }[] }[];
   update?: { state: string; current: string; recent?: { version: string; notes: string[] }[]; latest?: string; changes?: { version: string; notes: string[] }[]; error?: string; git?: boolean; checking?: boolean; checkedAt?: number; checkFailed?: boolean };
@@ -66,6 +81,8 @@ export interface NetState {
   role?: 'host' | 'player';
   room?: RoomSnapshot;
   me?: PlayerInfo;
+  /** Fragenpakete, die dieses Handy sehen darf */
+  packs?: PackChoice[];
   view?: any;
   viewVersion?: number;
   host?: HostData;
@@ -196,7 +213,8 @@ class Net {
       if (this.ws?.readyState !== 1) return resolve({ ok: false, error: 'disconnected' });
       const id = this.nextId++;
       this.pending.set(id, resolve);
-      this.ws.send(JSON.stringify({ t, id, ...payload }));
+      // rid: Manche Nachrichten haben selbst ein Feld „id“ (z. B. secret)
+      this.ws.send(JSON.stringify({ t, id, ...payload, rid: id }));
       setTimeout(() => {
         if (this.pending.delete(id)) resolve({ ok: false, error: 'timeout' });
       }, 10_000);
@@ -209,7 +227,7 @@ class Net {
   }
 
   reset() {
-    this.set({ role: undefined, room: undefined, me: undefined, view: undefined, host: undefined });
+    this.set({ role: undefined, room: undefined, me: undefined, packs: undefined, view: undefined, host: undefined });
   }
 
   subscribe = (l: Listener) => {

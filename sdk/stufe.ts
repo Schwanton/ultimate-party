@@ -5,6 +5,9 @@
  * - Familie: nur Karten mit "familie" (reicht das nicht, kommen normale dazu, nie freche)
  * - Normal: alles gemischt, auch freche (so oft, wie sie im Stapel vorkommen)
  * - Frech: etwa die Hälfte frech, der Rest normal oder familie
+ *
+ * Zusätzliche Fragenpakete (`paket`) sind bewusst angehakt und passen deshalb zu jeder Stufe;
+ * nur ausdrücklich freche Einträge bleiben bei „Familie“ draußen.
  */
 
 import type { ContentItem, GameContext } from './types';
@@ -18,25 +21,28 @@ export function stufeOf(value: unknown): Stufe {
 
 type WithStufe = ContentItem & { stufe?: string };
 
+const isFamily = (it: WithStufe) => it.stufe === 'familie' || (!!it.paket && it.stufe !== 'frech');
+const isCheeky = (it: WithStufe) => it.stufe === 'frech' || !!it.paket;
+
 /** n Karten passend zur Stufe ziehen (filter = zusätzliche Bedingung des Spiels) */
 export function drawByStufe<T extends WithStufe>(ctx: GameContext, stufe: Stufe, n: number, filter: (item: T) => boolean = () => true): T[] {
   if (stufe === 'normal') return ctx.deck<T>({ filter }).drawMany(n);
   const normal = ctx.deck<T>({ filter: (it) => filter(it) && it.stufe !== 'frech' });
   if (stufe === 'familie') {
-    const fam = ctx.deck<T>({ filter: (it) => filter(it) && it.stufe === 'familie' }).drawMany(n);
+    const fam = ctx.deck<T>({ filter: (it) => filter(it) && isFamily(it) }).drawMany(n);
     // zu wenige Familien-Karten: mit normalen auffüllen (gezogene Karten kommen nicht doppelt)
     return fam.length >= n ? fam : [...fam, ...normal.drawMany(n - fam.length)];
   }
-  const cheeky = ctx.deck<T>({ filter: (it) => filter(it) && it.stufe === 'frech' }).drawMany(Math.ceil(n / 2));
+  const cheeky = ctx.deck<T>({ filter: (it) => filter(it) && isCheeky(it) }).drawMany(Math.ceil(n / 2));
   return shuffle([...cheeky, ...normal.drawMany(n - cheeky.length)]);
 }
 
 /** Eine Karte passend zur Stufe (für Spiele, die einzeln ziehen) */
-export function deckByStufe<T extends WithStufe>(ctx: GameContext, stufe: Stufe, filter: (item: T) => boolean = () => true) {
-  const all = ctx.deck<T>({ filter });
-  const normal = ctx.deck<T>({ filter: (it) => filter(it) && it.stufe !== 'frech' });
-  const fam = ctx.deck<T>({ filter: (it) => filter(it) && it.stufe === 'familie' });
-  const cheeky = ctx.deck<T>({ filter: (it) => filter(it) && it.stufe === 'frech' });
+export function deckByStufe<T extends WithStufe>(ctx: GameContext, stufe: Stufe, filter: (item: T) => boolean = () => true, noFill = false) {
+  const all = ctx.deck<T>({ filter, noFill });
+  const normal = ctx.deck<T>({ filter: (it) => filter(it) && it.stufe !== 'frech', noFill });
+  const fam = ctx.deck<T>({ filter: (it) => filter(it) && isFamily(it), noFill });
+  const cheeky = ctx.deck<T>({ filter: (it) => filter(it) && isCheeky(it), noFill });
   let flip = Math.random() < 0.5;
   return {
     draw(): T | undefined {

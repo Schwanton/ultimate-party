@@ -157,7 +157,7 @@ export default {
     /* ---------------- Wörter ---------------- */
 
     // Kartenstapel je Schwierigkeit: kein Begriff kommt doppelt, bis alle durch sind (auch über mehrere Spiele)
-    const decks = [1, 2, 3].map((lvl) => ctx.deck<Word>({ filter: (w) => (w.level ?? 2) === lvl }));
+    const decks = [1, 2, 3].map((lvl) => ctx.deck<Word>({ filter: (w) => (w.paket && w.level === undefined) || (w.level ?? 2) === lvl }));
     const anyDeck = ctx.deck<Word>();
     function takeWord(lvl: number): Word {
       return decks[lvl - 1].draw() ?? anyDeck.draw() ?? { id: 'x', word: '?' };

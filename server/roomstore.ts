@@ -16,7 +16,17 @@ export interface RememberedRoom {
   settings: object;
   /** wem die Krone gehört (siehe Room.vipOwner) */
   vipOwner?: { name: string; device?: string; at: number };
+  /** heutiger Abend: welche eigenen Fragenpakete angehakt sind (siehe Room.evening) */
+  evening?: Evening;
   at?: number;
+}
+
+export interface Evening {
+  id: string;
+  /** zuletzt etwas los */
+  at: number;
+  /** Schlüssel der eigenen Pakete, die heute dabei sind */
+  on: string[];
 }
 
 let cache: Record<string, RememberedRoom> | null = null;

@@ -74,6 +74,8 @@ export interface GameManifest {
   secrets?: GameSecret[];
   /** Spiel-Einstellungen, die in der Lobby gewählt werden (Rundenanzahl usw.) */
   options?: GameOption[];
+  /** Spieler dürfen am Handy eigene Fragen für dieses Spiel schreiben (eigene Fragenpakete, siehe docs/INHALTE.md) */
+  write?: GameWrite;
   /**
    * Olympia-Modus: false = Spiel taugt nicht als Disziplin (z. B. kooperativ, alle gewinnen gemeinsam).
    * options = kürzere Einstellungen für Olympia (z. B. { "rounds": 3 }). Ohne Angabe kürzt UP! „rounds“ selbst.
@@ -136,6 +138,23 @@ export function resolveOptions(defs: GameOption[] | undefined, values: Record<st
   return out;
 }
 
+/** Was man am Handy für ein eigenes Fragenpaket eingibt */
+export interface GameWrite {
+  /** Feld des Eintrags, in dem der Text landet (z. B. "prompt") */
+  field: string;
+  /** Längster erlaubter Text */
+  max: number;
+  /** Überschrift und Beispiel über dem Textfeld */
+  label: Record<string, string>;
+  example: Record<string, string>;
+  /** true = „{name}“ im Text wird im Spiel durch jemanden aus der Runde ersetzt */
+  name?: boolean;
+  /** 2 bis 4 Antworten im Feld "answers" */
+  answers?: { max: number };
+  /** Pflicht-Auswahl, z. B. die Aufgaben-Art */
+  category?: { field: string; choices: { value: string; label: Record<string, string>; example?: Record<string, string> }[] };
+}
+
 export interface GameSecret {
   id: string;
   label: Record<string, string>;
@@ -147,6 +166,8 @@ export interface GameSecret {
 export interface ContentItem {
   id?: string;
   tags?: string[];
+  /** Eintrag aus einem zusätzlichen Fragenpaket (selbst geschrieben oder heruntergeladen) – setzt der Server */
+  paket?: boolean;
   [field: string]: unknown;
 }
 
@@ -213,7 +234,11 @@ export interface GameContext {
    * wenn alle Karten des Stapels durch sind – auch über mehrere Spiele und Neustarts hinweg.
    * Für alles, was Spieler nicht doppelt sehen sollen (Begriffe, Fragen …).
    */
-  deck<T extends ContentItem = ContentItem>(opts?: { filter?: (item: T) => boolean }): Deck<T>;
+  deck<T extends ContentItem = ContentItem>(opts?: {
+    filter?: (item: T) => boolean;
+    /** Haben die angehakten Fragenpakete nichts Passendes, nicht mit normalen Fragen auffüllen */
+    noFill?: boolean;
+  }): Deck<T>;
 
   /**
    * Spielspeicher: kleine JSON-Daten, die über Neustarts erhalten bleiben (z. B. ein gespeicherter Spielstand).

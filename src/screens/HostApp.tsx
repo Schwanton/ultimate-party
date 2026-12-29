@@ -7,6 +7,7 @@ import { clientGame } from '../registry';
 import { Avatar, Crown, FullscreenButton, useKeepAwake, Logo, QrCode, Stage, isLight, sfx, shade, toggleFullscreen, useServerNow } from '../ui';
 import { HostSettings, useSettingsAlert } from './HostSettings';
 import { offeredGames } from './SettingsParts';
+import { PackTicks } from './Fragenpakete';
 import { GameOptionsForm, optionsSummary } from './GameOptions';
 import { UpdateButton, useUpdateOffer } from './Update';
 import { copyText } from '../ui/copy';
@@ -361,6 +362,7 @@ function HostLobby({ onSettings }: { onSettings: () => void }) {
               <h2 style={{ fontSize: 30 }}>{selected.name[room.lang] ?? selected.name.en}</h2>
               <button className="up-btn small" onClick={() => setOptionsOpen(false)}>{t('settings.close')}</button>
             </div>
+            <PackTicks game={selected} packs={host.choices} t={t} />
             <GameOptionsForm game={selected} values={room.settings.gameOptions?.[selected.id]} lang={room.lang} />
           </div>
         </div>

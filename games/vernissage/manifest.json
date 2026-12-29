@@ -18,8 +18,14 @@
   "contentFields": [
     "word"
   ],
-  "version": "1.3.2",
+  "version": "1.4.0",
   "author": "UP!",
+  "write": {
+    "field": "word",
+    "max": 60,
+    "label": { "de": "Dein Bild-Titel", "en": "Your picture title" },
+    "example": { "de": "Ein Hund im Anzug", "en": "A dog in a suit" }
+  },
   "options": [
     {
       "id": "rounds",

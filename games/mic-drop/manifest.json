@@ -21,8 +21,15 @@
   "contentFields": [
     "prompt"
   ],
-  "version": "1.4.3",
+  "version": "1.5.0",
   "author": "UP!",
+  "write": {
+    "field": "prompt",
+    "max": 90,
+    "label": { "de": "Deine Frage", "en": "Your prompt" },
+    "example": { "de": "Der schlechteste Name für ein Café", "en": "The worst name for a café" },
+    "name": true
+  },
   "options": [
     {
       "id": "rounds",
@@ -70,7 +77,7 @@
       ]
     },
     {
-      "id": "stufe", "label": { "de": "Fragen", "en": "Questions" }, "default": "normal",
+      "id": "stufe", "label": { "de": "Wie frech?", "en": "How cheeky?" }, "default": "normal",
       "help": { "de": "Familie: nur harmlose Fragen, auch für Kinder. Normal: gemischt, auch mit frechen. Frech: viel mehr Fragen über Dates, Partys und Peinliches – nichts Derbes.", "en": "Family: only harmless questions, fine for kids. Normal: a mix, including cheeky ones. Cheeky: many more questions about dates, parties and embarrassing moments – nothing crude." },
       "choices": [
         { "value": "familie", "label": { "de": "Familie", "en": "Family" } },

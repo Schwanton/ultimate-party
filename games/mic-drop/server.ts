@@ -12,6 +12,8 @@ interface Prompt extends ContentItem {
   id: string;
   prompt: string;
   stufe?: string;
+  /** aus einem zusätzlichen Fragenpaket */
+  paket?: boolean;
 }
 
 const DUEL_LIMIT = 12;
@@ -48,9 +50,9 @@ export default {
     const withName = (p: Prompt) => p.prompt.includes(NAME_TAG);
     const prompts = ctx.content<Prompt>().filter((p) => !withName(p) && (stufe !== 'familie' || p.stufe === 'familie'));
     let promptIndex = 0;
-    const deck = deckByStufe<Prompt>(ctx, stufe, (p) => !withName(p));
+    const deck = deckByStufe<Prompt>(ctx, stufe, (p) => !withName(p) || !!p.paket);
     /** Fragen mit Namen (Einstellung): eigener Stapel, die erste kommt zufällig unter den ersten drei Fragen */
-    const nameDeck = ctx.options.names === 'off' ? null : deckByStufe<Prompt>(ctx, stufe, withName);
+    const nameDeck = ctx.options.names === 'off' ? null : deckByStufe<Prompt>(ctx, stufe, withName, true);
     const namedIds = new Set<string>();
     let lastNamed = pick([1, 2, 3]) - NAME_GAP;
     /** Wer als Nächstes in einer Frage vorkommt: reihum, damit es alle gleich oft trifft */

@@ -18,6 +18,7 @@ import { PhoneVote, PickModeSwitch, VoteOptions, pickModeOf, votesFor } from './
 import { OlympiaPhoneSetup } from './Olympia';
 import { offeredGames, IconGear } from './SettingsParts';
 import { PartyBar } from './Rueckblick';
+import { PackTicks, WriteButton } from './Fragenpakete';
 
 export function listGames(dev: boolean) {
   return registry.map((g) => g.manifest).filter((m) => !m.hidden || dev);
@@ -71,7 +72,7 @@ type Hearts = ReturnType<typeof useHearts>;
 
 /* ---------------- Lobby ---------------- */
 
-export function PhoneLobby({ onEditAvatar, onParty, onSettings, onReport }: { onReport: () => void; onEditAvatar: () => void; onParty: () => void; onSettings: () => void }) {
+export function PhoneLobby({ onEditAvatar, onParty, onSettings, onReport, onWrite }: { onReport: () => void; onWrite: () => void; onEditAvatar: () => void; onParty: () => void; onSettings: () => void }) {
   const s = useNet();
   const room = s.room!;
   const me = s.me!;
@@ -159,6 +160,8 @@ export function PhoneLobby({ onEditAvatar, onParty, onSettings, onReport }: { on
       {!room.olympia && <FeedbackCard room={room} me={me} games={all} t={t} />}
 
       {room.party && !room.olympia && <PartyBar party={room.party} t={t} onOpen={onParty} />}
+
+      {!room.olympia && all.some((g) => g.write) && <WriteButton t={t} onOpen={onWrite} />}
 
       {room.olympia && <OlympiaPhoneSetup room={room} me={me} games={all} t={t} />}
       {!room.olympia && (<>
@@ -363,6 +366,7 @@ function GameSheet({ g, room, t, players, hearts, isVip, canChoose, onClose, ope
     else setDrag(0);
     touch.current = null;
   };
+  const packs = useNet().packs;
   const hasOptions = isVip && !!g.options?.length;
   return (
     <div role="dialog" aria-modal="true" aria-label={gameName(g, room.lang)} onClick={onClose} className="anim-fade"
@@ -401,7 +405,10 @@ function GameSheet({ g, room, t, players, hearts, isVip, canChoose, onClose, ope
         {hasOptions && showOptions && (
           <div className="up-card anim-up" style={{ padding: '14px 16px', background: 'var(--surface-2)' }}>
             <p style={{ fontWeight: 700, fontSize: 16, marginBottom: 12 }}>{t('lobby.gameSettings')}</p>
-            <GameOptionsForm game={g} values={room.settings.gameOptions?.[g.id]} lang={room.lang} compact />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <PackTicks game={g} packs={packs} t={t} compact />
+              <GameOptionsForm game={g} values={room.settings.gameOptions?.[g.id]} lang={room.lang} compact />
+            </div>
           </div>
         )}
         {(canChoose || hasOptions) && (

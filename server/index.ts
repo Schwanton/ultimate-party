@@ -12,6 +12,7 @@ import { setSecret } from './secrets';
 import { checkForUpdate, installUpdate, onUpdateChange, startUpdateChecks, updateStatus } from './update';
 import { checkAllGames, checkGame, dismissMessage, installGame, onSpieleChange, setGithubToken, setSpieleHooks, startSpieleChecks, uninstallGame, updatableGames, updateGames, verifyAfterStart } from './spiele';
 import { allRooms, createRoom, getRoom, restoreRoom, type Room } from './room';
+import { deleteOwn, forgetInstalled, installFragen, loadFragenKatalog, onPaketeChange, ownItems, removeOwnItem, renameOwn, startFragenChecks, uninstallFragen } from './pakete';
 import { removeData, setCollecting, shareData, sharedFile } from './spieldaten';
 import { deviceName, listReports, noteError, removeReports } from './meldungen';
 import { buildClient, watchClient } from './build';
@@ -198,7 +199,8 @@ setInterval(() => {
 }, 15_000).unref();
 
 function reply(ws: WebSocket, msg: any, payload: object) {
-  if (msg.id !== undefined && ws.readyState === 1) ws.send(JSON.stringify({ t: 'reply', re: msg.id, ...payload }));
+  const re = msg.rid ?? msg.id;
+  if (re !== undefined && ws.readyState === 1) ws.send(JSON.stringify({ t: 'reply', re, ...payload }));
 }
 
 function handle(ws: WebSocket, msg: any) {
@@ -219,6 +221,8 @@ function handle(ws: WebSocket, msg: any) {
   if (room?.intro && ['select', 'start', 'pickMode', 'vote:options', 'vote:start', 'vote:end', 'random', 'gamevote', 'gameOption', 'olympia:open'].includes(msg.t)) {
     return reply(ws, msg, { ok: true });
   }
+
+  if (room && s.role && msg.t !== 'ping') room.beat();
 
   switch (msg.t) {
     case 'ping':
@@ -291,6 +295,15 @@ function handle(ws: WebSocket, msg: any) {
       return reply(ws, msg, { ok: !error, error });
     }
 
+    /* ---- Eigene Fragenpakete: schreiben dürfen alle, was genau, prüft der Raum ---- */
+    case 'pakete:create':
+    case 'pakete:write':
+    case 'pakete:remove':
+    case 'pakete:mine':
+    case 'pakete:at':
+      if (!room || !s.playerId) return reply(ws, msg, { ok: false, error: 'invalid' });
+      return reply(ws, msg, room.ownPack(s.playerId, msg));
+
     case 'feedback':
       if (room && s.playerId) room.giveFeedback(s.playerId, msg.value);
       return;
@@ -306,6 +319,9 @@ function handle(ws: WebSocket, msg: any) {
     }
     case 'gameOption':
       if (room && (isHost || isVip)) room.setGameOption(String(msg.gameId), String(msg.id), msg.value);
+      return;
+    case 'pakete:tick':
+      if (room && (isHost || isVip)) room.tickPack(String(msg.key), msg.on === true);
       return;
     case 'lobby':
       if (room && (isHost || isVip)) room.backToLobby();
@@ -439,6 +455,7 @@ function handle(ws: WebSocket, msg: any) {
       if (isHost) {
         void checkForUpdate();
         void checkAllGames();
+        void loadFragenKatalog();
       }
       return;
     case 'update:install':
@@ -478,6 +495,36 @@ function handle(ws: WebSocket, msg: any) {
     case 'daten:stutter':
       if (room && isHost) room.game?.daten?.stuttered(msg.n, msg.worst);
       return;
+
+    /* ---- Fragenpakete verwalten: nur am UP!-Rechner selbst, dort sind auch die Fragen lesbar ---- */
+    case 'pakete:list':
+    case 'pakete:rename':
+    case 'pakete:delete':
+    case 'pakete:drop':
+    case 'fragen:install':
+    case 'fragen:uninstall': {
+      if (!isAdmin) return reply(ws, msg, { ok: false, error: 'local_only' });
+      const key = String(msg.key);
+      if (msg.t === 'pakete:list') return reply(ws, msg, { ok: true, items: ownItems(key, null) });
+      // Während eines Spiels bleiben die Stapel, wie sie sind
+      if ([...allRooms().values()].some((r) => r.phase === 'game')) return reply(ws, msg, { ok: false, error: 'busy' });
+      const changed = () => {
+        for (const r of allRooms().values()) {
+          r.wakeNormalPacks();
+          r.touch();
+        }
+      };
+      if (msg.t === 'fragen:install') {
+        void installFragen(String(msg.gameId), String(msg.packId)).then((r) => reply(ws, msg, r));
+        return;
+      }
+      const res = msg.t === 'pakete:rename' ? renameOwn(key, msg.name)
+        : msg.t === 'pakete:delete' ? deleteOwn(key)
+          : msg.t === 'pakete:drop' ? removeOwnItem(key, String(msg.itemId), null)
+            : uninstallFragen(String(msg.gameId), String(msg.packId));
+      changed();
+      return reply(ws, msg, res);
+    }
 
     /* ---- Installierte Spiele (nur Host) ---- */
     case 'spiele:check':
@@ -537,6 +584,7 @@ function reloadBrowsers() {
 /** Spiele neu einlesen und App neu bauen – nach Installieren oder Entfernen, ohne Neustart */
 async function reloadGames() {
   const games = await loadGames();
+  forgetInstalled();
   log(`${games.size} Spiel(e) geladen: ${[...games.keys()].join(', ')}`);
   // Im Entwicklermodus baut watchClient von selbst neu
   if (!DEV && process.env.UP_NO_CLIENT !== '1') {
@@ -563,6 +611,7 @@ async function main() {
   };
   onUpdateChange(touchAll);
   onSpieleChange(touchAll);
+  onPaketeChange(touchAll);
   setSpieleHooks({ reload: reloadGames, shutdown });
   log(`${games.size} Spiel(e) geladen: ${[...games.keys()].join(', ')}`);
   if (process.env.UP_NO_CLIENT === '1') {
@@ -582,6 +631,7 @@ async function main() {
   }
   startUpdateChecks();
   startSpieleChecks();
+  startFragenChecks();
   await initNetwork();
   // Anderes WLAN? Neue Adresse sofort im QR-Code anzeigen
   watchJoinBaseUrl((url) => {
