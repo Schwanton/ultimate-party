@@ -1,37 +1,11 @@
 {
  "name": "Extra",
  "author": "UP!",
- "version": "1.1.0",
+ "version": "2.0.0",
  "description": "Even more weird but true facts",
  "items": [
   {
-   "question": "The Eiffel Tower can be up to ___ centimetres taller in summer than in winter.",
-   "answer": "15",
-   "alternatives": [
-    "fifteen"
-   ],
-   "decoys": [
-    "40",
-    "3",
-    "70"
-   ],
-   "source": "Wikipedia: Eiffel Tower (thermal expansion)"
-  },
-  {
-   "question": "Thousands-of-years-old honey that was still edible was found in ancient ___ tombs.",
-   "answer": "Egyptian",
-   "alternatives": [
-    "Egypt",
-    "pharaohs'"
-   ],
-   "decoys": [
-    "Roman",
-    "Chinese",
-    "Viking"
-   ],
-   "source": "Smithsonian Magazine: The Science Behind Honey's Eternal Shelf Life"
-  },
-  {
+   "id": "2",
    "question": "A blue whale's tongue weighs about as much as an ___.",
    "answer": "elephant",
    "alternatives": [
@@ -45,57 +19,7 @@
    "source": "NOAA Fisheries: Blue Whale"
   },
   {
-   "question": "The Statue of Liberty was a gift from ___.",
-   "answer": "France",
-   "alternatives": [
-    "the French"
-   ],
-   "decoys": [
-    "England",
-    "Spain",
-    "Italy"
-   ],
-   "source": "National Park Service: Statue of Liberty"
-  },
-  {
-   "question": "Kangaroos basically can't hop ___.",
-   "answer": "backwards",
-   "alternatives": [
-    "backward"
-   ],
-   "decoys": [
-    "sideways",
-    "in water",
-    "downhill"
-   ],
-   "source": "Australian Geographic: kangaroo facts"
-  },
-  {
-   "question": "The planet with the most known moons is ___.",
-   "answer": "Saturn",
-   "alternatives": [],
-   "decoys": [
-    "Jupiter",
-    "Neptune",
-    "Uranus"
-   ],
-   "source": "NASA: Saturn Moons"
-  },
-  {
-   "question": "The smallest bone in the human body is in the ___.",
-   "answer": "ear",
-   "alternatives": [
-    "middle ear",
-    "inner ear"
-   ],
-   "decoys": [
-    "little toe",
-    "finger",
-    "nose"
-   ],
-   "source": "Wikipedia: Stapes"
-  },
-  {
+   "id": "7",
    "question": "The name LEGO comes from the Danish “leg godt”, meaning ___.",
    "answer": "play well",
    "alternatives": [
@@ -109,34 +33,7 @@
    "source": "LEGO Group: The LEGO Group History"
   },
   {
-   "question": "Flamingos are pink because of their ___.",
-   "answer": "food",
-   "alternatives": [
-    "diet",
-    "shrimp",
-    "algae"
-   ],
-   "decoys": [
-    "sunburn",
-    "blood",
-    "feather oil"
-   ],
-   "source": "National Geographic: Flamingo"
-  },
-  {
-   "question": "Wild penguins live almost exclusively in the ___ Hemisphere.",
-   "answer": "Southern",
-   "alternatives": [
-    "south"
-   ],
-   "decoys": [
-    "Northern",
-    "Eastern",
-    "Western"
-   ],
-   "source": "Wikipedia: Penguin"
-  },
-  {
+   "id": "10",
    "question": "Manatees are most closely related to ___.",
    "answer": "elephants",
    "alternatives": [
@@ -150,6 +47,7 @@
    "source": "Wikipedia: Sirenia"
   },
   {
+   "id": "11",
    "question": "The closest living relatives of whales are ___.",
    "answer": "hippos",
    "alternatives": [
@@ -164,55 +62,7 @@
    "source": "Wikipedia: Whippomorpha"
   },
   {
-   "question": "Fanta was originally invented in ___.",
-   "answer": "Germany",
-   "alternatives": [],
-   "decoys": [
-    "Italy",
-    "Spain",
-    "Brazil"
-   ],
-   "source": "Wikipedia: Fanta"
-  },
-  {
-   "question": "The video game Tetris was created in the ___.",
-   "answer": "Soviet Union",
-   "alternatives": [
-    "USSR",
-    "Russia"
-   ],
-   "decoys": [
-    "Japan",
-    "East Germany",
-    "Finland"
-   ],
-   "source": "Wikipedia: Tetris"
-  },
-  {
-   "question": "The tallest mountain in the solar system, Olympus Mons, is on ___.",
-   "answer": "Mars",
-   "alternatives": [],
-   "decoys": [
-    "the Moon",
-    "Venus",
-    "Io"
-   ],
-   "source": "NASA: Olympus Mons"
-  },
-  {
-   "question": "A lightning bolt is about ___ times hotter than the surface of the sun.",
-   "answer": "five",
-   "alternatives": [
-    "5"
-   ],
-   "decoys": [
-    "two",
-    "ten",
-    "a hundred"
-   ],
-   "source": "NOAA National Weather Service: Lightning facts"
-  },
-  {
+   "id": "16",
    "question": "Butterflies taste with their ___.",
    "answer": "feet",
    "alternatives": [
@@ -226,6 +76,7 @@
    "source": "Library of Congress: How do butterflies taste?"
   },
   {
+   "id": "17",
    "question": "Sharks existed long before the first ___.",
    "answer": "trees",
    "alternatives": [
@@ -239,17 +90,7 @@
    "source": "Natural History Museum: sharks older than trees"
   },
   {
-   "question": "Only two countries have a square flag: Vatican City and ___.",
-   "answer": "Switzerland",
-   "alternatives": [],
-   "decoys": [
-    "Monaco",
-    "Malta",
-    "Nepal"
-   ],
-   "source": "Wikipedia: Flag of Switzerland"
-  },
-  {
+   "id": "19",
    "question": "The word “muscle” comes from the Latin word for ___.",
    "answer": "little mouse",
    "alternatives": [
@@ -263,6 +104,7 @@
    "source": "Etymonline: muscle"
   },
   {
+   "id": "20",
    "question": "Rats make laughter-like sounds when you ___ them.",
    "answer": "tickle",
    "alternatives": [
@@ -276,19 +118,7 @@
    "source": "Science (2016): Rats laugh when tickled"
   },
   {
-   "question": "One year on Neptune lasts about ___ Earth years.",
-   "answer": "165",
-   "alternatives": [
-    "one hundred sixty-five"
-   ],
-   "decoys": [
-    "12",
-    "84",
-    "500"
-   ],
-   "source": "NASA: Neptune facts"
-  },
-  {
+   "id": "22",
    "question": "The world's first webcam pointed at a ___.",
    "answer": "coffee pot",
    "alternatives": [
@@ -303,6 +133,7 @@
    "source": "Wikipedia: Trojan Room coffee pot"
   },
   {
+   "id": "23",
    "question": "Elephants are one of the few mammals that cannot ___.",
    "answer": "jump",
    "alternatives": [
@@ -316,6 +147,7 @@
    "source": "Smithsonian's National Zoo: elephant facts"
   },
   {
+   "id": "24",
    "question": "Under their white fur, polar bears have ___ skin.",
    "answer": "black",
    "alternatives": [
@@ -329,6 +161,7 @@
    "source": "Polar Bears International: Polar bear facts"
   },
   {
+   "id": "25",
    "question": "An apple floats because it is about one quarter ___.",
    "answer": "air",
    "alternatives": [],
@@ -340,19 +173,7 @@
    "source": "Library of Congress: Why do apples float?"
   },
   {
-   "question": "A sloth can hold its breath for up to ___ minutes.",
-   "answer": "40",
-   "alternatives": [
-    "forty"
-   ],
-   "decoys": [
-    "5",
-    "15",
-    "90"
-   ],
-   "source": "WWF: Sloth facts"
-  },
-  {
+   "id": "27",
    "question": "Giraffes have the same number of neck bones as ___.",
    "answer": "humans",
    "alternatives": [
@@ -361,12 +182,13 @@
    ],
    "decoys": [
     "swans",
-    "horses",
+    "ostriches",
     "snakes"
    ],
    "source": "Smithsonian's National Zoo: Giraffe"
   },
   {
+   "id": "28",
    "question": "The kiwifruit used to be called the “Chinese ___”.",
    "answer": "gooseberry",
    "alternatives": [
@@ -380,6 +202,7 @@
    "source": "Wikipedia: Kiwifruit"
   },
   {
+   "id": "29",
    "question": "American Charles Osborne had the ___ for 68 years.",
    "answer": "hiccups",
    "alternatives": [
@@ -393,6 +216,7 @@
    "source": "Guinness World Records: Longest attack of hiccups"
   },
   {
+   "id": "30",
    "question": "Honeybees can tell human ___ apart.",
    "answer": "faces",
    "alternatives": [
@@ -406,6 +230,7 @@
    "source": "Journal of Experimental Biology (Dyer et al., 2005)"
   },
   {
+   "id": "31",
    "question": "Cows have ___ and are less stressed when they're close to them.",
    "answer": "best friends",
    "alternatives": [
@@ -420,6 +245,7 @@
    "source": "Northampton University (Krista McLennan, 2013)"
   },
   {
+   "id": "32",
    "question": "A blue whale's heart is about the size of a ___.",
    "answer": "bumper car",
    "alternatives": [
@@ -434,20 +260,7 @@
    "source": "Wikipedia: Blue whale"
   },
   {
-   "question": "In seahorses, the ___ get pregnant.",
-   "answer": "males",
-   "alternatives": [
-    "fathers",
-    "male"
-   ],
-   "decoys": [
-    "grandmothers",
-    "babies",
-    "eldest"
-   ],
-   "source": "Wikipedia: Seahorse"
-  },
-  {
+   "id": "34",
    "question": "Tardigrades have survived a trip to ___.",
    "answer": "space",
    "alternatives": [
@@ -461,6 +274,7 @@
    "source": "Wikipedia: Tardigrade (FOTON-M3, 2007)"
   },
   {
+   "id": "35",
    "question": "Switzerland has enough nuclear shelters for ___.",
    "answer": "its entire population",
    "alternatives": [
@@ -475,10 +289,16 @@
    "source": "Wikipedia: Civil defense in Switzerland"
   },
   {
-   "question": "The penguin Sir Nils Olav was made a ___ by the Norwegian King's Guard.",
+   "id": "36",
+   "question": "In 2008, Edinburgh Zoo's penguin Nils Olav was made a ___ by the Norwegian King's Guard.",
    "answer": "knight",
    "alternatives": [
-    "Sir"
+    "Sir",
+    "general",
+    "major general",
+    "colonel",
+    "brigadier",
+    "officer"
    ],
    "decoys": [
     "mayor",
@@ -488,6 +308,7 @@
    "source": "Wikipedia: Nils Olav"
   },
   {
+   "id": "37",
    "question": "Napoleon was once attacked by a horde of ___ during a hunt.",
    "answer": "rabbits",
    "alternatives": [
@@ -502,6 +323,7 @@
    "source": "Wikipedia: Napoleon (rabbit hunt, 1807)"
   },
   {
+   "id": "38",
    "question": "In 1932 Australia fought a 'war' against ___ – and lost.",
    "answer": "emus",
    "alternatives": [
@@ -515,6 +337,7 @@
    "source": "Wikipedia: Emu War"
   },
   {
+   "id": "39",
    "question": "Oxford University is older than the ___ Empire.",
    "answer": "Aztec",
    "alternatives": [
@@ -528,6 +351,7 @@
    "source": "Wikipedia: University of Oxford / Tenochtitlan"
   },
   {
+   "id": "40",
    "question": "Cleopatra lived closer in time to the moon landing than to the building of the ___.",
    "answer": "Great Pyramid",
    "alternatives": [
@@ -542,46 +366,21 @@
    "source": "Wikipedia: Great Pyramid of Giza"
   },
   {
+   "id": "41",
    "question": "Sloths are so slow that ___ grow in their fur.",
    "answer": "algae",
    "alternatives": [
     "green algae"
    ],
    "decoys": [
-    "mushrooms",
-    "moss",
+    "cacti",
+    "ferns",
     "flowers"
    ],
    "source": "Wikipedia: Sloth"
   },
   {
-   "question": "Botanically, strawberries aren't berries but ___.",
-   "answer": "aggregate accessory fruits",
-   "alternatives": [
-    "accessory fruits",
-    "aggregate fruits"
-   ],
-   "decoys": [
-    "vegetables",
-    "stone fruits",
-    "pumpkins"
-   ],
-   "source": "Wikipedia: Strawberry"
-  },
-  {
-   "question": "The Eiffel Tower was originally meant to be taken down after ___ years.",
-   "answer": "20",
-   "alternatives": [
-    "twenty"
-   ],
-   "decoys": [
-    "5",
-    "50",
-    "100"
-   ],
-   "source": "Wikipedia: Eiffel Tower"
-  },
-  {
+   "id": "44",
    "question": "Napoleon hung the Mona Lisa in his ___ for a while.",
    "answer": "bedroom",
    "alternatives": [
@@ -595,6 +394,7 @@
    "source": "Wikipedia: Mona Lisa"
   },
   {
+   "id": "45",
    "question": "Levi Hutchins' first alarm clock could only ring at ___ o'clock.",
    "answer": "4",
    "alternatives": [
@@ -609,6 +409,7 @@
    "source": "Wikipedia: Alarm clock"
   },
   {
+   "id": "46",
    "question": "Hippos sweat a ___ liquid that works like sunscreen.",
    "answer": "red",
    "alternatives": [
@@ -623,35 +424,7 @@
    "source": "Wikipedia: Hippopotamus"
   },
   {
-   "question": "A giraffe's tongue is ___.",
-   "answer": "blue",
-   "alternatives": [
-    "dark blue",
-    "purple",
-    "black",
-    "bluish"
-   ],
-   "decoys": [
-    "striped",
-    "spotted",
-    "white"
-   ],
-   "source": "Wikipedia: Giraffe"
-  },
-  {
-   "question": "Reindeer can see ___ light.",
-   "answer": "ultraviolet",
-   "alternatives": [
-    "UV"
-   ],
-   "decoys": [
-    "infrared",
-    "polarised",
-    "green"
-   ],
-   "source": "Wikipedia: Reindeer"
-  },
-  {
+   "id": "49",
    "question": "Large stores of pistachios can spontaneously ___.",
    "answer": "catch fire",
    "alternatives": [
@@ -666,32 +439,7 @@
    "source": "Wikipedia: Pistachio"
   },
   {
-   "question": "When Cologne Cathedral was finished in 1880, it was for a few years the ___ building in the world.",
-   "answer": "tallest",
-   "alternatives": [
-    "highest"
-   ],
-   "decoys": [
-    "most expensive",
-    "leaning-est",
-    "oldest"
-   ],
-   "source": "Wikipedia: Cologne Cathedral"
-  },
-  {
-   "question": "Gummy bears were invented in 1922 in ___.",
-   "answer": "Bonn",
-   "alternatives": [
-    "Germany"
-   ],
-   "decoys": [
-    "Hamburg",
-    "Vienna",
-    "Zurich"
-   ],
-   "source": "Wikipedia: Gummy bear / Haribo"
-  },
-  {
+   "id": "52",
    "question": "The teddy bear is named after a ___.",
    "answer": "US president",
    "alternatives": [
@@ -707,6 +455,7 @@
    "source": "Wikipedia: Teddy bear"
   },
   {
+   "id": "53",
    "question": "Bubble wrap was originally meant to be ___.",
    "answer": "wallpaper",
    "alternatives": [
@@ -720,6 +469,7 @@
    "source": "Wikipedia: Bubble wrap"
   },
   {
+   "id": "54",
    "question": "Play-Doh was originally a ___.",
    "answer": "wallpaper cleaner",
    "alternatives": [
@@ -733,6 +483,7 @@
    "source": "Wikipedia: Play-Doh"
   },
   {
+   "id": "55",
    "question": "Super Mario was called ___ in his first game.",
    "answer": "Jumpman",
    "alternatives": [
@@ -746,6 +497,7 @@
    "source": "Wikipedia: Mario"
   },
   {
+   "id": "56",
    "question": "The necktie goes back to ___ soldiers.",
    "answer": "Croatian",
    "alternatives": [
@@ -759,61 +511,7 @@
    "source": "Wikipedia: Necktie (cravat)"
   },
   {
-   "question": "Coffee beans are actually the ___ of a fruit.",
-   "answer": "seeds",
-   "alternatives": [
-    "seed",
-    "pits"
-   ],
-   "decoys": [
-    "leaves",
-    "skins",
-    "roots"
-   ],
-   "source": "Wikipedia: Coffee bean"
-  },
-  {
-   "question": "Watermelons are about ___ percent water.",
-   "answer": "92",
-   "alternatives": [
-    "ninety-two",
-    "90"
-   ],
-   "decoys": [
-    "60",
-    "75",
-    "99"
-   ],
-   "source": "Wikipedia: Watermelon"
-  },
-  {
-   "question": "Avocados only ripen after they've been ___.",
-   "answer": "picked",
-   "alternatives": [
-    "harvested",
-    "picked from the tree"
-   ],
-   "decoys": [
-    "washed",
-    "peeled",
-    "chilled"
-   ],
-   "source": "Wikipedia: Avocado"
-  },
-  {
-   "question": "A pineapple takes about ___ years to be ready to harvest.",
-   "answer": "two",
-   "alternatives": [
-    "2"
-   ],
-   "decoys": [
-    "five",
-    "ten",
-    "seven"
-   ],
-   "source": "Wikipedia: Pineapple"
-  },
-  {
+   "id": "61",
    "question": "Carrots were originally mostly ___.",
    "answer": "purple",
    "alternatives": [
@@ -828,45 +526,7 @@
    "source": "Wikipedia: Carrot"
   },
   {
-   "question": "Sharks have no ___.",
-   "answer": "bones",
-   "alternatives": [
-    "bone"
-   ],
-   "decoys": [
-    "teeth",
-    "fins",
-    "eyelids"
-   ],
-   "source": "Wikipedia: Shark (cartilage skeleton)"
-  },
-  {
-   "question": "Dolphins sleep with one ___ open.",
-   "answer": "eye",
-   "alternatives": [
-    "eye open"
-   ],
-   "decoys": [
-    "ear",
-    "mouth",
-    "blowhole"
-   ],
-   "source": "Wikipedia: Unihemispheric slow-wave sleep"
-  },
-  {
-   "question": "Owls can turn their heads up to ___ degrees.",
-   "answer": "270",
-   "alternatives": [
-    "two hundred and seventy"
-   ],
-   "decoys": [
-    "90",
-    "180",
-    "360"
-   ],
-   "source": "Wikipedia: Owl"
-  },
-  {
+   "id": "65",
    "question": "Crocodiles can't stick out their ___.",
    "answer": "tongues",
    "alternatives": [
@@ -880,100 +540,7 @@
    "source": "Wikipedia: Crocodile"
   },
   {
-   "question": "A group of crows is called 'a ___ of crows'.",
-   "answer": "murder",
-   "alternatives": [
-    "Murder"
-   ],
-   "decoys": [
-    "party",
-    "choir",
-    "gang"
-   ],
-   "source": "Wikipedia: List of English terms of venery"
-  },
-  {
-   "question": "Starfish don't have a ___.",
-   "answer": "brain",
-   "alternatives": [
-    "brain at all"
-   ],
-   "decoys": [
-    "mouth",
-    "skeleton",
-    "stomach"
-   ],
-   "source": "Wikipedia: Starfish"
-  },
-  {
-   "question": "Jellyfish are about ___ percent water.",
-   "answer": "95",
-   "alternatives": [
-    "ninety-five",
-    "98"
-   ],
-   "decoys": [
-    "50",
-    "70",
-    "80"
-   ],
-   "source": "Wikipedia: Jellyfish"
-  },
-  {
-   "question": "Goldfish can remember things for several ___.",
-   "answer": "months",
-   "alternatives": [
-    "month"
-   ],
-   "decoys": [
-    "seconds",
-    "minutes",
-    "hours"
-   ],
-   "source": "Wikipedia: Goldfish (memory)"
-  },
-  {
-   "question": "Toblerone's shape is a nod to the ___.",
-   "answer": "Matterhorn",
-   "alternatives": [
-    "Matterhorn mountain"
-   ],
-   "decoys": [
-    "Eiffel Tower",
-    "pyramids",
-    "Alps railway"
-   ],
-   "source": "Wikipedia: Toblerone"
-  },
-  {
-   "question": "The Hawaiian alphabet has only ___ letters.",
-   "answer": "13",
-   "alternatives": [
-    "thirteen",
-    "12",
-    "twelve"
-   ],
-   "decoys": [
-    "18",
-    "20",
-    "9"
-   ],
-   "source": "Wikipedia: Hawaiian alphabet"
-  },
-  {
-   "question": "On Venus, the sun rises in the ___.",
-   "answer": "west",
-   "alternatives": [
-    "West"
-   ],
-   "decoys": [
-    "north",
-    "south",
-    "east"
-   ],
-   "source": "Wikipedia: Venus (retrograde rotation)"
-  },
-  {
+   "id": "73",
    "question": "Sunsets on Mars are ___.",
    "answer": "blue",
    "alternatives": [
@@ -987,75 +554,7 @@
    "source": "NASA: Curiosity sunset images"
   },
   {
-   "question": "Footprints on the Moon last a very long time because there's no ___ there.",
-   "answer": "wind",
-   "alternatives": [
-    "weather",
-    "air",
-    "atmosphere"
-   ],
-   "decoys": [
-    "sand",
-    "shade",
-    "dust"
-   ],
-   "source": "NASA: Apollo footprints"
-  },
-  {
-   "question": "The International Space Station orbits Earth about every ___ minutes.",
-   "answer": "90",
-   "alternatives": [
-    "ninety",
-    "92"
-   ],
-   "decoys": [
-    "30",
-    "300",
-    "600"
-   ],
-   "source": "Wikipedia: International Space Station"
-  },
-  {
-   "question": "The name Pluto was suggested by a ___-year-old girl.",
-   "answer": "11",
-   "alternatives": [
-    "eleven"
-   ],
-   "decoys": [
-    "6",
-    "16",
-    "8"
-   ],
-   "source": "Wikipedia: Venetia Burney"
-  },
-  {
-   "question": "In space, astronauts grow up to ___ centimetres taller.",
-   "answer": "5",
-   "alternatives": [
-    "five",
-    "3"
-   ],
-   "decoys": [
-    "20",
-    "1",
-    "15"
-   ],
-   "source": "NASA: Spinal elongation in microgravity"
-  },
-  {
-   "question": "The brain uses about ___ percent of the body's energy.",
-   "answer": "20",
-   "alternatives": [
-    "twenty"
-   ],
-   "decoys": [
-    "2",
-    "50",
-    "5"
-   ],
-   "source": "Wikipedia: Human brain"
-  },
-  {
+   "id": "79",
    "question": "Humans are the only animals with a ___.",
    "answer": "chin",
    "alternatives": [
@@ -1069,6 +568,7 @@
    "source": "Wikipedia: Chin"
   },
   {
+   "id": "80",
    "question": "In medieval Europe, ___ were sometimes put on trial.",
    "answer": "animals",
    "alternatives": [
@@ -1082,45 +582,7 @@
    "source": "Wikipedia: Animal trial"
   },
   {
-   "question": "Vikings didn't have ___ on their helmets.",
-   "answer": "horns",
-   "alternatives": [
-    "horn"
-   ],
-   "decoys": [
-    "rivets",
-    "straps",
-    "visors"
-   ],
-   "source": "Wikipedia: Horned helmet"
-  },
-  {
-   "question": "The German word 'kindergarten' is also used in ___.",
-   "answer": "English",
-   "alternatives": [
-    "the English language"
-   ],
-   "decoys": [
-    "Japanese",
-    "Turkish",
-    "Icelandic"
-   ],
-   "source": "Wikipedia: Kindergarten"
-  },
-  {
-   "question": "A Rubik's Cube has over 43 ___ possible positions.",
-   "answer": "quintillion",
-   "alternatives": [
-    "quintillions"
-   ],
-   "decoys": [
-    "thousand",
-    "million",
-    "billion"
-   ],
-   "source": "Wikipedia: Rubik's Cube"
-  },
-  {
+   "id": "84",
    "question": "The world's first text message said '___'.",
    "answer": "Merry Christmas",
    "alternatives": [
@@ -1134,6 +596,7 @@
    "source": "Wikipedia: SMS (1992)"
   },
   {
+   "id": "85",
    "question": "The first YouTube video was filmed at a ___.",
    "answer": "zoo",
    "alternatives": [
@@ -1147,6 +610,7 @@
    "source": "Wikipedia: Me at the zoo"
   },
   {
+   "id": "86",
    "question": "The song 'Happy Birthday' was ___ until 2016.",
    "answer": "under copyright",
    "alternatives": [
@@ -1161,46 +625,7 @@
    "source": "Wikipedia: Happy Birthday to You"
   },
   {
-   "question": "The Golden Gate Bridge isn't gold, it's ___.",
-   "answer": "orange",
-   "alternatives": [
-    "red",
-    "International Orange"
-   ],
-   "decoys": [
-    "silver",
-    "green",
-    "white"
-   ],
-   "source": "Wikipedia: Golden Gate Bridge"
-  },
-  {
-   "question": "The Great Wall of China is ___ from the Moon.",
-   "answer": "not visible",
-   "alternatives": [
-    "invisible"
-   ],
-   "decoys": [
-    "clearly visible",
-    "lit up at night",
-    "green"
-   ],
-   "source": "Wikipedia: Great Wall of China"
-  },
-  {
-   "question": "The largest desert in the world is ___.",
-   "answer": "Antarctica",
-   "alternatives": [
-    "the Antarctic"
-   ],
-   "decoys": [
-    "the Sahara",
-    "the Gobi",
-    "the Kalahari"
-   ],
-   "source": "Wikipedia: Desert"
-  },
-  {
+   "id": "90",
    "question": "Canada has more ___ than the rest of the world combined.",
    "answer": "lakes",
    "alternatives": [
@@ -1214,62 +639,7 @@
    "source": "Wikipedia: List of lakes of Canada"
   },
   {
-   "question": "Iceland has no ___.",
-   "answer": "mosquitoes",
-   "alternatives": [
-    "mosquito"
-   ],
-   "decoys": [
-    "sheep",
-    "trees",
-    "cars"
-   ],
-   "source": "Wikipedia: Fauna of Iceland"
-  },
-  {
-   "question": "Russia has a larger surface area than the dwarf planet ___.",
-   "answer": "Pluto",
-   "alternatives": [
-    "Pluto (dwarf planet)"
-   ],
-   "decoys": [
-    "Mars",
-    "Mercury",
-    "the Moon"
-   ],
-   "source": "Wikipedia: Pluto / Russia"
-  },
-  {
-   "question": "Koalas sleep up to ___ hours a day.",
-   "answer": "20",
-   "alternatives": [
-    "twenty",
-    "22",
-    "18"
-   ],
-   "decoys": [
-    "8",
-    "12",
-    "3"
-   ],
-   "source": "Wikipedia: Koala"
-  },
-  {
-   "question": "A hummingbird's heart can beat up to ___ times a minute.",
-   "answer": "1200",
-   "alternatives": [
-    "1,200",
-    "one thousand two hundred",
-    "1000"
-   ],
-   "decoys": [
-    "80",
-    "300",
-    "5000"
-   ],
-   "source": "Wikipedia: Hummingbird"
-  },
-  {
+   "id": "95",
    "question": "Horses can't ___.",
    "answer": "vomit",
    "alternatives": [
@@ -1284,6 +654,7 @@
    "source": "Wikipedia: Horse (digestion)"
   },
   {
+   "id": "96",
    "question": "Chickens are close living relatives of the ___.",
    "answer": "Tyrannosaurus",
    "alternatives": [
@@ -1292,27 +663,14 @@
     "dinosaurs"
    ],
    "decoys": [
-    "crocodile",
+    "platypus",
     "penguin",
     "mole"
    ],
    "source": "Wikipedia: Tyrannosaurus (protein studies)"
   },
   {
-   "question": "A narwhal's tusk is actually a ___.",
-   "answer": "tooth",
-   "alternatives": [
-    "canine tooth",
-    "long tooth"
-   ],
-   "decoys": [
-    "horn",
-    "bone",
-    "hair"
-   ],
-   "source": "Wikipedia: Narwhal"
-  },
-  {
+   "id": "98",
    "question": "A polar bear's hairs are actually ___.",
    "answer": "transparent",
    "alternatives": [
@@ -1327,6 +685,7 @@
    "source": "Wikipedia: Polar bear"
   },
   {
+   "id": "99",
    "question": "Bananas are very slightly ___.",
    "answer": "radioactive",
    "alternatives": [
@@ -1340,59 +699,7 @@
    "source": "Wikipedia: Banana equivalent dose"
   },
   {
-   "question": "The typical smell after rain is called ___.",
-   "answer": "petrichor",
-   "alternatives": [
-    "Petrichor"
-   ],
-   "decoys": [
-    "pluviol",
-    "hydrosmia",
-    "nimbus scent"
-   ],
-   "source": "Wikipedia: Petrichor"
-  },
-  {
-   "question": "The sound of cracking knuckles comes from ___ in the joint fluid.",
-   "answer": "gas bubbles",
-   "alternatives": [
-    "bubbles",
-    "gas"
-   ],
-   "decoys": [
-    "bones rubbing",
-    "snapping tendons",
-    "crystals"
-   ],
-   "source": "Wikipedia: Cracking joints"
-  },
-  {
-   "question": "In 1867 the USA bought ___ from Russia.",
-   "answer": "Alaska",
-   "alternatives": [
-    "the Alaska territory"
-   ],
-   "decoys": [
-    "Hawaii",
-    "California",
-    "Greenland"
-   ],
-   "source": "Wikipedia: Alaska Purchase"
-  },
-  {
-   "question": "The Berlin Wall stood for ___ years.",
-   "answer": "28",
-   "alternatives": [
-    "twenty-eight"
-   ],
-   "decoys": [
-    "12",
-    "40",
-    "45"
-   ],
-   "source": "Wikipedia: Berlin Wall"
-  },
-  {
+   "id": "104",
    "question": "In Switzerland it's illegal to keep just one ___.",
    "answer": "guinea pig",
    "alternatives": [
@@ -1406,20 +713,7 @@
    "source": "Wikipedia: Animal welfare in Switzerland"
   },
   {
-   "question": "Uranus travels around the sun almost ___.",
-   "answer": "on its side",
-   "alternatives": [
-    "lying on its side",
-    "sideways"
-   ],
-   "decoys": [
-    "backwards",
-    "not at all",
-    "twice as fast"
-   ],
-   "source": "Wikipedia: Uranus (axial tilt)"
-  },
-  {
+   "id": "106",
    "question": "Saturn is so low in density that it would ___ in water.",
    "answer": "float",
    "alternatives": [
@@ -1433,20 +727,7 @@
    "source": "Wikipedia: Saturn"
   },
   {
-   "question": "The Sun makes up about ___ percent of the mass of the solar system.",
-   "answer": "99.8",
-   "alternatives": [
-    "99",
-    "99.86"
-   ],
-   "decoys": [
-    "50",
-    "75",
-    "90"
-   ],
-   "source": "Wikipedia: Sun"
-  },
-  {
+   "id": "108",
    "question": "The country with the most time zones is ___.",
    "answer": "France",
    "alternatives": [
@@ -1460,6 +741,7 @@
    "source": "Wikipedia: Time in France"
   },
   {
+   "id": "109",
    "question": "The country with the most pyramids is ___.",
    "answer": "Sudan",
    "alternatives": [
@@ -1473,6 +755,7 @@
    "source": "Wikipedia: Nubian pyramids"
   },
   {
+   "id": "110",
    "question": "In 1969 the American Falls at Niagara were ___ for a few months.",
    "answer": "turned off",
    "alternatives": [
@@ -1488,6 +771,7 @@
    "source": "Wikipedia: Niagara Falls"
   },
   {
+   "id": "111",
    "question": "The sandwich is named after an English ___.",
    "answer": "earl",
    "alternatives": [
@@ -1502,6 +786,7 @@
    "source": "Wikipedia: John Montagu, 4th Earl of Sandwich"
   },
   {
+   "id": "112",
    "question": "Selling chewing gum is largely banned in ___.",
    "answer": "Singapore",
    "alternatives": [

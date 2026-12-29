@@ -2,6 +2,12 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.95.0
+
+- **Flunkerfakt, 84 neue Fakten:** Verrückte Gesetze, Pannen, Rekorde, seltsame Bräuche und Promi-Geschichten, auf Deutsch und Englisch. Fast immer könnt ihr jetzt eine ganze Geschichte erfinden statt nur eine Zahl
+- **Langweilige Fakten sind raus:** 76 Fragen, die fast jeder kannte, die nur nach einer Zahl fragten oder die nicht sicher stimmten, gibt es nicht mehr. Insgesamt sind es jetzt 149
+- **Fairer raten:** Einige Haus-Lügen waren aus Versehen selbst wahr. Sie sind ausgetauscht
+
 ## 0.94.2
 
 - **Montagsmaler, gutes Malen lohnt sich:** Wer malt, bekommt jetzt mehr Punkte, je schneller die anderen das Bild erkennen. Erkennen es alle erst kurz vor Schluss, gibt es weniger. Die Punkte fürs Raten bleiben gleich

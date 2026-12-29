@@ -46,11 +46,11 @@ npm run check-packs
 
 ```json
 {
-  "question": "Ein Krake hat ___ Herzen.",
-  "answer": "drei",
-  "alternatives": ["3"],
-  "decoys": ["zwei", "vier", "neun"],
-  "source": "Wikipedia: Octopus"
+  "question": "Im Ort Talkeetna in Alaska war ___ über 18 Jahre lang Ehrenbürgermeister.",
+  "answer": "ein Kater",
+  "alternatives": ["Kater", "Katze", "eine Katze"],
+  "decoys": ["ein Schneemann", "ein Bär", "ein Kleinkind"],
+  "source": "Smithsonian Magazine: Stubbs the cat"
 }
 ```
 
@@ -101,8 +101,9 @@ Familienfreundlich. Gib NUR gültiges JSON in diesem Format aus:
 Erstelle ein Content-Pack für das Partyspiel „Flunkerfakt“ (Spieler erfinden Lügen zu einem wahren Fakt, die anderen suchen die Wahrheit).
 Thema: [z. B. Tiere]. Sprache: Deutsch. Anzahl: 20.
 Jeder Eintrag ist ein kurioser, aber WAHRER Fakt als Satz mit einer Lücke „___“.
-Die Antwort ist kurz (1–3 Wörter) und überraschend; man soll sie nicht leicht erraten können.
-Gib 3 plausible falsche Antworten als „decoys“ und eine überprüfbare Quelle an.
+Die Antwort ist kurz (1–4 Wörter) und überraschend; kaum jemand soll sie kennen oder leicht erraten.
+In die Lücke müssen viele witzige, glaubhafte Lügen passen: keine Zahlen, Länder, Farben oder Schulwissen.
+Gib 3 plausible falsche Antworten als „decoys“, die wirklich falsch sind, und eine überprüfbare Quelle an.
 Nimm nur Fakten, bei denen du dir sicher bist. Gib NUR gültiges JSON aus:
 { "name": "[Name]", "author": "KI", "items": [
   { "question": "… ___ …", "answer": "…", "alternatives": [], "decoys": ["…","…","…"], "source": "…" } ] }

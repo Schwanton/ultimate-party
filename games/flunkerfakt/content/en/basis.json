@@ -1,24 +1,11 @@
 {
  "name": "Basic",
  "author": "UP!",
- "version": "1.0.0",
+ "version": "2.0.0",
  "description": "Strange but true facts. Source listed for each question.",
  "items": [
   {
-   "question": "The longest place name in Europe belongs to a village in ___.",
-   "answer": "Wales",
-   "alternatives": [
-    "Britain",
-    "UK"
-   ],
-   "decoys": [
-    "Iceland",
-    "Finland",
-    "Hungary"
-   ],
-   "source": "Wikipedia: Llanfairpwllgwyngyll"
-  },
-  {
+   "id": "1",
    "question": "Wombats produce poop shaped like ___.",
    "answer": "cubes",
    "alternatives": [
@@ -33,41 +20,7 @@
    "source": "Wikipedia: Wombat"
   },
   {
-   "question": "An octopus has ___ hearts.",
-   "answer": "three",
-   "alternatives": [
-    "3"
-   ],
-   "decoys": [
-    "two",
-    "four",
-    "nine"
-   ],
-   "source": "Wikipedia: Octopus"
-  },
-  {
-   "question": "Octopus blood is the colour ___.",
-   "answer": "blue",
-   "alternatives": [],
-   "decoys": [
-    "green",
-    "yellow",
-    "clear"
-   ],
-   "source": "Wikipedia: Octopus / Hämocyanin"
-  },
-  {
-   "question": "The only national flag in the world that isn't rectangular belongs to ___.",
-   "answer": "Nepal",
-   "alternatives": [],
-   "decoys": [
-    "Bhutan",
-    "Switzerland",
-    "Vatican City"
-   ],
-   "source": "Wikipedia: Flag of Nepal"
-  },
-  {
+   "id": "5",
    "question": "An ostrich's eye is bigger than its ___.",
    "answer": "brain",
    "alternatives": [],
@@ -79,19 +32,7 @@
    "source": "Wikipedia: Common ostrich"
   },
   {
-   "question": "Botanically speaking, bananas are ___.",
-   "answer": "berries",
-   "alternatives": [
-    "berry"
-   ],
-   "decoys": [
-    "herbs",
-    "nuts",
-    "grasses"
-   ],
-   "source": "Wikipedia: Banana"
-  },
-  {
+   "id": "7",
    "question": "Scotland's national animal is the ___.",
    "answer": "unicorn",
    "alternatives": [],
@@ -103,18 +44,8 @@
    "source": "Wikipedia: National symbols of Scotland"
   },
   {
-   "question": "A day on Venus lasts longer than a ___ on Venus.",
-   "answer": "year",
-   "alternatives": [],
-   "decoys": [
-    "month",
-    "summer",
-    "winter"
-   ],
-   "source": "Wikipedia: Venus"
-  },
-  {
-   "question": "Sea otters hold each other's ___ while they sleep.",
+   "id": "9",
+   "question": "Sea otters sometimes hold each other's ___ while they sleep.",
    "answer": "paws",
    "alternatives": [
     "hands",
@@ -129,30 +60,25 @@
    "source": "Wikipedia: Sea otter"
   },
   {
-   "question": "Fredric Baur, inventor of the Pringles can, was partly buried in a ___.",
-   "answer": "Pringles can",
+   "id": "10",
+   "question": "Fredric Baur invented a famous crisps container. Some of his ashes were buried in ___.",
+   "answer": "a Pringles can",
    "alternatives": [
-    "pringles tube"
+    "Pringles can",
+    "Pringles tube",
+    "Pringles",
+    "a crisps can",
+    "his invention"
    ],
    "decoys": [
-    "coffee pot",
-    "cookie jar",
-    "lunch box"
+    "a potato field",
+    "a coffee pot",
+    "a lunch box"
    ],
    "source": "Wikipedia: Fredric J. Baur"
   },
   {
-   "question": "The word \"robot\" originally comes from the ___ language.",
-   "answer": "Czech",
-   "alternatives": [],
-   "decoys": [
-    "Japanese",
-    "Russian",
-    "Greek"
-   ],
-   "source": "Wikipedia: Robot (Karel Čapek)"
-  },
-  {
+   "id": "12",
    "question": "In the famous painting, the Mona Lisa has no ___.",
    "answer": "eyebrows",
    "alternatives": [
@@ -166,61 +92,7 @@
    "source": "Wikipedia: Mona Lisa"
   },
   {
-   "question": "The shortest war in history lasted only about ___ minutes.",
-   "answer": "38",
-   "alternatives": [
-    "40",
-    "45"
-   ],
-   "decoys": [
-    "12",
-    "90",
-    "7"
-   ],
-   "source": "Wikipedia: Anglo-Zanzibar War"
-  },
-  {
-   "question": "Hummingbirds are the only birds that can also fly ___.",
-   "answer": "backwards",
-   "alternatives": [
-    "backward"
-   ],
-   "decoys": [
-    "upside down",
-    "in their sleep",
-    "underwater"
-   ],
-   "source": "Wikipedia: Hummingbird"
-  },
-  {
-   "question": "Botanically, peanuts aren't nuts but ___.",
-   "answer": "legumes",
-   "alternatives": [
-    "legume",
-    "pulses"
-   ],
-   "decoys": [
-    "potatoes",
-    "grasses",
-    "mushrooms"
-   ],
-   "source": "Wikipedia: Peanut"
-  },
-  {
-   "question": "In the 1830s, tomato ketchup was sold in the US as ___.",
-   "answer": "medicine",
-   "alternatives": [
-    "a medicine",
-    "medication"
-   ],
-   "decoys": [
-    "hair dye",
-    "shoe polish",
-    "rust remover"
-   ],
-   "source": "Wikipedia: Ketchup"
-  },
-  {
+   "id": "17",
    "question": "Salmon find their way back to the river they were born in mainly by ___.",
    "answer": "smell",
    "alternatives": [
@@ -235,71 +107,21 @@
    "source": "Wikipedia: Salmon run"
   },
   {
-   "question": "In 1909, Louis Blériot became the first person to cross the English Channel in an ___.",
-   "answer": "aeroplane",
-   "alternatives": [
-    "airplane",
-    "plane",
-    "aircraft"
-   ],
-   "decoys": [
-    "air balloon",
-    "amphibious car",
-    "ice yacht"
-   ],
-   "source": "Wikipedia: Louis Blériot"
-  },
-  {
+   "id": "19",
    "question": "The fingerprints of ___ are so similar to human ones that they can be confused.",
    "answer": "koalas",
    "alternatives": [
     "koala"
    ],
    "decoys": [
-    "chimpanzees",
+    "sloths",
     "raccoons",
     "pandas"
    ],
    "source": "Wikipedia: Koala"
   },
   {
-   "question": "A year on Mercury lasts only ___ Earth days.",
-   "answer": "88",
-   "alternatives": [
-    "eighty-eight"
-   ],
-   "decoys": [
-    "12",
-    "150",
-    "365"
-   ],
-   "source": "Wikipedia: Mercury (planet)"
-  },
-  {
-   "question": "The colour orange was named after the ___.",
-   "answer": "fruit",
-   "alternatives": [
-    "orange"
-   ],
-   "decoys": [
-    "royal family",
-    "sunrise",
-    "town of Orange"
-   ],
-   "source": "Wikipedia: Orange (colour)"
-  },
-  {
-   "question": "Bluetooth is named after a ___ king.",
-   "answer": "Danish",
-   "alternatives": [],
-   "decoys": [
-    "Swedish",
-    "Norwegian",
-    "Icelandic"
-   ],
-   "source": "Wikipedia: Harald Bluetooth"
-  },
-  {
+   "id": "23",
    "question": "Cheetahs can't ___ – they purr instead.",
    "answer": "roar",
    "alternatives": [],
@@ -311,6 +133,7 @@
    "source": "Wikipedia: Cheetah"
   },
   {
+   "id": "24",
    "question": "Some penguins court their partner by giving them a ___.",
    "answer": "pebble",
    "alternatives": [
@@ -325,40 +148,1369 @@
    "source": "Wikipedia: Gentoo penguin / Adélie penguin"
   },
   {
-   "question": "The native language with the most speakers in the world is ___.",
-   "answer": "Mandarin",
+   "id": "tote-heiraten",
+   "question": "In France, with special permission, you can marry ___.",
+   "answer": "a dead person",
    "alternatives": [
-    "Chinese",
-    "Mandarin Chinese"
+    "the dead",
+    "dead people",
+    "a corpse"
    ],
    "decoys": [
-    "English",
-    "Spanish",
-    "Hindi"
+    "a pet",
+    "a tree",
+    "two people at once"
    ],
-   "source": "Wikipedia: List of languages by number of native speakers"
+   "source": "Wikipedia: Posthumous marriage"
   },
   {
-   "question": "The capital of Australia is ___.",
-   "answer": "Canberra",
-   "alternatives": [],
-   "decoys": [
-    "Sydney",
-    "Melbourne",
-    "Perth"
+   "id": "lachs",
+   "question": "A British law from 1986 makes it illegal to handle ___ in suspicious circumstances.",
+   "answer": "salmon",
+   "alternatives": [
+    "a salmon",
+    "fish",
+    "a fish"
    ],
-   "source": "Wikipedia: Canberra"
+   "decoys": [
+    "a teapot",
+    "a wig",
+    "poultry"
+   ],
+   "source": "Wikipedia: Salmon Act 1986"
   },
   {
-   "question": "A group of flamingos is called a ___.",
-   "answer": "flamboyance",
+   "id": "sterbeverbot",
+   "question": "In 2012, the mayor of an Italian village issued a decree forbidding residents from ___.",
+   "answer": "dying",
+   "alternatives": [
+    "to die",
+    "death",
+    "die"
+   ],
+   "decoys": [
+    "whistling",
+    "snoring",
+    "swearing"
+   ],
+   "source": "Wikipedia: Falciano del Massico"
+  },
+  {
+   "id": "wiedergeburt",
+   "question": "Since 2007, Buddhist masters in China have needed government permission to ___.",
+   "answer": "be reincarnated",
+   "alternatives": [
+    "reincarnate",
+    "reincarnation",
+    "be reborn"
+   ],
+   "decoys": [
+    "stay silent for over an hour",
+    "grow their hair",
+    "leave their mountain"
+   ],
+   "source": "Wikipedia: State Religious Affairs Bureau Order No. 5"
+  },
+  {
+   "id": "winnie-puuh",
+   "question": "In 2014, councillors in a Polish town rejected Winnie the Pooh as a playground mascot because he ___.",
+   "answer": "wears no trousers",
+   "alternatives": [
+    "wears no pants",
+    "is half naked",
+    "is naked",
+    "has no pants"
+   ],
+   "decoys": [
+    "is too fat",
+    "eats too much honey",
+    "never brushes his teeth"
+   ],
+   "source": "Global News: Politicians pooh-pooh Winnie as mascot over lack of pants"
+  },
+  {
+   "id": "melasse",
+   "question": "In 1919, a Boston neighbourhood was hit by a giant wave of ___.",
+   "answer": "molasses",
+   "alternatives": [
+    "treacle",
+    "syrup"
+   ],
+   "decoys": [
+    "beer",
+    "wet cement",
+    "tomato soup"
+   ],
+   "source": "Wikipedia: Great Molasses Flood"
+  },
+  {
+   "id": "wal-dynamit",
+   "question": "In 1970, the highway authority in Oregon blew up ___ with half a ton of dynamite.",
+   "answer": "a dead whale",
+   "alternatives": [
+    "whale",
+    "a whale",
+    "a beached whale",
+    "a sperm whale"
+   ],
+   "decoys": [
+    "its own office",
+    "an iceberg",
+    "a giant pumpkin"
+   ],
+   "source": "Wikipedia: Exploding whale"
+  },
+  {
+   "id": "badeenten",
+   "question": "In 1992, a cargo ship lost a load of ___ in the Pacific. Researchers used them for years to study ocean currents.",
+   "answer": "rubber ducks",
+   "alternatives": [
+    "bath toys",
+    "toy ducks",
+    "ducks",
+    "plastic ducks"
+   ],
+   "decoys": [
+    "ping-pong balls",
+    "garden gnomes",
+    "bowling pins"
+   ],
+   "source": "Wikipedia: Friendly Floatees spill"
+  },
+  {
+   "id": "garfield",
+   "question": "For about 30 years, ___ kept washing up on the beaches of Brittany.",
+   "answer": "Garfield phones",
+   "alternatives": [
+    "phones",
+    "telephones",
+    "Garfields",
+    "Garfield telephones"
+   ],
+   "decoys": [
+    "cuckoo clocks",
+    "glass eyes",
+    "shop dummies"
+   ],
+   "source": "Smithsonian Magazine: Garfield phones in France"
+  },
+  {
+   "id": "hochhaus-auto",
+   "question": "In 2013, a London skyscraper focused sunlight so strongly that it partly melted ___.",
+   "answer": "a parked car",
+   "alternatives": [
+    "car",
+    "a car",
+    "a Jaguar",
+    "car parts"
+   ],
+   "decoys": [
+    "a phone box",
+    "a statue of the Queen",
+    "an ice rink"
+   ],
+   "source": "Wikipedia: 20 Fenchurch Street"
+  },
+  {
+   "id": "fleischregen",
+   "question": "In March 1876, ___ rained from a clear sky in Kentucky.",
+   "answer": "meat",
+   "alternatives": [
+    "raw meat",
+    "chunks of meat",
+    "flesh"
+   ],
+   "decoys": [
+    "coins",
+    "frogs",
+    "potatoes"
+   ],
+   "source": "Wikipedia: Kentucky meat shower"
+  },
+  {
+   "id": "lachepidemie",
+   "question": "In 1962, several schools in Tanzania had to close because pupils could not stop ___.",
+   "answer": "laughing",
+   "alternatives": [
+    "giggling",
+    "laughter"
+   ],
+   "decoys": [
+    "singing",
+    "sneezing",
+    "yawning"
+   ],
+   "source": "Wikipedia: Tanganyika laughter epidemic"
+  },
+  {
+   "id": "keine-nachrichten",
+   "question": "On 18 April 1930, the BBC announced: \"There is no news.\" Instead it broadcast ___.",
+   "answer": "piano music",
+   "alternatives": [
+    "music",
+    "piano"
+   ],
+   "decoys": [
+    "birdsong",
+    "recipes",
+    "jokes"
+   ],
+   "source": "Atlas Obscura: The Day Without News"
+  },
+  {
+   "id": "spaghetti",
+   "question": "On 1 April 1957, the BBC showed a Swiss family harvesting ___ from trees.",
+   "answer": "spaghetti",
+   "alternatives": [
+    "pasta",
+    "noodles"
+   ],
+   "decoys": [
+    "cheese",
+    "chocolate",
+    "pocket knives"
+   ],
+   "source": "Wikipedia: Spaghetti-tree hoax"
+  },
+  {
+   "id": "schweinekrieg",
+   "question": "In 1859, the USA and Britain almost went to war because someone had shot ___.",
+   "answer": "a pig",
+   "alternatives": [
+    "pig",
+    "hog",
+    "boar"
+   ],
+   "decoys": [
+    "a parrot",
+    "a postman",
+    "a horse"
+   ],
+   "source": "National Park Service: The Pig War"
+  },
+  {
+   "id": "whiskykrieg",
+   "question": "Canada and Denmark argued over an island for decades. While doing so, they left each other ___ there.",
+   "answer": "bottles of alcohol",
+   "alternatives": [
+    "whisky",
+    "schnapps",
+    "alcohol",
+    "booze",
+    "bottles of whisky"
+   ],
+   "decoys": [
+    "snowmen",
+    "love letters",
+    "dead fish"
+   ],
+   "source": "Wikipedia: Whisky War"
+  },
+  {
+   "id": "pepsi",
+   "question": "In 1989, the Soviet Union wanted to pay for its Pepsi partly with ___.",
+   "answer": "old submarines",
+   "alternatives": [
+    "submarines",
+    "warships",
+    "ships"
+   ],
+   "decoys": [
+    "caviar",
+    "fur hats",
+    "rockets"
+   ],
+   "source": "IFLScience: Did Pepsi own a fleet of Soviet warships?"
+  },
+  {
+   "id": "hoover",
+   "question": "In 1992, Hoover lost millions in Britain because it gave away ___ with its vacuum cleaners.",
+   "answer": "two plane tickets",
+   "alternatives": [
+    "plane tickets",
+    "flights",
+    "free flights",
+    "airline tickets"
+   ],
+   "decoys": [
+    "a puppy",
+    "a cleaner",
+    "gold coins"
+   ],
+   "source": "Wikipedia: Hoover free flights promotion"
+  },
+  {
+   "id": "weisse-cola",
+   "question": "In the 1940s, Coca-Cola secretly made a cola for Soviet Marshal Zhukov that was ___.",
+   "answer": "colourless",
+   "alternatives": [
+    "clear",
+    "transparent",
+    "colorless",
+    "white"
+   ],
+   "decoys": [
+    "bright red",
+    "alcoholic",
+    "served hot"
+   ],
+   "source": "Wikipedia: White Coke"
+  },
+  {
+   "id": "boring",
+   "question": "The US town of Boring is paired with a Scottish village called ___.",
+   "answer": "Dull",
    "alternatives": [],
    "decoys": [
-    "parade",
-    "blush",
-    "fiesta"
+    "Tired",
+    "Yawn",
+    "Exciting"
    ],
-   "source": "Merriam-Webster / Wikipedia: Flamingo"
+   "source": "Wikipedia: Boring, Oregon"
+  },
+  {
+   "id": "nagoro",
+   "question": "The Japanese village of Nagoro has more than ten times as many ___ as residents.",
+   "answer": "life-size dolls",
+   "alternatives": [
+    "dolls",
+    "scarecrows",
+    "puppets"
+   ],
+   "decoys": [
+    "vending machines",
+    "post boxes",
+    "karaoke bars"
+   ],
+   "source": "Wikipedia: Nagoro"
+  },
+  {
+   "id": "frauentragen",
+   "question": "At the Wife Carrying World Championship in Finland, the prize is the wife's weight in ___.",
+   "answer": "beer",
+   "alternatives": [
+    "beers",
+    "ale"
+   ],
+   "decoys": [
+    "salmon",
+    "chocolate",
+    "potatoes"
+   ],
+   "source": "Euronews: Wife Carrying World Championship"
+  },
+  {
+   "id": "handyweitwurf",
+   "question": "Since 2000, Finland has held a championship in which people throw ___ as far as possible.",
+   "answer": "mobile phones",
+   "alternatives": [
+    "phones",
+    "cell phones",
+    "a mobile phone",
+    "smartphones"
+   ],
+   "decoys": [
+    "sauna buckets",
+    "frozen fish",
+    "office chairs"
+   ],
+   "source": "Wikipedia: Mobile phone throwing"
+  },
+  {
+   "id": "marathon-auto",
+   "question": "Fred Lorz crossed the line first in the 1904 Olympic marathon. However, he had covered part of the course ___.",
+   "answer": "in a car",
+   "alternatives": [
+    "by car",
+    "car",
+    "driving"
+   ],
+   "decoys": [
+    "on horseback",
+    "as his twin brother",
+    "carried by fans"
+   ],
+   "source": "Wikipedia: Frederick Lorz"
+  },
+  {
+   "id": "kanakuri",
+   "question": "Japan's Shizo Kanakuri started the 1912 Olympic marathon. He finished it ___.",
+   "answer": "in 1967",
+   "alternatives": [
+    "1967",
+    "54 years later",
+    "after 54 years",
+    "decades later"
+   ],
+   "decoys": [
+    "in the wrong stadium",
+    "on a bicycle",
+    "wearing one shoe"
+   ],
+   "source": "Wikipedia: Shizo Kanakuri"
+  },
+  {
+   "id": "schuhkarton",
+   "question": "During World War II, an Italian official hid the football World Cup trophy in ___ under his bed.",
+   "answer": "a shoebox",
+   "alternatives": [
+    "shoebox",
+    "shoe box",
+    "a shoe box"
+   ],
+   "decoys": [
+    "a chamber pot",
+    "a wheel of cheese",
+    "a violin case"
+   ],
+   "source": "Wikipedia: FIFA World Cup Trophy"
+  },
+  {
+   "id": "olympia-kunst",
+   "question": "From 1912 to 1948, Olympic medals were also awarded for ___.",
+   "answer": "painting and music",
+   "alternatives": [
+    "art",
+    "painting",
+    "music",
+    "literature",
+    "poetry",
+    "sculpture",
+    "architecture"
+   ],
+   "decoys": [
+    "cooking",
+    "outdoor chess",
+    "synchronised marching"
+   ],
+   "source": "Wikipedia: Art competitions at the Summer Olympics"
+  },
+  {
+   "id": "elch",
+   "question": "Astronomer Tycho Brahe's tame pet is said to have drunk too much beer and fallen down the stairs. It was ___.",
+   "answer": "an elk",
+   "alternatives": [
+    "elk",
+    "moose",
+    "a moose"
+   ],
+   "decoys": [
+    "a bear",
+    "an ostrich",
+    "a donkey"
+   ],
+   "source": "Wikipedia: Tycho Brahe"
+  },
+  {
+   "id": "byron-baer",
+   "question": "Dogs were banned at Cambridge University. In protest, the poet Lord Byron kept ___ there.",
+   "answer": "a bear",
+   "alternatives": [
+    "bear",
+    "a tame bear"
+   ],
+   "decoys": [
+    "a wolf",
+    "a crocodile",
+    "twelve cats"
+   ],
+   "source": "Wikipedia: Lord Byron"
+  },
+  {
+   "id": "dali",
+   "question": "In 1936, Salvador Dalí nearly suffocated while giving a lecture in London because he was wearing ___.",
+   "answer": "a diving suit",
+   "alternatives": [
+    "diving suit",
+    "a diving helmet",
+    "diving helmet"
+   ],
+   "decoys": [
+    "a suit of armour",
+    "a fish tank on his head",
+    "a bear costume"
+   ],
+   "source": "Wikipedia: London International Surrealist Exhibition"
+  },
+  {
+   "id": "prinz-philip",
+   "question": "Villagers on an island in Vanuatu worship ___ as a divine being.",
+   "answer": "Prince Philip",
+   "alternatives": [
+    "Philip",
+    "the Queen's husband",
+    "the Duke of Edinburgh"
+   ],
+   "decoys": [
+    "Elvis Presley",
+    "David Hasselhoff",
+    "a refrigerator"
+   ],
+   "source": "Wikipedia: Prince Philip movement"
+  },
+  {
+   "id": "frosch",
+   "question": "Before Andre Geim won the Nobel Prize in Physics, he used strong magnets to levitate ___.",
+   "answer": "a frog",
+   "alternatives": [
+    "frog",
+    "a live frog"
+   ],
+   "decoys": [
+    "his mother-in-law",
+    "a cheese sandwich",
+    "a gold bar"
+   ],
+   "source": "Wikipedia: Andre Geim"
+  },
+  {
+   "id": "sandwich-all",
+   "question": "In 1965, astronaut John Young smuggled ___ into space.",
+   "answer": "a corned beef sandwich",
+   "alternatives": [
+    "sandwich",
+    "a sandwich",
+    "a beef sandwich"
+   ],
+   "decoys": [
+    "a harmonica",
+    "a bottle of beer",
+    "a hamster"
+   ],
+   "source": "Wikipedia: John Young (astronaut)"
+  },
+  {
+   "id": "cia-katze",
+   "question": "In the 1960s, the CIA tried to eavesdrop on Soviet diplomats using ___.",
+   "answer": "bugged cats",
+   "alternatives": [
+    "cats",
+    "a cat",
+    "cat",
+    "cats with microphones"
+   ],
+   "decoys": [
+    "false teeth",
+    "talking parrots",
+    "hollow trees"
+   ],
+   "source": "Wikipedia: Acoustic Kitty"
+  },
+  {
+   "id": "fledermausbombe",
+   "question": "In World War II, the USA tested a bomb designed to release hundreds of ___ carrying small incendiary devices.",
+   "answer": "bats",
+   "alternatives": [
+    "bat"
+   ],
+   "decoys": [
+    "pigeons",
+    "bees",
+    "paper planes"
+   ],
+   "source": "Wikipedia: Bat bomb"
+  },
+  {
+   "id": "mumienbraun",
+   "question": "Until the 20th century, there was a brown paint made from ground-up ___.",
+   "answer": "mummies",
+   "alternatives": [
+    "mummy",
+    "Egyptian mummies",
+    "corpses"
+   ],
+   "decoys": [
+    "cocoa beans",
+    "violins",
+    "horseshoes"
+   ],
+   "source": "Wikipedia: Mummy brown"
+  },
+  {
+   "id": "erbsen",
+   "question": "Before alarm clocks were common, Mary Smith of London woke her customers by shooting ___ at their windows.",
+   "answer": "dried peas",
+   "alternatives": [
+    "peas",
+    "pea"
+   ],
+   "decoys": [
+    "tiny snowballs",
+    "wet sponges",
+    "arrows with bells"
+   ],
+   "source": "Wikipedia: Knocker-up"
+  },
+  {
+   "id": "ziegenbock",
+   "question": "In 1932, researchers on a German mountain used an old magic ritual to try to turn ___ into a young man.",
+   "answer": "a goat",
+   "alternatives": [
+    "goat",
+    "billy goat",
+    "a billy goat"
+   ],
+   "decoys": [
+    "a snowman",
+    "a scarecrow",
+    "a rooster"
+   ],
+   "source": "Wikipedia: Harry Price"
+  },
+  {
+   "id": "braeutigamseiche",
+   "question": "In a forest in northern Germany there is an old oak tree that has ___.",
+   "answer": "its own postal address",
+   "alternatives": [
+    "postal address",
+    "address",
+    "an address",
+    "letterbox",
+    "mailbox",
+    "postcode"
+   ],
+   "decoys": [
+    "its own bank account",
+    "an ID card",
+    "a lift"
+   ],
+   "source": "Wikipedia: Bridegroom's Oak"
+  },
+  {
+   "id": "caganer",
+   "question": "In Catalonia, the traditional nativity scene also includes a figure who is busy ___.",
+   "answer": "pooping",
+   "alternatives": [
+    "defecating",
+    "going to the toilet",
+    "taking a dump"
+   ],
+   "decoys": [
+    "sleeping off a hangover",
+    "stealing the gifts",
+    "shaving a sheep"
+   ],
+   "source": "Wikipedia: Caganer"
+  },
+  {
+   "id": "gaevle",
+   "question": "Every Christmas, the Swedish city of Gävle puts up a giant straw goat. About every other year it gets ___.",
+   "answer": "set on fire",
+   "alternatives": [
+    "burned",
+    "burnt",
+    "burned down",
+    "torched"
+   ],
+   "decoys": [
+    "eaten by cows",
+    "stolen",
+    "painted pink"
+   ],
+   "source": "Wikipedia: Gävle goat"
+  },
+  {
+   "id": "radieschen",
+   "question": "On 23 December, artists in Oaxaca, Mexico, compete to make the best figures out of ___.",
+   "answer": "radishes",
+   "alternatives": [
+    "radish"
+   ],
+   "decoys": [
+    "toothpaste",
+    "tortillas",
+    "soap"
+   ],
+   "source": "Wikipedia: Night of the Radishes"
+  },
+  {
+   "id": "babysprung",
+   "question": "Once a year in a Spanish village, men dressed as devils jump over ___.",
+   "answer": "babies",
+   "alternatives": [
+    "baby",
+    "infants",
+    "newborns"
+   ],
+   "decoys": [
+    "their mothers-in-law",
+    "sleeping bulls",
+    "the priest"
+   ],
+   "source": "Wikipedia: Baby jumping"
+  },
+  {
+   "id": "nobel-saeure",
+   "question": "To hide two gold Nobel medals from the Nazis, a scientist in Copenhagen ___.",
+   "answer": "dissolved them in acid",
+   "alternatives": [
+    "dissolved them",
+    "put them in acid",
+    "melted them"
+   ],
+   "decoys": [
+    "baked them into bread",
+    "swallowed them",
+    "wrapped them as chocolate coins"
+   ],
+   "source": "Wikipedia: George de Hevesy"
+  },
+  {
+   "id": "james-bond",
+   "question": "Agent James Bond was named after a real James Bond, who worked as ___.",
+   "answer": "a bird expert",
+   "alternatives": [
+    "ornithologist",
+    "an ornithologist",
+    "bird scientist",
+    "a birdwatcher"
+   ],
+   "decoys": [
+    "a dentist",
+    "a wine merchant",
+    "an undertaker"
+   ],
+   "source": "Wikipedia: James Bond (ornithologist)"
+  },
+  {
+   "id": "nashorn",
+   "question": "In the 1959 city council election in São Paulo, ___ received around 100,000 votes.",
+   "answer": "a rhinoceros",
+   "alternatives": [
+    "rhino",
+    "a rhino",
+    "rhinoceros"
+   ],
+   "decoys": [
+    "a dead man",
+    "a football",
+    "a parrot"
+   ],
+   "source": "Wikipedia: Cacareco"
+  },
+  {
+   "id": "zauberer",
+   "question": "Until 2021, the city of Christchurch in New Zealand paid an official ___.",
+   "answer": "wizard",
+   "alternatives": [
+    "magician",
+    "sorcerer",
+    "city wizard"
+   ],
+   "decoys": [
+    "rain dancer",
+    "sheep counter",
+    "ghost hunter"
+   ],
+   "source": "Wikipedia: Wizard of New Zealand"
+  },
+  {
+   "id": "harold-holt",
+   "question": "Australian Prime Minister Harold Holt vanished while swimming in the sea in 1967. Later, ___ was named after him.",
+   "answer": "a swimming pool",
+   "alternatives": [
+    "swimming pool",
+    "swimming centre",
+    "pool",
+    "a pool"
+   ],
+   "decoys": [
+    "a shark",
+    "a fish restaurant",
+    "a lifebuoy"
+   ],
+   "source": "Wikipedia: Harold Holt"
+  },
+  {
+   "id": "ratten-tempel",
+   "question": "In a temple in India, around 20,000 ___ are fed and honoured as holy.",
+   "answer": "rats",
+   "alternatives": [
+    "rat",
+    "mice"
+   ],
+   "decoys": [
+    "crows",
+    "cockroaches",
+    "goats"
+   ],
+   "source": "Wikipedia: Karni Mata Temple"
+  },
+  {
+   "id": "pi-gesetz",
+   "question": "In 1897, Indiana's parliament debated a bill that would have set the wrong value for ___.",
+   "answer": "pi",
+   "alternatives": [
+    "the number pi",
+    "number pi"
+   ],
+   "decoys": [
+    "the length of a day",
+    "the freezing point of water",
+    "the speed of sound"
+   ],
+   "source": "Wikipedia: Indiana pi bill"
+  },
+  {
+   "id": "liechtenstein",
+   "question": "In 2011, you could rent ___ on Airbnb for 70,000 dollars a night.",
+   "answer": "all of Liechtenstein",
+   "alternatives": [
+    "Liechtenstein",
+    "a whole country",
+    "a country",
+    "an entire country"
+   ],
+   "decoys": [
+    "the Eiffel Tower",
+    "a Royal Navy submarine",
+    "the Colosseum"
+   ],
+   "source": "The Next Web: Rent an entire country for $70,000"
+  },
+  {
+   "id": "volvos",
+   "question": "In 1974, North Korea received 1,000 ___ from Sweden and has never paid for them.",
+   "answer": "Volvos",
+   "alternatives": [
+    "cars",
+    "Volvo",
+    "Volvo cars"
+   ],
+   "decoys": [
+    "saunas",
+    "pianos",
+    "moose"
+   ],
+   "source": "Volvo Cars: How 1,000 Volvos went missing"
+  },
+  {
+   "id": "raptoren",
+   "question": "Some of the velociraptor sounds in \"Jurassic Park\" were actually made by ___.",
+   "answer": "mating tortoises",
+   "alternatives": [
+    "tortoises",
+    "turtles",
+    "mating turtles",
+    "tortoise"
+   ],
+   "decoys": [
+    "a squeaky bicycle",
+    "Steven Spielberg's baby",
+    "a clogged vacuum cleaner"
+   ],
+   "source": "ScienceAlert: The raptor noises in Jurassic Park"
+  },
+  {
+   "id": "heringe",
+   "question": "The Swedish navy heard suspicious underwater noises and suspected Russian submarines. In fact, it was ___.",
+   "answer": "farting herring",
+   "alternatives": [
+    "herring",
+    "herrings",
+    "fish farts",
+    "fish",
+    "farting fish"
+   ],
+   "decoys": [
+    "drunk divers",
+    "clacking mussels",
+    "its own ship's cooks"
+   ],
+   "source": "Russia Beyond: The stinky mystery behind Russia-Sweden tensions"
+  },
+  {
+   "id": "parmesan",
+   "question": "At a bank in northern Italy, you can use ___ as security for a loan.",
+   "answer": "Parmesan cheese",
+   "alternatives": [
+    "Parmesan",
+    "cheese"
+   ],
+   "decoys": [
+    "olive oil",
+    "family recipes",
+    "Vespas"
+   ],
+   "source": "Harvard Business School: A bank that takes Parmesan as collateral"
+  },
+  {
+   "id": "zimt",
+   "question": "If you are still unmarried on your 25th birthday in Denmark, your friends may cover you in ___.",
+   "answer": "cinnamon",
+   "alternatives": [
+    "cinnamon powder",
+    "spices"
+   ],
+   "decoys": [
+    "herring sauce",
+    "shredded tax returns",
+    "rice pudding"
+   ],
+   "source": "Atlas Obscura: Pebersvend"
+  },
+  {
+   "id": "kettensaege",
+   "question": "The first chainsaw was developed in the 18th century to help with ___.",
+   "answer": "difficult childbirths",
+   "alternatives": [
+    "childbirth",
+    "births",
+    "giving birth",
+    "childbirths",
+    "surgery"
+   ],
+   "decoys": [
+    "ice harvesting",
+    "magic tricks",
+    "cheese making"
+   ],
+   "source": "Mental Floss: The chainsaw was invented to assist in childbirth"
+  },
+  {
+   "id": "nicolas-cage",
+   "question": "In 2015, actor Nicolas Cage agreed to give ___ back to Mongolia because it turned out to be stolen.",
+   "answer": "a dinosaur skull",
+   "alternatives": [
+    "dinosaur skull",
+    "dinosaur",
+    "skull",
+    "a dinosaur"
+   ],
+   "decoys": [
+    "Genghis Khan's sword",
+    "a stuffed camel",
+    "a golden tent"
+   ],
+   "source": "Smithsonian Magazine: Nicolas Cage and the stolen dinosaur skull"
+  },
+  {
+   "id": "agatha-christie",
+   "question": "Crime writer Agatha Christie was one of the first Britons who could ___.",
+   "answer": "surf standing up",
+   "alternatives": [
+    "surf",
+    "surfing",
+    "ride a surfboard"
+   ],
+   "decoys": [
+    "ride a motorbike",
+    "land a plane",
+    "swallow swords"
+   ],
+   "source": "Museum of British Surfing: Agatha Christie"
+  },
+  {
+   "id": "andersen",
+   "question": "Afraid of being buried alive, Hans Christian Andersen kept a note by his bed that read: \"I only ___.\"",
+   "answer": "appear to be dead",
+   "alternatives": [
+    "seem dead",
+    "look dead",
+    "seem to be dead",
+    "appear dead"
+   ],
+   "decoys": [
+    "sleep very deeply",
+    "write fairy tales",
+    "need five more minutes"
+   ],
+   "source": "Mental Floss: Facts about Hans Christian Andersen"
+  },
+  {
+   "id": "tyson",
+   "question": "Mike Tyson says he once offered a zookeeper 10,000 dollars to let him ___.",
+   "answer": "fight a gorilla",
+   "alternatives": [
+    "box a gorilla",
+    "gorilla",
+    "punch a gorilla"
+   ],
+   "decoys": [
+    "sleep in the lion cage",
+    "bathe a tiger",
+    "ride a giraffe"
+   ],
+   "source": "Yahoo: Mike Tyson admits he once offered a zookeeper $10,000"
+  },
+  {
+   "id": "dolly",
+   "question": "Dolly Parton says she once secretly entered a contest and lost. The contest was for ___.",
+   "answer": "Dolly Parton lookalikes",
+   "alternatives": [
+    "Dolly lookalikes",
+    "lookalikes",
+    "the best Dolly Parton",
+    "Dolly Parton impersonators"
+   ],
+   "decoys": [
+    "the worst singer",
+    "the biggest wig",
+    "the loudest scream"
+   ],
+   "source": "Snopes: Dolly Parton lookalike contest"
+  },
+  {
+   "id": "elfen",
+   "question": "In Iceland, a big rock was carefully moved for a new road because it was thought to be a church for ___.",
+   "answer": "elves",
+   "alternatives": [
+    "elf",
+    "fairies",
+    "hidden people"
+   ],
+   "decoys": [
+    "Viking gods",
+    "whales",
+    "arctic foxes"
+   ],
+   "source": "Iceland Monitor: Elves make compromise with road administration"
+  },
+  {
+   "id": "oz-schnee",
+   "question": "The fake snow in the film \"The Wizard of Oz\" was made of ___.",
+   "answer": "asbestos",
+   "alternatives": [
+    "asbestos fibres"
+   ],
+   "decoys": [
+    "grated coconut",
+    "washing powder",
+    "chicken feathers"
+   ],
+   "source": "The Star: Was the snow in The Wizard of Oz really asbestos?"
+  },
+  {
+   "id": "mondgeruch",
+   "question": "According to the Apollo astronauts, moon dust smells like ___.",
+   "answer": "burnt gunpowder",
+   "alternatives": [
+    "gunpowder",
+    "spent gunpowder",
+    "fireworks"
+   ],
+   "decoys": [
+    "old cheese",
+    "wet dog",
+    "vanilla"
+   ],
+   "source": "Smithsonian Magazine: The Moon smells like gunpowder"
+  },
+  {
+   "id": "edison",
+   "question": "Thomas Edison said he proposed to his second wife using ___.",
+   "answer": "Morse code",
+   "alternatives": [
+    "morse",
+    "morse signals"
+   ],
+   "decoys": [
+    "a neon sign",
+    "a carrier pigeon",
+    "a newspaper advert"
+   ],
+   "source": "National Park Service: Mina Miller Edison"
+  },
+  {
+   "id": "nike",
+   "question": "One of the first Nike soles was created in 1971 when the co-founder poured urethane into his wife's ___.",
+   "answer": "waffle iron",
+   "alternatives": [
+    "waffle maker"
+   ],
+   "decoys": [
+    "bathtub",
+    "favourite hat",
+    "ice cube tray"
+   ],
+   "source": "Nike: The true story of the Moon Shoe"
+  },
+  {
+   "id": "rollschuhe",
+   "question": "In Caracas, it is a Christmas tradition to go to early morning Mass ___.",
+   "answer": "on roller skates",
+   "alternatives": [
+    "roller skates",
+    "roller skating",
+    "roller-skating",
+    "on skates"
+   ],
+   "decoys": [
+    "in swimwear",
+    "on donkeys",
+    "walking backwards"
+   ],
+   "source": "America Magazine: Roller-skating to Christmas Mass in Venezuela"
+  },
+  {
+   "id": "monowi",
+   "question": "The US village of Monowi has just one resident. She is its mayor, librarian and ___.",
+   "answer": "bartender",
+   "alternatives": [
+    "barkeeper",
+    "barmaid",
+    "pub landlady",
+    "tavern owner"
+   ],
+   "decoys": [
+    "police officer",
+    "gravedigger",
+    "beauty queen"
+   ],
+   "source": "Wikipedia: Monowi, Nebraska"
+  },
+  {
+   "id": "whittier",
+   "question": "In the town of Whittier, Alaska, almost all residents live ___.",
+   "answer": "in the same building",
+   "alternatives": [
+    "in one building",
+    "same building",
+    "in the same tower block",
+    "in one high-rise"
+   ],
+   "decoys": [
+    "on old ships",
+    "in igloos",
+    "there only in summer"
+   ],
+   "source": "Wikipedia: Whittier, Alaska"
+  },
+  {
+   "id": "coober-pedy",
+   "question": "In the Australian town of Coober Pedy, many people live ___ because of the heat.",
+   "answer": "underground",
+   "alternatives": [
+    "in caves",
+    "caves",
+    "below ground"
+   ],
+   "decoys": [
+    "in cold stores",
+    "in tree houses",
+    "only at night"
+   ],
+   "source": "Wikipedia: Coober Pedy"
+  },
+  {
+   "id": "samsung",
+   "question": "Long before it made phones, Samsung started out in 1938 trading in ___.",
+   "answer": "dried fish",
+   "alternatives": [
+    "fish",
+    "noodles",
+    "fish and noodles"
+   ],
+   "decoys": [
+    "umbrellas",
+    "coffins",
+    "combs"
+   ],
+   "source": "Wikipedia: Samsung"
+  },
+  {
+   "id": "einstein",
+   "question": "In 1952, Albert Einstein turned down a surprising offer: to become ___.",
+   "answer": "President of Israel",
+   "alternatives": [
+    "president",
+    "Israel's president",
+    "Israeli president"
+   ],
+   "decoys": [
+    "the face of a comb brand",
+    "a chess team coach",
+    "an adviser to the Pope"
+   ],
+   "source": "Wikipedia: 1952 Israeli presidential election"
+  },
+  {
+   "id": "doyle",
+   "question": "Arthur Conan Doyle, creator of Sherlock Holmes, believed that faked photos of ___ were real.",
+   "answer": "fairies",
+   "alternatives": [
+    "fairy",
+    "elves",
+    "pixies"
+   ],
+   "decoys": [
+    "mermaids",
+    "Martians",
+    "dragons"
+   ],
+   "source": "Wikipedia: Cottingley Fairies"
+  },
+  {
+   "id": "dahl",
+   "question": "As a schoolboy, \"Charlie and the Chocolate Factory\" author Roald Dahl got to ___ for a company.",
+   "answer": "test new chocolates",
+   "alternatives": [
+    "test chocolate",
+    "taste chocolate",
+    "test chocolates",
+    "chocolate"
+   ],
+   "decoys": [
+    "test mattresses",
+    "try out roller coasters",
+    "name new sweets"
+   ],
+   "source": "Wikipedia: Roald Dahl"
+  },
+  {
+   "id": "kfc",
+   "question": "In Japan, eating ___ is a popular Christmas custom.",
+   "answer": "KFC fried chicken",
+   "alternatives": [
+    "KFC",
+    "fried chicken",
+    "Kentucky Fried Chicken",
+    "chicken"
+   ],
+   "decoys": [
+    "tinned peaches",
+    "gingerbread pizza",
+    "blue noodles"
+   ],
+   "source": "Wikipedia: KFC in Japan"
+  },
+  {
+   "id": "monopoly",
+   "question": "In World War II, the British smuggled escape aids to prisoners of war hidden in ___.",
+   "answer": "Monopoly sets",
+   "alternatives": [
+    "Monopoly",
+    "board games",
+    "Monopoly boards",
+    "Monopoly games"
+   ],
+   "decoys": [
+    "Christmas puddings",
+    "dentures",
+    "teddy bears"
+   ],
+   "source": "Wikipedia: Christopher Clayton Hutton"
+  },
+  {
+   "id": "kaminholz",
+   "question": "In 2013, Norwegian television showed a twelve-hour programme about ___.",
+   "answer": "firewood",
+   "alternatives": [
+    "wood",
+    "burning wood",
+    "a fireplace",
+    "chopping wood",
+    "log fires"
+   ],
+   "decoys": [
+    "drying paint",
+    "cheese slicers",
+    "sleeping reindeer"
+   ],
+   "source": "Wikipedia: Slow television"
+  },
+  {
+   "id": "po-atmung",
+   "question": "Some turtles can breathe underwater through their ___.",
+   "answer": "bottom",
+   "alternatives": [
+    "butt",
+    "bum",
+    "backside",
+    "rear",
+    "cloaca",
+    "anus",
+    "ass"
+   ],
+   "decoys": [
+    "eyes",
+    "shell",
+    "toes"
+   ],
+   "source": "Wikipedia: Enteral respiration"
+  },
+  {
+   "id": "geisterarmee",
+   "question": "In World War II, a US unit fooled the Germans with tanks that were ___.",
+   "answer": "inflatable",
+   "alternatives": [
+    "blow-up",
+    "inflated",
+    "made of rubber",
+    "balloons"
+   ],
+   "decoys": [
+    "made of cardboard cheese boxes",
+    "on stilts",
+    "covered in mirrors"
+   ],
+   "source": "Wikipedia: Ghost Army"
+  },
+  {
+   "id": "tanzwut",
+   "question": "In the summer of 1518, many people in Strasbourg could not stop ___ for weeks.",
+   "answer": "dancing",
+   "alternatives": [
+    "dance"
+   ],
+   "decoys": [
+    "lying",
+    "squinting",
+    "barking"
+   ],
+   "source": "Wikipedia: Dancing plague of 1518"
+  },
+  {
+   "id": "mondfoto",
+   "question": "In 1972, astronaut Charles Duke left ___ on the Moon.",
+   "answer": "a photo of his family",
+   "alternatives": [
+    "family photo",
+    "photo",
+    "a family photo",
+    "a photo",
+    "a picture of his family"
+   ],
+   "decoys": [
+    "his toothbrush",
+    "a parking ticket",
+    "a jar of peanut butter"
+   ],
+   "source": "Wikipedia: Charles Duke"
+  },
+  {
+   "id": "kaeserennen",
+   "question": "Every year in England, people throw themselves down a steep hill chasing ___.",
+   "answer": "a wheel of cheese",
+   "alternatives": [
+    "cheese",
+    "a cheese",
+    "cheese wheel"
+   ],
+   "decoys": [
+    "a barrel of beer",
+    "a pig",
+    "the mayor"
+   ],
+   "source": "Wikipedia: Cooper's Hill Cheese-Rolling"
+  },
+  {
+   "id": "mikrowelle",
+   "question": "Legend has it that the microwave oven was invented after ___ melted while an engineer stood near a radar set.",
+   "answer": "a chocolate bar in his pocket",
+   "alternatives": [
+    "chocolate bar",
+    "a chocolate bar",
+    "chocolate",
+    "candy bar",
+    "a candy bar"
+   ],
+   "decoys": [
+    "his ballpoint pen",
+    "his hair gel",
+    "a wax ear plug"
+   ],
+   "source": "Wikipedia: Percy Spencer"
   }
  ]
 }

@@ -1,37 +1,11 @@
 {
  "name": "Extra",
  "author": "UP!",
- "version": "1.1.0",
+ "version": "2.0.0",
  "description": "Noch mehr verrückte, aber wahre Fakten",
  "items": [
   {
-   "question": "Der Eiffelturm ist im Sommer bis zu ___ Zentimeter höher als im Winter.",
-   "answer": "15",
-   "alternatives": [
-    "fünfzehn"
-   ],
-   "decoys": [
-    "40",
-    "3",
-    "70"
-   ],
-   "source": "Wikipedia: Eiffel Tower (thermal expansion)"
-  },
-  {
-   "question": "In alten ___ Gräbern fand man jahrtausendealten Honig, der noch essbar war.",
-   "answer": "ägyptischen",
-   "alternatives": [
-    "Ägypten",
-    "pharaonischen"
-   ],
-   "decoys": [
-    "römischen",
-    "chinesischen",
-    "Wikinger-"
-   ],
-   "source": "Smithsonian Magazine: The Science Behind Honey's Eternal Shelf Life"
-  },
-  {
+   "id": "2",
    "question": "Die Zunge eines Blauwals wiegt ungefähr so viel wie ein ___.",
    "answer": "Elefant",
    "alternatives": [
@@ -45,57 +19,7 @@
    "source": "NOAA Fisheries: Blue Whale"
   },
   {
-   "question": "Die Freiheitsstatue in New York war ein Geschenk aus ___.",
-   "answer": "Frankreich",
-   "alternatives": [
-    "France"
-   ],
-   "decoys": [
-    "England",
-    "Spanien",
-    "Italien"
-   ],
-   "source": "National Park Service: Statue of Liberty"
-  },
-  {
-   "question": "Kängurus können praktisch nicht ___ hüpfen.",
-   "answer": "rückwärts",
-   "alternatives": [
-    "nach hinten"
-   ],
-   "decoys": [
-    "seitwärts",
-    "im Wasser",
-    "bergab"
-   ],
-   "source": "Australian Geographic: kangaroo facts"
-  },
-  {
-   "question": "Der Planet mit den meisten bekannten Monden ist der ___.",
-   "answer": "Saturn",
-   "alternatives": [],
-   "decoys": [
-    "Jupiter",
-    "Neptun",
-    "Uranus"
-   ],
-   "source": "NASA: Saturn Moons"
-  },
-  {
-   "question": "Der kleinste Knochen des Menschen sitzt im ___.",
-   "answer": "Ohr",
-   "alternatives": [
-    "Mittelohr",
-    "Innenohr"
-   ],
-   "decoys": [
-    "kleinen Zeh",
-    "Finger",
-    "Nase"
-   ],
-   "source": "Wikipedia: Stapes"
-  },
-  {
+   "id": "7",
    "question": "Der Name LEGO kommt vom dänischen „leg godt“ und bedeutet ___.",
    "answer": "spiel gut",
    "alternatives": [
@@ -110,36 +34,7 @@
    "source": "LEGO Group: The LEGO Group History"
   },
   {
-   "question": "Flamingos sind rosa wegen ihres ___.",
-   "answer": "Futters",
-   "alternatives": [
-    "Essens",
-    "Futter",
-    "Nahrung",
-    "Krebstiere"
-   ],
-   "decoys": [
-    "Sonnenbrands",
-    "Blutes",
-    "Gefieder-Öls"
-   ],
-   "source": "National Geographic: Flamingo"
-  },
-  {
-   "question": "Wild lebende Pinguine gibt es fast nur auf der ___.",
-   "answer": "Südhalbkugel",
-   "alternatives": [
-    "Süd-Halbkugel",
-    "südlichen Halbkugel"
-   ],
-   "decoys": [
-    "Nordhalbkugel",
-    "Arktis",
-    "Westhalbkugel"
-   ],
-   "source": "Wikipedia: Penguin"
-  },
-  {
+   "id": "10",
    "question": "Seekühe sind am nächsten mit ___ verwandt.",
    "answer": "Elefanten",
    "alternatives": [
@@ -153,6 +48,7 @@
    "source": "Wikipedia: Sirenia"
   },
   {
+   "id": "11",
    "question": "Die nächsten lebenden Verwandten der Wale sind die ___.",
    "answer": "Flusspferde",
    "alternatives": [
@@ -167,57 +63,7 @@
    "source": "Wikipedia: Whippomorpha"
   },
   {
-   "question": "Die Limonade Fanta wurde ursprünglich in ___ erfunden.",
-   "answer": "Deutschland",
-   "alternatives": [
-    "Germany"
-   ],
-   "decoys": [
-    "Italien",
-    "Spanien",
-    "den USA"
-   ],
-   "source": "Wikipedia: Fanta"
-  },
-  {
-   "question": "Das Spiel Tetris wurde in der ___ entwickelt.",
-   "answer": "Sowjetunion",
-   "alternatives": [
-    "UdSSR",
-    "Russland"
-   ],
-   "decoys": [
-    "DDR",
-    "Japan",
-    "Schweiz"
-   ],
-   "source": "Wikipedia: Tetris"
-  },
-  {
-   "question": "Der höchste Berg im Sonnensystem, Olympus Mons, steht auf dem ___.",
-   "answer": "Mars",
-   "alternatives": [],
-   "decoys": [
-    "Mond",
-    "Venus",
-    "Jupitermond Io"
-   ],
-   "source": "NASA: Olympus Mons"
-  },
-  {
-   "question": "Ein Blitz ist etwa ___ Mal heißer als die Oberfläche der Sonne.",
-   "answer": "fünf",
-   "alternatives": [
-    "5"
-   ],
-   "decoys": [
-    "zwei",
-    "zehn",
-    "hundert"
-   ],
-   "source": "NOAA National Weather Service: Lightning facts"
-  },
-  {
+   "id": "16",
    "question": "Schmetterlinge schmecken mit ihren ___.",
    "answer": "Füßen",
    "alternatives": [
@@ -232,6 +78,7 @@
    "source": "Library of Congress: How do butterflies taste?"
   },
   {
+   "id": "17",
    "question": "Haie gab es schon lange vor den ersten ___.",
    "answer": "Bäumen",
    "alternatives": [
@@ -245,17 +92,7 @@
    "source": "Natural History Museum: sharks older than trees"
   },
   {
-   "question": "Nur zwei Länder haben eine quadratische Flagge: der Vatikan und die ___.",
-   "answer": "Schweiz",
-   "alternatives": [],
-   "decoys": [
-    "Mongolei",
-    "Niederlande",
-    "Malediven"
-   ],
-   "source": "Wikipedia: Flag of Switzerland"
-  },
-  {
+   "id": "19",
    "question": "Das Wort „Muskel“ kommt vom lateinischen Wort für ___.",
    "answer": "Mäuschen",
    "alternatives": [
@@ -270,6 +107,7 @@
    "source": "Etymonline: muscle"
   },
   {
+   "id": "20",
    "question": "Ratten geben lachähnliche Laute von sich, wenn man sie ___.",
    "answer": "kitzelt",
    "alternatives": [
@@ -283,19 +121,7 @@
    "source": "Science (2016): Rats laugh when tickled"
   },
   {
-   "question": "Ein Jahr auf dem Neptun dauert ungefähr ___ Erdjahre.",
-   "answer": "165",
-   "alternatives": [
-    "hundertfünfundsechzig"
-   ],
-   "decoys": [
-    "12",
-    "84",
-    "500"
-   ],
-   "source": "NASA: Neptune facts"
-  },
-  {
+   "id": "22",
    "question": "Die erste Webcam der Welt filmte eine ___.",
    "answer": "Kaffeemaschine",
    "alternatives": [
@@ -309,6 +135,7 @@
    "source": "Wikipedia: Trojan Room coffee pot"
   },
   {
+   "id": "23",
    "question": "Elefanten gehören zu den wenigen Säugetieren, die nicht ___ können.",
    "answer": "springen",
    "alternatives": [
@@ -322,6 +149,7 @@
    "source": "Smithsonian's National Zoo: elephant facts"
   },
   {
+   "id": "24",
    "question": "Unter ihrem weißen Fell haben Eisbären ___ Haut.",
    "answer": "schwarze",
    "alternatives": [
@@ -336,6 +164,7 @@
    "source": "Polar Bears International: Polar bear facts"
   },
   {
+   "id": "25",
    "question": "Ein Apfel schwimmt im Wasser, weil er etwa zu einem Viertel aus ___ besteht.",
    "answer": "Luft",
    "alternatives": [],
@@ -347,19 +176,7 @@
    "source": "Library of Congress: Why do apples float?"
   },
   {
-   "question": "Ein Faultier kann bis zu ___ Minuten lang die Luft anhalten.",
-   "answer": "40",
-   "alternatives": [
-    "vierzig"
-   ],
-   "decoys": [
-    "5",
-    "15",
-    "90"
-   ],
-   "source": "WWF: Sloth facts"
-  },
-  {
+   "id": "27",
    "question": "Giraffen haben genauso viele Halswirbel wie ___.",
    "answer": "Menschen",
    "alternatives": [
@@ -368,12 +185,13 @@
    ],
    "decoys": [
     "Schwäne",
-    "Pferde",
+    "Strauße",
     "Schlangen"
    ],
    "source": "Smithsonian's National Zoo: Giraffe"
   },
   {
+   "id": "28",
    "question": "Die Kiwi hieß früher „Chinesische ___“.",
    "answer": "Stachelbeere",
    "alternatives": [
@@ -387,6 +205,7 @@
    "source": "Wikipedia: Kiwifruit"
   },
   {
+   "id": "29",
    "question": "Der US-Amerikaner Charles Osborne hatte 68 Jahre lang ___.",
    "answer": "Schluckauf",
    "alternatives": [
@@ -400,6 +219,7 @@
    "source": "Guinness World Records: Longest attack of hiccups"
   },
   {
+   "id": "30",
    "question": "Honigbienen können menschliche ___ unterscheiden.",
    "answer": "Gesichter",
    "alternatives": [
@@ -413,6 +233,7 @@
    "source": "Journal of Experimental Biology (Dyer et al., 2005)"
   },
   {
+   "id": "31",
    "question": "Kühe haben ___ und sind in deren Nähe weniger gestresst.",
    "answer": "beste Freundinnen",
    "alternatives": [
@@ -428,6 +249,7 @@
    "source": "Northampton University (Krista McLennan, 2013)"
   },
   {
+   "id": "32",
    "question": "Das Herz eines Blauwals ist etwa so groß wie ein ___.",
    "answer": "Autoscooter",
    "alternatives": [
@@ -442,20 +264,7 @@
    "source": "Wikipedia: Blue whale"
   },
   {
-   "question": "Bei Seepferdchen werden die ___ schwanger.",
-   "answer": "Männchen",
-   "alternatives": [
-    "Väter",
-    "Männer"
-   ],
-   "decoys": [
-    "Großmütter",
-    "Jungtiere",
-    "Ältesten"
-   ],
-   "source": "Wikipedia: Seahorse"
-  },
-  {
+   "id": "34",
    "question": "Bärtierchen haben einen Ausflug ins ___ überlebt.",
    "answer": "Weltall",
    "alternatives": [
@@ -470,6 +279,7 @@
    "source": "Wikipedia: Tardigrade (FOTON-M3, 2007)"
   },
   {
+   "id": "35",
    "question": "Die Schweiz hat genug Schutzbunker für ___.",
    "answer": "die gesamte Bevölkerung",
    "alternatives": [
@@ -485,11 +295,17 @@
    "source": "Wikipedia: Civil defense in Switzerland"
   },
   {
-   "question": "Der Pinguin Sir Nils Olav wurde von der norwegischen Königsgarde zum ___ ernannt.",
+   "id": "36",
+   "question": "Der Pinguin Nils Olav aus dem Zoo von Edinburgh wurde 2008 von der norwegischen Königsgarde zum ___ ernannt.",
    "answer": "Ritter",
    "alternatives": [
     "Ritter geschlagen",
-    "Sir"
+    "Sir",
+    "General",
+    "Generalmajor",
+    "Oberst",
+    "Brigadegeneral",
+    "Offizier"
    ],
    "decoys": [
     "Bürgermeister",
@@ -499,6 +315,7 @@
    "source": "Wikipedia: Nils Olav"
   },
   {
+   "id": "37",
    "question": "Napoleon wurde bei einer Jagd von einer Horde ___ angegriffen.",
    "answer": "Kaninchen",
    "alternatives": [
@@ -512,6 +329,7 @@
    "source": "Wikipedia: Napoleon (rabbit hunt, 1807)"
   },
   {
+   "id": "38",
    "question": "Australien führte 1932 einen „Krieg“ gegen ___ – und verlor.",
    "answer": "Emus",
    "alternatives": [
@@ -525,6 +343,7 @@
    "source": "Wikipedia: Emu War"
   },
   {
+   "id": "39",
    "question": "Die Universität Oxford ist älter als das Reich der ___.",
    "answer": "Azteken",
    "alternatives": [
@@ -538,6 +357,7 @@
    "source": "Wikipedia: University of Oxford / Tenochtitlan"
   },
   {
+   "id": "40",
    "question": "Kleopatra lebte zeitlich näher an der Mondlandung als am Bau der ___.",
    "answer": "Cheops-Pyramide",
    "alternatives": [
@@ -548,11 +368,12 @@
    "decoys": [
     "Chinesischen Mauer",
     "Akropolis",
-    "Stonehenge-Steine"
+    "Hagia Sophia"
    ],
    "source": "Wikipedia: Great Pyramid of Giza"
   },
   {
+   "id": "41",
    "question": "Faultiere sind so langsam, dass in ihrem Fell ___ wachsen.",
    "answer": "Algen",
    "alternatives": [
@@ -560,40 +381,14 @@
     "grüne Algen"
    ],
    "decoys": [
-    "Pilze",
-    "Moos",
+    "Kakteen",
+    "Farne",
     "Blumen"
    ],
    "source": "Wikipedia: Sloth"
   },
   {
-   "question": "Botanisch gesehen sind Erdbeeren keine Beeren, sondern ___.",
-   "answer": "Sammelnussfrüchte",
-   "alternatives": [
-    "Nussfrüchte",
-    "Sammelnussfrucht"
-   ],
-   "decoys": [
-    "Gemüse",
-    "Steinfrüchte",
-    "Kürbisse"
-   ],
-   "source": "Wikipedia: Strawberry"
-  },
-  {
-   "question": "Der Eiffelturm sollte ursprünglich nach ___ Jahren wieder abgebaut werden.",
-   "answer": "20",
-   "alternatives": [
-    "zwanzig"
-   ],
-   "decoys": [
-    "5",
-    "50",
-    "100"
-   ],
-   "source": "Wikipedia: Eiffel Tower"
-  },
-  {
+   "id": "44",
    "question": "Napoleon hängte die Mona Lisa eine Zeit lang in sein ___.",
    "answer": "Schlafzimmer",
    "alternatives": [
@@ -607,7 +402,8 @@
    "source": "Wikipedia: Mona Lisa"
   },
   {
-   "question": "Der erste mechanische Wecker von Levi Hutchins klingelte nur um ___ Uhr.",
+   "id": "45",
+   "question": "Der Wecker, den der Amerikaner Levi Hutchins 1787 für sich baute, klingelte nur um ___ Uhr.",
    "answer": "4",
    "alternatives": [
     "vier",
@@ -621,6 +417,7 @@
    "source": "Wikipedia: Alarm clock"
   },
   {
+   "id": "46",
    "question": "Flusspferde schwitzen eine ___ Flüssigkeit, die wie Sonnencreme wirkt.",
    "answer": "rote",
    "alternatives": [
@@ -636,37 +433,7 @@
    "source": "Wikipedia: Hippopotamus"
   },
   {
-   "question": "Die Zunge einer Giraffe ist ___.",
-   "answer": "blau",
-   "alternatives": [
-    "dunkelblau",
-    "lila",
-    "schwarz",
-    "bläulich"
-   ],
-   "decoys": [
-    "gestreift",
-    "gepunktet",
-    "weiß"
-   ],
-   "source": "Wikipedia: Giraffe"
-  },
-  {
-   "question": "Rentiere können ___ Licht sehen.",
-   "answer": "ultraviolettes",
-   "alternatives": [
-    "UV",
-    "UV-Licht",
-    "ultraviolett"
-   ],
-   "decoys": [
-    "infrarotes",
-    "polarisiertes",
-    "grünes"
-   ],
-   "source": "Wikipedia: Reindeer"
-  },
-  {
+   "id": "49",
    "question": "Große Mengen Pistazien können sich bei der Lagerung selbst ___.",
    "answer": "entzünden",
    "alternatives": [
@@ -682,32 +449,7 @@
    "source": "Wikipedia: Pistachio"
   },
   {
-   "question": "Der Kölner Dom war nach seiner Fertigstellung 1880 ein paar Jahre lang das ___ Gebäude der Welt.",
-   "answer": "höchste",
-   "alternatives": [
-    "größte"
-   ],
-   "decoys": [
-    "teuerste",
-    "schiefste",
-    "älteste"
-   ],
-   "source": "Wikipedia: Cologne Cathedral"
-  },
-  {
-   "question": "Gummibärchen wurden 1922 in ___ erfunden.",
-   "answer": "Bonn",
-   "alternatives": [
-    "Deutschland"
-   ],
-   "decoys": [
-    "Hamburg",
-    "Wien",
-    "Zürich"
-   ],
-   "source": "Wikipedia: Gummy bear / Haribo"
-  },
-  {
+   "id": "52",
    "question": "Der Teddybär ist nach einem ___ benannt.",
    "answer": "US-Präsidenten",
    "alternatives": [
@@ -723,6 +465,7 @@
    "source": "Wikipedia: Teddy bear"
   },
   {
+   "id": "53",
    "question": "Luftpolsterfolie war ursprünglich als ___ gedacht.",
    "answer": "Tapete",
    "alternatives": [
@@ -736,6 +479,7 @@
    "source": "Wikipedia: Bubble wrap"
   },
   {
+   "id": "54",
    "question": "Die Knetmasse Play-Doh war ursprünglich ein ___.",
    "answer": "Tapetenreiniger",
    "alternatives": [
@@ -750,6 +494,7 @@
    "source": "Wikipedia: Play-Doh"
   },
   {
+   "id": "55",
    "question": "Super Mario hieß in seinem ersten Spiel noch ___.",
    "answer": "Jumpman",
    "alternatives": [
@@ -763,6 +508,7 @@
    "source": "Wikipedia: Mario"
   },
   {
+   "id": "56",
    "question": "Die Krawatte geht auf ___ Soldaten zurück.",
    "answer": "kroatische",
    "alternatives": [
@@ -777,63 +523,7 @@
    "source": "Wikipedia: Necktie (cravat)"
   },
   {
-   "question": "Kaffeebohnen sind eigentlich die ___ einer Frucht.",
-   "answer": "Samen",
-   "alternatives": [
-    "Kerne",
-    "Kern",
-    "Same"
-   ],
-   "decoys": [
-    "Blätter",
-    "Schalen",
-    "Wurzeln"
-   ],
-   "source": "Wikipedia: Coffee bean"
-  },
-  {
-   "question": "Wassermelonen bestehen zu etwa ___ Prozent aus Wasser.",
-   "answer": "92",
-   "alternatives": [
-    "zweiundneunzig",
-    "90"
-   ],
-   "decoys": [
-    "60",
-    "75",
-    "99"
-   ],
-   "source": "Wikipedia: Watermelon"
-  },
-  {
-   "question": "Avocados reifen erst, nachdem sie ___ wurden.",
-   "answer": "gepflückt",
-   "alternatives": [
-    "geerntet",
-    "vom Baum gepflückt"
-   ],
-   "decoys": [
-    "gewaschen",
-    "geschält",
-    "gekühlt"
-   ],
-   "source": "Wikipedia: Avocado"
-  },
-  {
-   "question": "Eine Ananas braucht bis zur Ernte etwa ___ Jahre.",
-   "answer": "zwei",
-   "alternatives": [
-    "2",
-    "anderthalb bis zwei"
-   ],
-   "decoys": [
-    "fünf",
-    "zehn",
-    "sieben"
-   ],
-   "source": "Wikipedia: Pineapple"
-  },
-  {
+   "id": "61",
    "question": "Möhren waren ursprünglich meist ___.",
    "answer": "lila",
    "alternatives": [
@@ -849,45 +539,7 @@
    "source": "Wikipedia: Carrot"
   },
   {
-   "question": "Haie haben keine ___.",
-   "answer": "Knochen",
-   "alternatives": [
-    "Knochen im Körper"
-   ],
-   "decoys": [
-    "Zähne",
-    "Flossen",
-    "Augenlider"
-   ],
-   "source": "Wikipedia: Shark (cartilage skeleton)"
-  },
-  {
-   "question": "Delfine schlafen mit einem offenen ___.",
-   "answer": "Auge",
-   "alternatives": [
-    "Auge offen"
-   ],
-   "decoys": [
-    "Ohr",
-    "Maul",
-    "Blasloch"
-   ],
-   "source": "Wikipedia: Unihemispheric slow-wave sleep"
-  },
-  {
-   "question": "Eulen können ihren Kopf um bis zu ___ Grad drehen.",
-   "answer": "270",
-   "alternatives": [
-    "zweihundertsiebzig"
-   ],
-   "decoys": [
-    "90",
-    "180",
-    "360"
-   ],
-   "source": "Wikipedia: Owl"
-  },
-  {
+   "id": "65",
    "question": "Krokodile können ihre ___ nicht herausstrecken.",
    "answer": "Zunge",
    "alternatives": [
@@ -901,100 +553,7 @@
    "source": "Wikipedia: Crocodile"
   },
   {
-   "question": "Eine Gruppe Krähen heißt auf Englisch „a ___ of crows“.",
-   "answer": "murder",
-   "alternatives": [
-    "Murder"
-   ],
-   "decoys": [
-    "party",
-    "choir",
-    "gang"
-   ],
-   "source": "Wikipedia: List of English terms of venery"
-  },
-  {
-   "question": "Seesterne haben kein ___.",
-   "answer": "Gehirn",
-   "alternatives": [
-    "Hirn"
-   ],
-   "decoys": [
-    "Maul",
-    "Herz",
-    "Skelett"
-   ],
-   "source": "Wikipedia: Starfish"
-  },
-  {
-   "question": "Quallen bestehen zu etwa ___ Prozent aus Wasser.",
-   "answer": "95",
-   "alternatives": [
-    "fünfundneunzig",
-    "98"
-   ],
-   "decoys": [
-    "50",
-    "70",
-    "80"
-   ],
-   "source": "Wikipedia: Jellyfish"
-  },
-  {
-   "question": "Goldfische können sich Dinge mehrere ___ lang merken.",
-   "answer": "Monate",
-   "alternatives": [
-    "Monate lang"
-   ],
-   "decoys": [
-    "Sekunden",
-    "Minuten",
-    "Stunden"
-   ],
-   "source": "Wikipedia: Goldfish (memory)"
-  },
-  {
-   "question": "Die Form der Toblerone erinnert an das ___.",
-   "answer": "Matterhorn",
-   "alternatives": [
-    "Matterhorns"
-   ],
-   "decoys": [
-    "Brandenburger Tor",
-    "Kölner Dom",
-    "Gartenhaus"
-   ],
-   "source": "Wikipedia: Toblerone"
-  },
-  {
-   "question": "Das hawaiische Alphabet hat nur ___ Buchstaben.",
-   "answer": "13",
-   "alternatives": [
-    "dreizehn",
-    "12",
-    "zwölf"
-   ],
-   "decoys": [
-    "18",
-    "20",
-    "9"
-   ],
-   "source": "Wikipedia: Hawaiian alphabet"
-  },
-  {
-   "question": "Auf der Venus geht die Sonne im ___ auf.",
-   "answer": "Westen",
-   "alternatives": [
-    "West"
-   ],
-   "decoys": [
-    "Norden",
-    "Süden",
-    "Osten"
-   ],
-   "source": "Wikipedia: Venus (retrograde rotation)"
-  },
-  {
+   "id": "73",
    "question": "Auf dem Mars sind Sonnenuntergänge ___.",
    "answer": "blau",
    "alternatives": [
@@ -1008,76 +567,7 @@
    "source": "NASA: Curiosity sunset images"
   },
   {
-   "question": "Fußabdrücke auf dem Mond bleiben sehr lange erhalten, weil es dort keinen ___ gibt.",
-   "answer": "Wind",
-   "alternatives": [
-    "Wetter",
-    "Luft",
-    "Atmosphäre"
-   ],
-   "decoys": [
-    "Sand",
-    "Schatten",
-    "Staub"
-   ],
-   "source": "NASA: Apollo footprints"
-  },
-  {
-   "question": "Die Internationale Raumstation umrundet die Erde etwa alle ___ Minuten.",
-   "answer": "90",
-   "alternatives": [
-    "neunzig",
-    "92"
-   ],
-   "decoys": [
-    "30",
-    "300",
-    "600"
-   ],
-   "source": "Wikipedia: International Space Station"
-  },
-  {
-   "question": "Den Namen Pluto schlug ein ___ Jahre altes Mädchen vor.",
-   "answer": "11",
-   "alternatives": [
-    "elf"
-   ],
-   "decoys": [
-    "6",
-    "16",
-    "8"
-   ],
-   "source": "Wikipedia: Venetia Burney"
-  },
-  {
-   "question": "Im All werden Astronauten um bis zu ___ Zentimeter größer.",
-   "answer": "5",
-   "alternatives": [
-    "fünf",
-    "3",
-    "drei"
-   ],
-   "decoys": [
-    "20",
-    "1",
-    "15"
-   ],
-   "source": "NASA: Spinal elongation in microgravity"
-  },
-  {
-   "question": "Das Gehirn verbraucht etwa ___ Prozent der Energie des Körpers.",
-   "answer": "20",
-   "alternatives": [
-    "zwanzig"
-   ],
-   "decoys": [
-    "2",
-    "50",
-    "5"
-   ],
-   "source": "Wikipedia: Human brain"
-  },
-  {
+   "id": "79",
    "question": "Der Mensch ist das einzige Tier mit einem ___.",
    "answer": "Kinn",
    "alternatives": [
@@ -1091,6 +581,7 @@
    "source": "Wikipedia: Chin"
   },
   {
+   "id": "80",
    "question": "Im Mittelalter wurden in Europa auch ___ vor Gericht gestellt.",
    "answer": "Tiere",
    "alternatives": [
@@ -1105,45 +596,7 @@
    "source": "Wikipedia: Animal trial"
   },
   {
-   "question": "Wikinger trugen an ihren Helmen keine ___.",
-   "answer": "Hörner",
-   "alternatives": [
-    "Horn"
-   ],
-   "decoys": [
-    "Nieten",
-    "Riemen",
-    "Visiere"
-   ],
-   "source": "Wikipedia: Horned helmet"
-  },
-  {
-   "question": "Das deutsche Wort „Kindergarten“ wird auch im ___ verwendet.",
-   "answer": "Englischen",
-   "alternatives": [
-    "Englisch"
-   ],
-   "decoys": [
-    "Japanischen",
-    "Türkischen",
-    "Isländischen"
-   ],
-   "source": "Wikipedia: Kindergarten"
-  },
-  {
-   "question": "Ein Zauberwürfel hat über 43 ___ mögliche Stellungen.",
-   "answer": "Trillionen",
-   "alternatives": [
-    "Trillion"
-   ],
-   "decoys": [
-    "Tausend",
-    "Millionen",
-    "Milliarden"
-   ],
-   "source": "Wikipedia: Rubik's Cube"
-  },
-  {
+   "id": "84",
    "question": "Die erste SMS der Welt lautete „___“.",
    "answer": "Merry Christmas",
    "alternatives": [
@@ -1157,6 +610,7 @@
    "source": "Wikipedia: SMS (1992)"
   },
   {
+   "id": "85",
    "question": "Das erste YouTube-Video wurde in einem ___ gedreht.",
    "answer": "Zoo",
    "alternatives": [
@@ -1170,6 +624,7 @@
    "source": "Wikipedia: Me at the zoo"
   },
   {
+   "id": "86",
    "question": "Das Lied „Happy Birthday“ war bis 2016 ___.",
    "answer": "urheberrechtlich geschützt",
    "alternatives": [
@@ -1184,47 +639,7 @@
    "source": "Wikipedia: Happy Birthday to You"
   },
   {
-   "question": "Die Golden Gate Bridge ist nicht golden, sondern ___.",
-   "answer": "orange",
-   "alternatives": [
-    "rot",
-    "orangerot"
-   ],
-   "decoys": [
-    "silbern",
-    "grün",
-    "weiß"
-   ],
-   "source": "Wikipedia: Golden Gate Bridge"
-  },
-  {
-   "question": "Die Chinesische Mauer ist vom Mond aus ___.",
-   "answer": "nicht zu sehen",
-   "alternatives": [
-    "nicht sichtbar",
-    "unsichtbar"
-   ],
-   "decoys": [
-    "gut zu sehen",
-    "nachts beleuchtet",
-    "grün"
-   ],
-   "source": "Wikipedia: Great Wall of China"
-  },
-  {
-   "question": "Die größte Wüste der Welt ist die ___.",
-   "answer": "Antarktis",
-   "alternatives": [
-    "antarktische Wüste"
-   ],
-   "decoys": [
-    "Sahara",
-    "Gobi",
-    "Kalahari"
-   ],
-   "source": "Wikipedia: Desert"
-  },
-  {
+   "id": "90",
    "question": "Kanada hat mehr ___ als der Rest der Welt zusammen.",
    "answer": "Seen",
    "alternatives": [
@@ -1238,62 +653,7 @@
    "source": "Wikipedia: List of lakes of Canada"
   },
   {
-   "question": "In Island gibt es keine ___.",
-   "answer": "Mücken",
-   "alternatives": [
-    "Stechmücken"
-   ],
-   "decoys": [
-    "Schafe",
-    "Bäume",
-    "Autos"
-   ],
-   "source": "Wikipedia: Fauna of Iceland"
-  },
-  {
-   "question": "Russland ist flächenmäßig größer als der Zwergplanet ___.",
-   "answer": "Pluto",
-   "alternatives": [
-    "Pluto (Zwergplanet)"
-   ],
-   "decoys": [
-    "Mars",
-    "Merkur",
-    "Mond"
-   ],
-   "source": "Wikipedia: Pluto / Russia"
-  },
-  {
-   "question": "Koalas schlafen bis zu ___ Stunden am Tag.",
-   "answer": "20",
-   "alternatives": [
-    "zwanzig",
-    "22",
-    "18"
-   ],
-   "decoys": [
-    "8",
-    "12",
-    "3"
-   ],
-   "source": "Wikipedia: Koala"
-  },
-  {
-   "question": "Das Herz eines Kolibris schlägt bis zu ___ Mal pro Minute.",
-   "answer": "1200",
-   "alternatives": [
-    "1.200",
-    "tausendzweihundert",
-    "1000"
-   ],
-   "decoys": [
-    "80",
-    "300",
-    "5000"
-   ],
-   "source": "Wikipedia: Hummingbird"
-  },
-  {
+   "id": "95",
    "question": "Pferde können sich nicht ___.",
    "answer": "übergeben",
    "alternatives": [
@@ -1308,6 +668,7 @@
    "source": "Wikipedia: Horse (digestion)"
   },
   {
+   "id": "96",
    "question": "Hühner sind nahe Verwandte des ___.",
    "answer": "Tyrannosaurus",
    "alternatives": [
@@ -1316,27 +677,14 @@
     "Dinosauriers"
    ],
    "decoys": [
-    "Krokodils",
+    "Schnabeltiers",
     "Pinguins",
     "Maulwurfs"
    ],
    "source": "Wikipedia: Tyrannosaurus (protein studies)"
   },
   {
-   "question": "Der Stoßzahn des Narwals ist eigentlich ein ___.",
-   "answer": "Zahn",
-   "alternatives": [
-    "Eckzahn",
-    "langer Zahn"
-   ],
-   "decoys": [
-    "Horn",
-    "Knochen",
-    "Haar"
-   ],
-   "source": "Wikipedia: Narwhal"
-  },
-  {
+   "id": "98",
    "question": "Die Haare eines Eisbären sind eigentlich ___.",
    "answer": "durchsichtig",
    "alternatives": [
@@ -1351,6 +699,7 @@
    "source": "Wikipedia: Polar bear"
   },
   {
+   "id": "99",
    "question": "Bananen sind ganz leicht ___.",
    "answer": "radioaktiv",
    "alternatives": [
@@ -1364,60 +713,7 @@
    "source": "Wikipedia: Banana equivalent dose"
   },
   {
-   "question": "Der typische Geruch nach Regen heißt ___.",
-   "answer": "Petrichor",
-   "alternatives": [
-    "Petrikor"
-   ],
-   "decoys": [
-    "Pluviol",
-    "Hydrosmie",
-    "Nimbusduft"
-   ],
-   "source": "Wikipedia: Petrichor"
-  },
-  {
-   "question": "Das Knacken beim Fingerknacken entsteht durch ___ in der Gelenkflüssigkeit.",
-   "answer": "Gasblasen",
-   "alternatives": [
-    "Bläschen",
-    "Blasen",
-    "Gas"
-   ],
-   "decoys": [
-    "Knochenreiben",
-    "Sehnenschnappen",
-    "Kristalle"
-   ],
-   "source": "Wikipedia: Cracking joints"
-  },
-  {
-   "question": "Die USA kauften ___ im Jahr 1867 von Russland.",
-   "answer": "Alaska",
-   "alternatives": [
-    "Alaska-Territorium"
-   ],
-   "decoys": [
-    "Hawaii",
-    "Kalifornien",
-    "Grönland"
-   ],
-   "source": "Wikipedia: Alaska Purchase"
-  },
-  {
-   "question": "Die Berliner Mauer stand ___ Jahre lang.",
-   "answer": "28",
-   "alternatives": [
-    "achtundzwanzig"
-   ],
-   "decoys": [
-    "12",
-    "40",
-    "45"
-   ],
-   "source": "Wikipedia: Berlin Wall"
-  },
-  {
+   "id": "104",
    "question": "In der Schweiz ist es verboten, nur ein einzelnes ___ zu halten.",
    "answer": "Meerschweinchen",
    "alternatives": [
@@ -1431,20 +727,7 @@
    "source": "Wikipedia: Animal welfare in Switzerland"
   },
   {
-   "question": "Der Planet Uranus dreht sich fast ___ um die Sonne.",
-   "answer": "liegend",
-   "alternatives": [
-    "auf der Seite",
-    "seitlich"
-   ],
-   "decoys": [
-    "rückwärts",
-    "gar nicht",
-    "doppelt so schnell"
-   ],
-   "source": "Wikipedia: Uranus (axial tilt)"
-  },
-  {
+   "id": "106",
    "question": "Der Saturn hat eine so geringe Dichte, dass er in Wasser ___ würde.",
    "answer": "schwimmen",
    "alternatives": [
@@ -1459,21 +742,7 @@
    "source": "Wikipedia: Saturn"
   },
   {
-   "question": "Die Sonne macht etwa ___ Prozent der Masse des Sonnensystems aus.",
-   "answer": "99,8",
-   "alternatives": [
-    "99.8",
-    "99",
-    "99,86"
-   ],
-   "decoys": [
-    "50",
-    "75",
-    "90"
-   ],
-   "source": "Wikipedia: Sun"
-  },
-  {
+   "id": "108",
    "question": "Das Land mit den meisten Zeitzonen ist ___.",
    "answer": "Frankreich",
    "alternatives": [
@@ -1487,6 +756,7 @@
    "source": "Wikipedia: Time in France"
   },
   {
+   "id": "109",
    "question": "Das Land mit den meisten Pyramiden ist ___.",
    "answer": "Sudan",
    "alternatives": [
@@ -1500,6 +770,7 @@
    "source": "Wikipedia: Nubian pyramids"
   },
   {
+   "id": "110",
    "question": "1969 wurden die amerikanischen Niagarafälle für einige Monate ___.",
    "answer": "trockengelegt",
    "alternatives": [
@@ -1516,6 +787,7 @@
    "source": "Wikipedia: Niagara Falls"
   },
   {
+   "id": "111",
    "question": "Das Sandwich ist nach einem englischen ___ benannt.",
    "answer": "Grafen",
    "alternatives": [
@@ -1530,6 +802,7 @@
    "source": "Wikipedia: John Montagu, 4th Earl of Sandwich"
   },
   {
+   "id": "112",
    "question": "In ___ ist der Verkauf von Kaugummi weitgehend verboten.",
    "answer": "Singapur",
    "alternatives": [
