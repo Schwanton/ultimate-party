@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { ControllerViewProps, GameClientModule, HostViewProps, PlayerInfo, Translate } from '@up/sdk';
-import { Avatar, Confetti, Crown, HostHeader, HostTimer, PhoneTimer, PhoneWait, Podium, QrCode, Scoreboard, TextAnswer, sfx, useServerNow, vibrate, useDraft } from '@up/ui';
+import { Avatar, Confetti, Crown, HostHeader, PhoneTimer, PhoneWait, Podium, QrCode, Scoreboard, TextAnswer, sfx, useCountdown, useServerNow, vibrate, useDraft } from '@up/ui';
 import { Strahl } from './strahl';
 
 const RED = '#FF5A4E';
@@ -72,51 +72,47 @@ function HostScreen(props: HostViewProps) {
     case 'guess': {
       const v = view.video;
       const date = new Date(v.published).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      const long = v.title.length > 36;
       return (
-        <>
-          <HostHeader title={t('title')} color={RED} info={t('video', { n: view.n, total: view.total })} right={<HostTimer deadline={view.deadline} duration={view.duration} />} />
-          <div style={{ flex: 1, display: 'flex', gap: 32, alignItems: 'center', minHeight: 0 }}>
-            <VideoSlot />
-            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <h1 style={{ fontSize: 30, lineHeight: 1.2, overflowWrap: 'anywhere' }}>{v.title}</h1>
-              <p className="muted" style={{ fontSize: 19 }}>{v.channel}</p>
-              <p className="muted" style={{ fontSize: 17 }}>{date} · {duration(v.durationSec)}</p>
-              <h2 className="display" style={{ fontSize: 34, color: 'var(--yellow)', marginTop: 20 }}>{t('guess.title')}</h2>
-              <span className="up-chip" style={{ alignSelf: 'flex-start', fontSize: 17 }}>{t('guess.count', { n: view.guessed, total: view.players })}</span>
-              <span className="up-chip" style={{ alignSelf: 'flex-start', fontSize: 17, background: view.extendVotes ? 'var(--surface-2)' : undefined }}>
-                {t('extend.tv', { n: view.extendVotes, need: view.extendNeeded })}
-              </span>
-              {view.extensions > 0 && (
-                <span key={view.extensions} className="up-tag" style={{ alignSelf: 'flex-start', fontSize: 20, background: 'var(--yellow)', color: '#110D24', boxShadow: '0 5px 0 var(--yellow-d)', animation: 'upBadge .5s ease-out both' }}>
-                  {t('extend.done', { n: view.extensions })}
-                </span>
-              )}
-            </div>
+        <Kino view={view} videoId={v.id} t={t}
+          extra={view.extensions > 0 && (
+            <span key={view.extensions} style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.2, background: 'var(--yellow)', color: '#110D24', borderRadius: 12, padding: '7px 8px', animation: 'upBadge .5s ease-out both' }}>
+              {t('extend.done', { n: view.extensions })}
+            </span>
+          )}
+          count={<>
+            <b>{t('kino.count', { n: view.guessed, total: view.players })}</b>
+            <span style={{ fontSize: 18, color: view.extendVotes ? '#fff' : 'var(--muted)' }}>{t('extend.tv', { n: view.extendVotes, need: view.extendNeeded })}</span>
+          </>}
+        >
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <h1 style={{ fontSize: long ? 20 : 26, lineHeight: 1.15, ...clamp(long ? 2 : 1) }}>{v.title}</h1>
+            <p className="muted" style={{ display: 'flex', fontSize: 18, lineHeight: 1.25, whiteSpace: 'nowrap' }}>
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{v.channel}</span>
+              <span style={{ flex: 'none', whiteSpace: 'pre' }}> · {date} · {duration(v.durationSec)}</span>
+            </p>
           </div>
-        </>
+          <h2 className="display" style={{ flex: 'none', fontSize: 32, color: 'var(--yellow)', whiteSpace: 'nowrap' }}>{t('guess.title')}</h2>
+        </Kino>
       );
     }
     case 'hlGuess': {
       const a = view.a, b = view.b;
       return (
-        <>
-          <HostHeader title={t('title')} color={RED} info={`${t('video', { n: view.n, total: view.total })}${view.mult > 1 ? ' · ×2' : ''}`} right={<HostTimer deadline={view.deadline} duration={view.duration} />} />
-          <div style={{ flex: 1, display: 'flex', gap: 28, alignItems: 'center', minHeight: 0 }}>
-            <div style={{ width: 330, flex: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <img src={`https://i.ytimg.com/vi/${a.id}/mqdefault.jpg`} alt="" style={{ width: 330, height: 186, objectFit: 'cover', borderRadius: 18 }} />
-              <p style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.25, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{a.title}</p>
-              <span className="display" style={{ fontSize: 40, fontWeight: 800, color: 'var(--yellow)' }}>{fmt(a.views, lang)}</span>
-              <span className="muted" style={{ fontSize: 16 }}>{t('reveal.views')}</span>
-            </div>
-            <span className="display" style={{ fontSize: 44, fontWeight: 800, color: RED }}>VS</span>
-            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <VideoSlot />
-              <p style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.25, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>{b.title}</p>
-              <h2 className="display" style={{ fontSize: 30, color: 'var(--yellow)' }}>{t('hl.question')}</h2>
-              <span className="up-chip" style={{ alignSelf: 'flex-start', fontSize: 17 }}>{t('guess.count', { n: view.picked, total: view.players })}</span>
-            </div>
+        <Kino view={view} videoId={b.id} t={t}
+          badge={view.mult > 1 && <b className="display" style={{ fontSize: 26, fontWeight: 800, background: RED, borderRadius: 12, padding: '2px 12px' }}>×{view.mult}</b>}
+          count={<b>{t('kino.count', { n: view.picked, total: view.players })}</b>}
+        >
+          <img src={`https://i.ytimg.com/vi/${a.id}/mqdefault.jpg`} alt="" style={{ width: 114, height: 64, objectFit: 'cover', borderRadius: 10, flex: 'none', marginRight: -16 }} />
+          <div style={{ width: 290, flex: 'none', display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <p className="muted" style={{ fontSize: 18, lineHeight: 1.2, ...clamp(1) }}>{a.title}</p>
+            <span className="display" style={{ fontSize: 28, lineHeight: 1.1, fontWeight: 800, whiteSpace: 'nowrap' }}>{fmt(a.views, lang)} <span style={{ fontSize: 17 }}>{t('reveal.views')}</span></span>
           </div>
-        </>
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <p style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.2, ...clamp(1) }}>{b.title}</p>
+            <h2 className="display" style={{ fontSize: 27, lineHeight: 1.1, color: 'var(--yellow)', whiteSpace: 'nowrap' }}>{t('hl.question')}</h2>
+          </div>
+        </Kino>
       );
     }
     case 'hlReveal':
@@ -144,6 +140,53 @@ function HostScreen(props: HostViewProps) {
       );
   }
   return null;
+}
+
+/** Text nach n Zeilen mit „…“ abschneiden */
+const clamp = (n: number): CSSProperties => ({ overflow: 'hidden', overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: n, WebkitBoxOrient: 'vertical' });
+
+/**
+ * Videoansicht „Kino“: großes Video, der Rand leuchtet in dessen Farben, darunter Zeitbalken und eine Zeile Infos.
+ * Über dem Video selbst darf nichts liegen (YouTube-Regel) – alles steht daneben oder darunter.
+ */
+function Kino({ view, videoId, t, badge, extra, count, children }: { view: any; videoId: string; t: Translate; badge?: ReactNode; extra?: ReactNode; count: ReactNode; children: ReactNode }) {
+  const { seconds, fraction, urgency, active } = useCountdown(view.deadline, view.duration);
+  // Haben alle getippt, startet ein kurzer neuer Timer: Der Balken bleibt trotzdem auf die ganze Runde bezogen
+  const longest = useRef(0);
+  longest.current = Math.max(longest.current, view.duration ?? 0);
+  const rest = longest.current ? (fraction * (view.duration ?? 0)) / longest.current : 0;
+  const urgent = active && urgency !== 'calm';
+  const color = urgency === 'critical' ? 'var(--red)' : urgency === 'warn' ? 'var(--orange)' : 'var(--yellow)';
+  const side: CSSProperties = { position: 'absolute', top: 28, width: 120, padding: '0 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 4 };
+  return (
+    <>
+      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
+        <img src={`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(44px) saturate(1.4)' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(17,13,36,.45), rgba(17,13,36,.5) 60%, var(--bg) 87%)' }} />
+        {urgent && <div style={{ position: 'absolute', inset: 0, boxShadow: `inset 0 0 120px 20px ${color}`, animation: `upVignette ${urgency === 'critical' ? '.5s' : '1s'} ease-in-out infinite` }} />}
+      </div>
+      <div style={{ ...side, left: 0 }}>
+        <span style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.15 }}>{t('kino.video')}</span>
+        <span className="display" style={{ fontSize: view.total > 9 ? 32 : 38, fontWeight: 800, lineHeight: 1.15, whiteSpace: 'nowrap' }}>{view.n}/{view.total}</span>
+        {badge}
+      </div>
+      <VideoSlot />
+      <div style={{ ...side, right: 0 }}>
+        <span style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.15 }}>{t('kino.left')}</span>
+        <span role="timer" className="display" style={{ fontSize: 46, fontWeight: 800, lineHeight: 1, color: urgency === 'critical' ? '#fff' : color, fontVariantNumeric: 'tabular-nums', animation: urgent ? `upBeat ${urgency === 'critical' ? '.5s' : '.8s'} ease-in-out infinite` : undefined }}>{seconds}</span>
+        {extra}
+      </div>
+      <div aria-hidden="true" style={{ position: 'absolute', left: 120, top: 617, width: 1040, height: 10, borderRadius: 5, background: 'var(--line)' }}>
+        <div style={{ position: 'relative', width: `${rest * 100}%`, height: '100%', borderRadius: 5, background: color, transition: 'width .25s linear, background .3s' }}>
+          <span style={{ position: 'absolute', right: -11, top: -6, width: 22, height: 22, borderRadius: '50%', background: color, transition: 'background .3s' }} />
+        </div>
+      </div>
+      <div style={{ position: 'absolute', left: 120, top: 638, width: 1040, height: 72, display: 'flex', alignItems: 'center', gap: 32 }}>
+        {children}
+        <div style={{ flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, fontSize: 20, lineHeight: 1.15 }}>{count}</div>
+      </div>
+    </>
+  );
 }
 
 /** kleines gelbes „×2“ */
@@ -287,7 +330,7 @@ function loadYouTubeApi(): Promise<any> {
 
 /** Platzhalter: Hierhin legt sich der eine YouTube-Player (siehe TvPlayer). */
 function VideoSlot() {
-  return <div data-video-slot style={{ width: 720, aspectRatio: '16 / 9', borderRadius: 24, background: '#000', boxShadow: '0 10px 0 #0A0716', flex: 'none' }} />;
+  return <div data-video-slot style={{ position: 'absolute', left: 120, top: 20, width: 1040, height: 585, borderRadius: 20, background: '#000', boxShadow: '0 18px 60px rgba(0,0,0,.6)' }} />;
 }
 
 /**
@@ -304,7 +347,7 @@ function TvPlayer({ videoId, round, t }: { videoId: string | null; round: number
   const wanted = useRef<string | null>(null);
   const watcher = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const [muted, setMuted] = useState(false);
-  const [rect, setRect] = useState({ left: 56, top: 200, width: 720, height: 405 });
+  const [rect, setRect] = useState({ left: 120, top: 20, width: 1040, height: 585 });
 
   // Player auf den Platzhalter legen (Maße in Bühnen-Pixeln, unabhängig von der Fenstergröße)
   useLayoutEffect(() => {
@@ -408,10 +451,11 @@ function TvPlayer({ videoId, round, t }: { videoId: string | null; round: number
   }, [muted]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div ref={frame} aria-hidden={!active} style={{ position: 'absolute', ...rect, borderRadius: 24, overflow: 'hidden', opacity: active ? 1 : 0, pointerEvents: active ? undefined : 'none' }}>
+    <div ref={frame} aria-hidden={!active} style={{ position: 'absolute', ...rect, zIndex: 1, opacity: active ? 1 : 0, pointerEvents: active ? undefined : 'none' }}>
       {/* Klicks gehen an UP!, nicht an YouTube – sonst hielte ein Klick das Video an, statt den Ton einzuschalten */}
-      <div ref={box} style={{ width: '100%', height: '100%', pointerEvents: 'none' }} />
-      {active && muted && <button className="up-btn small" style={{ position: 'absolute', left: 16, bottom: 16 }}>{t('sound.on')}</button>}
+      <div ref={box} style={{ width: '100%', height: '100%', borderRadius: 20, overflow: 'hidden', pointerEvents: 'none' }} />
+      {/* neben dem Video, nicht darauf */}
+      {active && muted && <button className="up-btn small" style={{ position: 'absolute', left: -112, bottom: 0, width: 104, padding: '10px 6px', fontSize: 16, lineHeight: 1.15 }}>{t('sound.on')}</button>}
     </div>
   );
 }

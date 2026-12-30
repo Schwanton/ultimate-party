@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.102.0
+
+- **Guess the Clicks, großes Kino:** Das Video ist jetzt doppelt so groß und steht im Mittelpunkt. Der Rand leuchtet in den Farben des Videos, darunter laufen die Zeit als Balken, Titel und Frage. Gilt auch für „Höher oder tiefer“
+
 ## 0.101.0
 
 - **Guess the Clicks, Ton ohne ständiges Klicken:** Die Videos starten jetzt direkt mit Ton, auch wenn sie langsam laden. Verlangt der Browser einmal einen Klick auf den Fernseher-Bildschirm, gilt der für alle weiteren Videos im Spiel
