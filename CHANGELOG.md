@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.102.1
+
+- **Spielstände sind besser geschützt:** UP! hebt zu jedem Spiel mit Spielstand auch den vorigen Stand auf. Ist eine Datei nach einem Absturz oder Stromausfall beschädigt, geht es damit weiter, statt von vorn anzufangen
+
 ## 0.102.0
 
 - **Guess the Clicks, großes Kino:** Das Video ist jetzt doppelt so groß und steht im Mittelpunkt. Der Rand leuchtet in den Farben des Videos, darunter laufen die Zeit als Balken, Titel und Frage. Gilt auch für „Höher oder tiefer“

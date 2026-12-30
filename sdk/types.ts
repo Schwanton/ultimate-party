@@ -246,8 +246,8 @@ export interface GameContext {
    */
   readonly store: {
     get<T = unknown>(key: string): T | undefined;
-    /** undefined/null löscht den Eintrag */
-    set(key: string, value: unknown): void;
+    /** undefined/null löscht den Eintrag. false heißt: Der Eintrag gilt nur, bis UP! neu startet (z. B. Festplatte voll) */
+    set(key: string, value: unknown): boolean | void;
   };
 
   /** Ansicht für den großen Bildschirm setzen */
