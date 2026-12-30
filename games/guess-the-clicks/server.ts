@@ -31,6 +31,16 @@ export default {
     const videos: Video[] = [];
     let round = -1;
     const stats = new CardStats();
+    /** Joker „Doppelte Punkte“: jeder einmal pro Spiel. Gesetzt gilt für die laufende Runde, verbraucht erst mit einem Tipp. */
+    let jokers = new Set<string>();
+    const jokerUsed = new Set<string>();
+    const jokerState = (id: string) => (!isPlayer(id) ? null : jokerUsed.has(id) ? 'used' : jokers.has(id) ? 'set' : 'free');
+    /** Bei der Auflösung: Wer ohne Tipp geblieben ist, behält seinen Joker */
+    const playJokers = (tipped: (id: string) => boolean) => {
+      jokers = new Set([...jokers].filter(tipped));
+      jokers.forEach((id) => jokerUsed.add(id));
+    };
+    const mult = (id: string) => (jokers.has(id) ? 2 : 1);
     /** Höher oder tiefer: richtige Antworten in Folge */
     const streak = new Map<string, number>();
     const percent = (f: number) => localNumber(f * 100, ctx.lang, f > 0 && f < 0.0995 ? 1 : 0);
@@ -147,6 +157,7 @@ export default {
     function startHL() {
       phase = 'guess';
       picks = new Map();
+      jokers = new Set();
       timer = ctx.timer(Math.min(GUESS_TIME, 30), revealHL);
       sendHL();
     }
@@ -159,7 +170,7 @@ export default {
         picked: [...picks.keys()].filter(isPlayer).length, players: ids.length, deadline: timer!.deadline, duration: timer!.duration,
       });
       for (const id of members()) {
-        ctx.setPlayerView(id, { screen: 'hlGuess', input: !picks.has(id), aTitle: a.title, aViews: a.views, aId: a.id, bTitle: b.title, bId: b.id, pick: picks.get(id) ?? null, deadline: timer!.deadline, duration: timer!.duration });
+        ctx.setPlayerView(id, { screen: 'hlGuess', input: !picks.has(id), aTitle: a.title, aViews: a.views, aId: a.id, bTitle: b.title, bId: b.id, pick: picks.get(id) ?? null, joker: jokerState(id), deadline: timer!.deadline, duration: timer!.duration });
       }
     }
 
@@ -170,8 +181,9 @@ export default {
       // gleich viele Aufrufe: beide Antworten richtig
       const right: ('more' | 'less')[] = b.views > a.views ? ['more'] : b.views < a.views ? ['less'] : ['more', 'less'];
       const pts = HL_POINTS * hlMult();
+      playJokers((id) => picks.has(id));
       const winners = [...picks].filter(([id, p]) => isPlayer(id) && right.includes(p)).map(([id]) => id);
-      winners.forEach((id) => scores.add(id, pts));
+      winners.forEach((id) => scores.add(id, pts * mult(id)));
       for (const id of ids) {
         const n = winners.includes(id) ? (streak.get(id) ?? 0) + 1 : 0;
         streak.set(id, n);
@@ -181,16 +193,16 @@ export default {
         }
       }
       ctx.track('paar', {
-        n: round + 1, a: a.views, b: b.views, richtig: right, wahl: Object.fromEntries([...picks].filter(([id]) => isPlayer(id))), spieler: ids.length, stand: scores.snapshot(),
+        n: round + 1, a: a.views, b: b.views, richtig: right, wahl: Object.fromEntries([...picks].filter(([id]) => isPlayer(id))), joker: [...jokers], spieler: ids.length, stand: scores.snapshot(),
       });
       ctx.setHostView({
         screen: 'hlReveal', n: round + 1, total: ROUNDS, a: { id: a.id, title: a.title, views: a.views }, b: { id: b.id, title: b.title, views: b.views },
         more: [...picks].filter(([id, p]) => isPlayer(id) && p === 'more').map(([id]) => id), less: [...picks].filter(([id, p]) => isPlayer(id) && p === 'less').map(([id]) => id),
-        right, points: pts, startAt: Date.now() + 300,
+        right, points: pts, jokers: [...jokers], startAt: Date.now() + 300,
       });
       for (const id of members()) {
         const p = picks.get(id) ?? null;
-        ctx.setPlayerView(id, { screen: 'hlResult', pick: p, right: p ? right.includes(p) : null, views: b.views, aViews: a.views, points: p && right.includes(p) && isPlayer(id) ? pts : 0, doneAt: Date.now() + 3300 });
+        ctx.setPlayerView(id, { screen: 'hlResult', pick: p, right: p ? right.includes(p) : null, views: b.views, aViews: a.views, points: p && right.includes(p) && isPlayer(id) ? pts * mult(id) : 0, joker: jokers.has(id), doneAt: Date.now() + 3300 });
       }
       ctx.after(9, next);
     }
@@ -201,6 +213,7 @@ export default {
       sentAfter = new Map();
       guesses = new Map();
       drafts = new Map();
+      jokers = new Set();
       extendVotes = new Set();
       extensions = 0;
       timer = ctx.timer(GUESS_TIME, reveal, { grace: INPUT_GRACE });
@@ -220,7 +233,7 @@ export default {
     function guessView(id: string) {
       const v = videos[round];
       ctx.setPlayerView(id, {
-        screen: 'guess', input: !guesses.has(id), title: v.title, videoId: v.id, guess: guesses.get(id) ?? null,
+        screen: 'guess', input: !guesses.has(id), title: v.title, videoId: v.id, guess: guesses.get(id) ?? null, joker: jokerState(id),
         deadline: timer!.deadline, duration: timer!.duration,
         canExtend: isPlayer(id), wantsExtend: extendVotes.has(id), extendVotes: extendVotes.size, extendNeeded: extendNeeded(), extensions,
       });
@@ -243,7 +256,8 @@ export default {
       phase = 'reveal';
       const v = videos[round];
       const all = [...guesses.entries()].map(([playerId, guess]) => ({ playerId, guess }));
-      const scored = scoreRound(all.filter((e) => isPlayer(e.playerId)), v.views, MODE, LOOSE);
+      playJokers((id) => guesses.has(id));
+      const scored = scoreRound(all.filter((e) => isPlayer(e.playerId)), v.views, MODE, LOOSE).map((e) => ({ ...e, points: e.points * mult(e.playerId) }));
       scored.forEach((e) => { if (e.points) scores.add(e.playerId, e.points); });
       for (const e of scored) {
         if (v.views <= 0) break;
@@ -255,7 +269,7 @@ export default {
       ctx.track('video', {
         n: round + 1, video: v.id, aufrufe: v.views, veroeffentlicht: v.published, laenge: v.durationSec, verlaengert: extensions, gewartet: waited, spieler: ids.length,
         // Abstand statt der getippten Zahl: Faktor zu den echten Aufrufen
-        tipps: Object.fromEntries(scored.map((e) => [e.playerId, { faktor: v.views > 0 ? e.guess / v.views : null, platz: e.place, punkte: e.points, sekunden: sentAfter.get(e.playerId) ?? null }])),
+        tipps: Object.fromEntries(scored.map((e) => [e.playerId, { faktor: v.views > 0 ? e.guess / v.views : null, platz: e.place, punkte: e.points, joker: jokers.has(e.playerId), sekunden: sentAfter.get(e.playerId) ?? null }])),
         stand: scores.snapshot(),
       });
       // Zahlenstrahl: startet gleich, Handys zeigen ihr Ergebnis erst, wenn die echte Zahl zu sehen ist
@@ -266,14 +280,14 @@ export default {
       const doneAt = startAt + answerSeconds(v.views, shown, PLAN) * 1000;
       ctx.setHostView({
         screen: 'reveal', n: round + 1, total: ROUNDS, video: { id: v.id, title: v.title, channel: v.channel }, views: v.views,
-        entries: shown, winners, mode: MODE, plan: PLAN, crowd: members().length, startAt,
+        entries: shown, winners, jokers: [...jokers], mode: MODE, plan: PLAN, crowd: members().length, startAt,
       });
       for (const id of members()) {
         const mine = scored.find((e) => e.playerId === id);
         const guess = guesses.get(id) ?? null;
         ctx.setPlayerView(id, {
           screen: 'result', views: v.views, guess, won: winners.includes(id), mode: MODE,
-          points: mine?.points ?? null, exact: mine?.exact ?? false,
+          points: mine?.points ?? null, exact: mine?.exact ?? false, joker: jokers.has(id),
           factor: guess == null ? null : factor(guess, v.views), high: guess != null && guess > v.views,
           place: mine ? mine.place : null, of: scored.length, total: scores.get(id), doneAt,
         });
@@ -311,6 +325,13 @@ export default {
         if (phase === 'setup') void load();
       },
       onAction(id, action) {
+        if (phase === 'guess' && action?.type === 'joker' && isPlayer(id) && !jokerUsed.has(id)) {
+          if (action.on === false) jokers.delete(id);
+          else jokers.add(id);
+          if (HL) sendHL();
+          else guessView(id);
+          return;
+        }
         if (HL && phase === 'guess' && action?.type === 'hl' && (action.pick === 'more' || action.pick === 'less') && members().includes(id)) {
           picks.set(id, action.pick);
           sendHL();
@@ -362,6 +383,7 @@ export default {
         else ctx.setPlayerView(id, { screen: 'audienceWait' });
       },
       bot(_id, view) {
+        if (view.joker === 'free' && (view.guess === null || view.pick === null) && Math.random() < 0.2) return { type: 'joker', on: true };
         if (view.screen === 'hlGuess' && view.pick == null) return { type: 'hl', pick: Math.random() < 0.5 ? 'more' : 'less' };
         if (view.screen === 'guess' && view.guess == null) return { type: 'guess', value: Math.round(10 ** (1 + Math.random() * 8)) };
         return null;

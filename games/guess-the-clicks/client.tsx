@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ControllerViewProps, GameClientModule, HostViewProps, PlayerInfo, Translate } from '@up/sdk';
 import { Avatar, Confetti, Crown, HostHeader, HostTimer, PhoneTimer, PhoneWait, Podium, QrCode, Scoreboard, TextAnswer, sfx, useServerNow, vibrate, useDraft } from '@up/ui';
 import { Strahl } from './strahl';
@@ -24,6 +24,17 @@ function duration(sec: number) {
 }
 
 function Host(props: HostViewProps) {
+  const { view, t } = props;
+  const videoId: string | null = view.screen === 'guess' ? view.video.id : view.screen === 'hlGuess' ? view.b.id : null;
+  return (
+    <>
+      <TvPlayer videoId={videoId} round={view.n ?? 0} t={t} />
+      <HostScreen {...props} />
+    </>
+  );
+}
+
+function HostScreen(props: HostViewProps) {
   const { view, t, player, room } = props;
   const lang = room.lang;
   switch (view.screen) {
@@ -54,6 +65,8 @@ function Host(props: HostViewProps) {
           <p className="anim-up up-chip" style={{ fontSize: 22, maxWidth: 1000, lineHeight: 1.35, animationDelay: '.9s', padding: '10px 20px' }}>
             {view.hl ? t('hl.intro') : <>{t(`mode.${view.mode ?? 'best'}.intro`)}{view.loose && (view.mode === 'distance' || view.mode === 'bonus') ? ` ${t('mode.loose')}` : ''}</>}
           </p>
+          <p className="anim-up" style={{ fontSize: 22, maxWidth: 1000, lineHeight: 1.35, animationDelay: '1.3s' }}><JokerBadge /> {t('joker.intro')}</p>
+          <SoundHint t={t} />
         </div>
       );
     case 'guess': {
@@ -63,7 +76,7 @@ function Host(props: HostViewProps) {
         <>
           <HostHeader title={t('title')} color={RED} info={t('video', { n: view.n, total: view.total })} right={<HostTimer deadline={view.deadline} duration={view.duration} />} />
           <div style={{ flex: 1, display: 'flex', gap: 32, alignItems: 'center', minHeight: 0 }}>
-            <VideoPlayer id={v.id} t={t} />
+            <VideoSlot />
             <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
               <h1 style={{ fontSize: 30, lineHeight: 1.2, overflowWrap: 'anywhere' }}>{v.title}</h1>
               <p className="muted" style={{ fontSize: 19 }}>{v.channel}</p>
@@ -97,7 +110,7 @@ function Host(props: HostViewProps) {
             </div>
             <span className="display" style={{ fontSize: 44, fontWeight: 800, color: RED }}>VS</span>
             <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <VideoPlayer id={b.id} t={t} />
+              <VideoSlot />
               <p style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.25, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>{b.title}</p>
               <h2 className="display" style={{ fontSize: 30, color: 'var(--yellow)' }}>{t('hl.question')}</h2>
               <span className="up-chip" style={{ alignSelf: 'flex-start', fontSize: 17 }}>{t('guess.count', { n: view.picked, total: view.players })}</span>
@@ -133,6 +146,23 @@ function Host(props: HostViewProps) {
   return null;
 }
 
+/** kleines gelbes „×2“ */
+function JokerBadge({ size = 18 }: { size?: number }) {
+  return <b className="display" style={{ display: 'inline-block', background: 'var(--yellow)', color: '#110D24', borderRadius: size / 2.5, padding: `${size / 9}px ${size / 2.5}px`, fontSize: size, lineHeight: 1.1, fontWeight: 800 }}>×2</b>;
+}
+
+/** Handy: Joker „Doppelte Punkte“ – an- und abwählbar, solange die Zeit läuft; danach verbraucht */
+function JokerButton({ joker, t, send }: { joker?: 'free' | 'set' | 'used' | null; t: Translate; send: (a: any) => void }) {
+  if (!joker) return null;
+  if (joker === 'used') return <p className="muted" style={{ textAlign: 'center', fontSize: 14 }}>{t('joker.used')}</p>;
+  const on = joker === 'set';
+  return (
+    <button type="button" className={`up-btn full ${on ? '' : 'ghost'}`} aria-pressed={on} onClick={() => { vibrate(15); send({ type: 'joker', on: !on }); }} style={{ minHeight: 52, fontSize: 17 }}>
+      {on ? t('joker.on') : t('joker.ask')}
+    </button>
+  );
+}
+
 /** Höher oder tiefer: Aufrufe von Video B zählen hoch, dann wer richtig lag */
 function HostHL({ view, t, player, room }: HostViewProps) {
   const lang = room.lang;
@@ -146,7 +176,12 @@ function HostHL({ view, t, player, room }: HostViewProps) {
     return (
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: 16, borderRadius: 22, background: ok ? 'rgba(75,227,161,.15)' : 'var(--surface)', border: `3px solid ${ok ? 'var(--green)' : 'transparent'}`, opacity: done && !ok ? 0.45 : 1, transition: 'all .4s' }}>
         <span className="display" style={{ fontSize: 30, fontWeight: 800 }}>{key === 'more' ? `▲ ${t('hl.more')}` : `▼ ${t('hl.less')}`}</span>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>{ids.map((p) => <Avatar key={p.id} player={p} size={ids.length > 12 ? 34 : 46} />)}</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>{ids.map((p) => (
+          <span key={p.id} style={{ position: 'relative' }}>
+            <Avatar player={p} size={ids.length > 12 ? 34 : 46} />
+            {done && (view.jokers as string[]).includes(p.id) && <span className="anim-pop" style={{ position: 'absolute', right: -6, bottom: -4, display: 'flex' }}><JokerBadge size={ids.length > 12 ? 11 : 15} /></span>}
+          </span>
+        ))}</div>
         {ok && <b className="display anim-pop" style={{ fontSize: 26, color: 'var(--green)' }}>+{view.points}</b>}
       </div>
     );
@@ -234,7 +269,6 @@ function HostSetup({ view, t, setSecret }: HostViewProps) {
   );
 }
 
-/** YouTube-Player mit Ton. Blockiert der Browser Autoplay mit Ton, läuft das Video stumm und ein Klick schaltet den Ton ein. */
 let ytApi: Promise<any> | null = null;
 function loadYouTubeApi(): Promise<any> {
   const w = window as any;
@@ -251,68 +285,148 @@ function loadYouTubeApi(): Promise<any> {
   return ytApi;
 }
 
-function VideoPlayer({ id, t }: { id: string; t: Translate }) {
+/** Platzhalter: Hierhin legt sich der eine YouTube-Player (siehe TvPlayer). */
+function VideoSlot() {
+  return <div data-video-slot style={{ width: 720, aspectRatio: '16 / 9', borderRadius: 24, background: '#000', boxShadow: '0 10px 0 #0A0716', flex: 'none' }} />;
+}
+
+/**
+ * Ein einziger YouTube-Player für das ganze Spiel. Er bleibt zwischen den Runden bestehen und lädt nur das nächste
+ * Video, damit eine einmal erteilte Ton-Erlaubnis des Browsers für alle weiteren Videos gilt.
+ * Stumm geschaltet wird nur, wenn der Browser den Ton wirklich blockiert – nicht, wenn das Video bloß langsam lädt.
+ * `videoId` null = gerade kein Video (Player pausiert unsichtbar). `round` unterscheidet gleiche Videos.
+ */
+function TvPlayer({ videoId, round, t }: { videoId: string | null; round: number; t: Translate }) {
+  const frame = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const player = useRef<any>(null);
+  const ready = useRef(false);
+  const wanted = useRef<string | null>(null);
+  const watcher = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const [muted, setMuted] = useState(false);
+  const [rect, setRect] = useState({ left: 56, top: 200, width: 720, height: 405 });
+
+  // Player auf den Platzhalter legen (Maße in Bühnen-Pixeln, unabhängig von der Fenstergröße)
+  useLayoutEffect(() => {
+    const stage = frame.current?.offsetParent as HTMLElement | null;
+    const slot = stage?.querySelector<HTMLElement>('[data-video-slot]');
+    if (!stage || !slot) return;
+    const a = stage.getBoundingClientRect(), b = slot.getBoundingClientRect();
+    const k = a.width / stage.offsetWidth || 1;
+    const r = { left: Math.round((b.left - a.left) / k), top: Math.round((b.top - a.top) / k), width: slot.offsetWidth, height: slot.offsetHeight };
+    setRect((old) => (old.left === r.left && old.top === r.top && old.width === r.width && old.height === r.height ? old : r));
+  });
+
+  const playMuted = () => {
+    clearInterval(watcher.current);
+    player.current?.mute?.();
+    player.current?.playVideo?.();
+    setMuted(true);
+  };
+
+  const playLoud = () => {
+    const p = player.current;
+    if (!ready.current || !p) return;
+    setMuted(false);
+    p.unMute();
+    p.setVolume(70);
+    p.playVideo();
+    // Beobachten: Laden (3) ist in Ordnung. Nur wenn das Video stehen bleibt, blockiert der Browser den Ton.
+    clearInterval(watcher.current);
+    const patience = (navigator as any).userActivation?.hasBeenActive ? 12 : 6;
+    let ticks = 0, stuck = 0;
+    watcher.current = setInterval(() => {
+      const state = p.getPlayerState?.();
+      if (state === 1 && p.isMuted?.()) p.unMute();
+      stuck = state === 1 || state === 3 || state === 0 ? 0 : stuck + 1;
+      if (stuck >= patience) playMuted();
+      else if (++ticks > 40) clearInterval(watcher.current);
+    }, 500);
+  };
+
+  const active = videoId != null;
   useEffect(() => {
-    let cancelled = false;
+    wanted.current = videoId;
+    if (!videoId) {
+      clearInterval(watcher.current);
+      setMuted(false);
+      if (ready.current) player.current.pauseVideo();
+      return;
+    }
+    if (player.current) {
+      if (ready.current) {
+        player.current.loadVideoById(videoId);
+        playLoud();
+      }
+      return;
+    }
     void loadYouTubeApi().then((YT) => {
-      if (cancelled || !box.current) return;
+      if (player.current || !box.current) return;
       const el = document.createElement('div');
       box.current.innerHTML = '';
       box.current.appendChild(el);
       player.current = new YT.Player(el, {
-        videoId: id, width: '100%', height: '100%', host: 'https://www.youtube-nocookie.com',
-        playerVars: { autoplay: 1, controls: 0, loop: 1, playlist: id, modestbranding: 1, rel: 0, playsinline: 1, iv_load_policy: 3 },
+        videoId, width: '100%', height: '100%', host: 'https://www.youtube-nocookie.com',
+        playerVars: { autoplay: 1, controls: 0, modestbranding: 1, rel: 0, playsinline: 1, iv_load_policy: 3 },
         events: {
-          onReady: (e: any) => {
-            e.target.setVolume(70);
-            e.target.unMute();
-            e.target.playVideo();
-            // Prüfen, ob der Browser Ton erlaubt hat – sonst stumm weiterspielen
-            setTimeout(() => {
-              if (cancelled) return;
-              const state = e.target.getPlayerState?.();
-              if (state !== 1 || e.target.isMuted?.()) {
-                e.target.mute();
-                e.target.playVideo();
-                setMuted(true);
-              }
-            }, 1500);
+          onReady: () => {
+            if (!player.current) return;
+            ready.current = true;
+            if (!wanted.current) return player.current.pauseVideo();
+            if (wanted.current !== videoId) player.current.loadVideoById(wanted.current);
+            playLoud();
           },
+          // Endlosschleife
+          onStateChange: (e: any) => {
+            if (e.data === 0 && wanted.current) {
+              player.current?.seekTo?.(0);
+              player.current?.playVideo?.();
+            }
+          },
+          onAutoplayBlocked: () => { if (ready.current && wanted.current) playMuted(); },
         },
       });
     });
-    return () => {
-      cancelled = true;
-      try { player.current?.destroy?.(); } catch { /* egal */ }
-    };
-  }, [id]);
+  }, [videoId, round]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => () => {
+    clearInterval(watcher.current);
+    try { player.current?.destroy?.(); } catch { /* egal */ }
+    player.current = null;
+    ready.current = false;
+  }, []);
+
+  // Blockiert: ein Klick oder Tastendruck irgendwo schaltet den Ton ein
   useEffect(() => {
     if (!muted) return;
-    const unmute = () => {
-      player.current?.unMute?.();
-      player.current?.playVideo?.();
-      setMuted(false);
-    };
-    window.addEventListener('pointerdown', unmute, { once: true });
-    window.addEventListener('keydown', unmute, { once: true });
+    window.addEventListener('pointerdown', playLoud);
+    window.addEventListener('keydown', playLoud);
     return () => {
-      window.removeEventListener('pointerdown', unmute);
-      window.removeEventListener('keydown', unmute);
+      window.removeEventListener('pointerdown', playLoud);
+      window.removeEventListener('keydown', playLoud);
     };
-  }, [muted]);
+  }, [muted]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
-    <div style={{ position: 'relative', width: 720, aspectRatio: '16 / 9', borderRadius: 24, overflow: 'hidden', background: '#000', boxShadow: '0 10px 0 #0A0716', flex: 'none' }}>
-      <div ref={box} style={{ width: '100%', height: '100%' }} />
-      {muted && (
-        <button onClick={() => { player.current?.unMute?.(); setMuted(false); }} className="up-btn small" style={{ position: 'absolute', left: 16, bottom: 16 }}>
-          {t('sound.on')}
-        </button>
-      )}
+    <div ref={frame} aria-hidden={!active} style={{ position: 'absolute', ...rect, borderRadius: 24, overflow: 'hidden', opacity: active ? 1 : 0, pointerEvents: active ? undefined : 'none' }}>
+      {/* Klicks gehen an UP!, nicht an YouTube – sonst hielte ein Klick das Video an, statt den Ton einzuschalten */}
+      <div ref={box} style={{ width: '100%', height: '100%', pointerEvents: 'none' }} />
+      {active && muted && <button className="up-btn small" style={{ position: 'absolute', left: 16, bottom: 16 }}>{t('sound.on')}</button>}
     </div>
   );
+}
+
+/** Vor dem ersten Video: Der Browser erlaubt Ton erst nach einem Klick auf dem TV-Bildschirm */
+function SoundHint({ t }: { t: Translate }) {
+  const [ok, setOk] = useState(() => sfx.unlocked);
+  useEffect(() => {
+    const check = () => setOk(sfx.unlocked);
+    check();
+    const off = sfx.subscribe(check);
+    return () => void off();
+  }, []);
+  if (ok || (navigator as any).userActivation?.hasBeenActive) return null;
+  return <p className="anim-pop" style={{ fontSize: 22, fontWeight: 700, color: 'var(--yellow)' }}>{t('sound.hint')}</p>;
 }
 
 interface Entry { playerId: string; guess: number; points: number; place: number }
@@ -331,7 +445,9 @@ function HostReveal({ view, t, player, room }: HostViewProps) {
   const mode: string = view.mode ?? 'best';
   const winnerEntries = entries.filter((e) => winners.has(e.playerId));
   const winnerNames = winnerEntries.map((e) => player(e.playerId)!.name);
-  const top = winnerEntries[0]?.points ?? 0;
+  // gleich nah, aber nur einer mit Joker: dann ist die einfache Punktzahl gemeint, die Joker stehen darunter
+  const top = winnerEntries.length ? Math.min(...winnerEntries.map((e) => e.points)) : 0;
+  const jokerNames = (view.jokers as string[]).map((id) => player(id)?.name).filter(Boolean).join(', ');
   return (
     <>
       <HostHeader title={t('title')} color={RED} info={t('video', { n: view.n, total: view.total })} />
@@ -357,7 +473,10 @@ function HostReveal({ view, t, player, room }: HostViewProps) {
                   )}
                 </div>
               )}
-              {(phase === 'done' || phase === 'all') && mode !== 'best' && (
+              {(phase === 'done' || phase === 'all') && jokerNames && (
+                <span className="anim-pop" style={{ fontSize: 15, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><JokerBadge size={13} /> {jokerNames}</span>
+              )}
+              {(phase === 'done' || phase === 'all') && !jokerNames && mode !== 'best' && (
                 <span className="muted anim-fade" style={{ fontSize: 14 }}>{t(`mode.${mode}.short`)}</span>
               )}
             </div>
@@ -436,6 +555,7 @@ function Controller({ view, t, send, me, room }: ControllerViewProps) {
           <span className="up-label">{t('guess.title')}</span>
           <Keypad key={view.videoId} lang={lang} t={t} initial={view.guess} locked={false} onSubmit={(n) => send({ type: 'guess', value: n })}
             onDraft={(n) => send({ type: 'guessDraft', draft: true, value: n })} deadline={view.deadline} />
+          <JokerButton joker={view.joker} t={t} send={send} />
           {view.canExtend && (
             <button type="button" className={`up-btn full ${view.wantsExtend ? 'cyan' : 'ghost'}`} aria-pressed={view.wantsExtend}
               onClick={() => send({ type: 'extend', on: !view.wantsExtend })} style={{ minHeight: 52, fontSize: 17 }}>
@@ -464,6 +584,7 @@ function Controller({ view, t, send, me, room }: ControllerViewProps) {
               {view.points > 0 ? `+${view.points}` : '0'} {view.points === 1 ? t('point') : t('points')}
             </p>
           )}
+          {view.joker && <p style={{ fontSize: 16, fontWeight: 700 }}><JokerBadge size={15} /> {t('joker.result')}</p>}
           <p className="muted" style={{ fontSize: 16 }}>{t('reveal.views')}</p>
           <p className="display" style={{ fontSize: 40, fontWeight: 800, color: 'var(--yellow)' }}>{fmt(view.views, lang)}</p>
           {view.guess != null && <p style={{ fontSize: 18 }}>{t('guess.yours')}: <b>{fmt(view.guess, lang)}</b></p>}
@@ -498,6 +619,7 @@ function Controller({ view, t, send, me, room }: ControllerViewProps) {
               </button>
             ))}
           </div>
+          <JokerButton joker={view.joker} t={t} send={send} />
           {view.pick && <p className="muted" style={{ textAlign: 'center' }}>{t('guess.change')}</p>}
         </>
       );
@@ -509,6 +631,7 @@ function Controller({ view, t, send, me, room }: ControllerViewProps) {
           <Avatar player={me} size={100} />
           <h1 style={{ fontSize: 30 }}>{view.pick == null ? t('lookAtTv') : view.right ? t('hl.right') : t('hl.wrong')}</h1>
           {view.points > 0 && <p className="display anim-pop" style={{ fontSize: 34, fontWeight: 800, color: 'var(--green)' }}>+{view.points}</p>}
+          {view.joker && <p style={{ fontSize: 16, fontWeight: 700 }}><JokerBadge size={15} /> {t('joker.result')}</p>}
           <p className="muted" style={{ fontSize: 16 }}>{t('reveal.views')}</p>
           <p className="display" style={{ fontSize: 36, fontWeight: 800, color: 'var(--yellow)' }}>{fmt(view.views, lang)}</p>
         </div>

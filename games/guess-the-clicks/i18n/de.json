@@ -95,5 +95,11 @@
   "card.treffer.text": "richtig getippt",
   "card.lauf.title": "Lauf",
   "card.lauf.big": "{n} in Folge",
-  "card.lauf.text": "richtig getippt"
+  "card.lauf.text": "richtig getippt",
+  "sound.hint": "🔊 Klickt einmal auf diesen Bildschirm, dann laufen alle Videos mit Ton.",
+  "joker.intro": "Einmal im Spiel könnt ihr am Handy doppelte Punkte setzen.",
+  "joker.ask": "×2 Doppelte Punkte setzen (1-mal im Spiel)",
+  "joker.on": "×2 Doppelte Punkte gesetzt ✓",
+  "joker.used": "Doppelte Punkte schon eingesetzt",
+  "joker.result": "Doppelte Punkte eingesetzt"
 }

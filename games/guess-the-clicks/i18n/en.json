@@ -95,5 +95,11 @@
   "card.treffer.text": "guessed right",
   "card.lauf.title": "On a roll",
   "card.lauf.big": "{n} in a row",
-  "card.lauf.text": "guessed right"
+  "card.lauf.text": "guessed right",
+  "sound.hint": "🔊 Click this screen once and all videos will play with sound.",
+  "joker.intro": "Once per game you can play double points on your phone.",
+  "joker.ask": "×2 Play double points (once per game)",
+  "joker.on": "×2 Double points set ✓",
+  "joker.used": "Double points already used",
+  "joker.result": "Double points played"
 }

@@ -2,6 +2,11 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.101.0
+
+- **Guess the Clicks, Ton ohne ständiges Klicken:** Die Videos starten jetzt direkt mit Ton, auch wenn sie langsam laden. Verlangt der Browser einmal einen Klick auf den Fernseher-Bildschirm, gilt der für alle weiteren Videos im Spiel
+- **Guess the Clicks, doppelte Punkte:** Jeder kann einmal im Spiel am Handy „×2 Doppelte Punkte“ setzen und bekommt in dieser Runde doppelt so viele Punkte. Solange die Zeit läuft, könnt ihr es euch anders überlegen. Wer gesetzt hat, seht ihr erst bei der Auflösung
+
 ## 0.100.0
 
 - **Eigene Fragen schreiben:** In der Lobby gibt es am Handy den neuen Knopf „Fragen schreiben“. Alle können mitmachen, bei Mic Drop, Wer war's?, Montagsmaler, Vernissage, Mainstream und Hochstapler
