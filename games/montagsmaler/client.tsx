@@ -13,6 +13,14 @@ const TEAM = [
 /** Farben auf dem Handy (Nummern aus DRAW_COLORS): Schwarz, Pink, Rot, Orange, Gelb, Grün, Blau, Braun */
 const PALETTE = [0, 1, 4, 5, 3, 6, 7, 9];
 const CHECK = 'M5 12l5 5L20 7';
+/** Schwierigkeit: leicht grün, mittel gelb, schwer rot (überall gleich: Wortauswahl, Rahmen ums Bild, Schild) */
+const LEVELS = [
+  { color: '#4BE3A1', dark: '#23A872' },
+  { color: '#FFD447', dark: '#C79E1A' },
+  { color: '#FF5A5F', dark: '#B3262E' },
+];
+const levelOf = (n: unknown) => Math.max(1, Math.min(3, Number(n) || 2));
+const levelFrame = (n: unknown, width: number) => `0 0 0 ${width}px ${LEVELS[levelOf(n) - 1].color}`;
 
 type Player = (id: string) => PlayerInfo | undefined;
 
@@ -26,6 +34,20 @@ function Icon({ d, size = 24, color = 'currentColor', width = 2.4 }: { d: string
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={d} />
     </svg>
+  );
+}
+
+/** Schild „●●○ Mittel“: Die Punkte zeigen die Stufe auch ohne Farben */
+function LevelTag({ t, level, size = 13, style }: { t: Translate; level: unknown; size?: number; style?: CSSProperties }) {
+  const n = levelOf(level);
+  const dot = Math.round(size * 0.55);
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: size * 0.45, fontSize: size, fontWeight: 800, lineHeight: 1.2, background: LEVELS[n - 1].color, color: '#110D24', padding: `${(size * 0.2).toFixed(1)}px ${(size * 0.7).toFixed(1)}px`, borderRadius: 999, whiteSpace: 'nowrap', flex: 'none', ...style }}>
+      <span aria-hidden="true" style={{ display: 'inline-flex', gap: dot * 0.35 }}>
+        {[1, 2, 3].map((i) => <span key={i} style={{ width: dot, height: dot, borderRadius: '50%', boxSizing: 'border-box', border: `${Math.max(1.5, size * 0.09)}px solid #110D24`, background: i <= n ? '#110D24' : 'transparent' }} />)}
+      </span>
+      {t(`pick.level${n}`)}
+    </span>
   );
 }
 
@@ -196,10 +218,10 @@ function HostPick({ view, t, player, roundInfo }: HostViewProps & { roundInfo?: 
           <p className="muted" style={{ fontSize: 24 }}>{t('pick.choosing')}</p>
         </div>
         <div style={{ display: 'flex', gap: 16 }}>
-          {[['#4BE3A1', '#23A872', -6, 0], ['#FFD447', '#C79E1A', 0, -12], [PINK, PINK_D, 6, 0]].map(([bg, sh, rot, ty], i) => (
+          {[[-6, 0], [0, -12], [6, 0]].map(([rot, ty], i) => (
             <span key={i} className="display" style={{
-              width: 120, height: 150, borderRadius: 18, background: bg as string, boxShadow: `0 6px 0 ${sh}`, display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontWeight: 800, fontSize: 54, color: i === 2 ? '#fff' : '#110D24', transform: `rotate(${rot}deg) translateY(${ty}px)`,
+              width: 120, height: 150, borderRadius: 18, background: LEVELS[i].color, boxShadow: `0 6px 0 ${LEVELS[i].dark}`, display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontWeight: 800, fontSize: 54, color: '#110D24', transform: `rotate(${rot}deg) translateY(${ty}px)`,
               animation: `upFloat 2.4s ease-in-out ${(-0.5 * i).toFixed(1)}s infinite`,
             }}>?</span>
           ))}
@@ -289,7 +311,10 @@ function HostDraw({ view, t, player, roundInfo }: HostViewProps & { roundInfo?: 
 
         {/* Zeichnung */}
         <section style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-          <LiveDrawing strokes={view.strokes} round={view.round} size={500} style={{ boxShadow: `0 0 0 4px ${steal ? '#FF3B4E' : view.team ? TEAM[view.drawingTeam].color : 'var(--surface-2)'}, 0 0 40px rgba(232,51,111,.25)` }} />
+          <div style={{ position: 'relative', display: 'flex' }}>
+            <LiveDrawing strokes={view.strokes} round={view.round} size={500} style={{ boxShadow: `${levelFrame(view.level, 8)}, 0 0 44px ${LEVELS[levelOf(view.level) - 1].color}55` }} />
+            <LevelTag t={t} level={view.level} size={22} style={{ position: 'absolute', left: 22, top: -20 }} />
+          </div>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14 }}>
             <Slots slots={view.slots} />
             <span className="faint" style={{ fontSize: 16, fontWeight: 700 }}>{view.slots.filter((s: string) => s !== ' ' && s !== '-').length}</span>
@@ -379,11 +404,11 @@ function HostReveal({ view, t, player, roundInfo }: HostViewProps & { roundInfo?
       <div style={{ flex: 1, display: 'flex', gap: 40, minHeight: 0, position: 'relative' }}>
         <EmoteLayer emotes={view.emotes} player={player} />
         <section style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 }}>
-          <Drawing strokes={view.strokes} size={420} style={{ transform: 'rotate(-2deg)', boxShadow: '0 10px 0 #0A0716' }} />
+          <Drawing strokes={view.strokes} size={420} style={{ transform: 'rotate(-2deg)', boxShadow: `${levelFrame(view.level, 6)}, 0 16px 0 #0A0716` }} />
           {drawer && <span className="muted" style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 19, fontWeight: 700 }}><Avatar player={drawer} size={36} />{t('reveal.by', { name: drawer.name })}</span>}
         </section>
         <section style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-          <p className="muted" style={{ fontSize: 20, fontWeight: 700 }}>{t('reveal.was')}</p>
+          <p className="muted" style={{ fontSize: 20, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 14 }}>{t('reveal.was')}<LevelTag t={t} level={view.level} size={18} /></p>
           <h1 className="display anim-pop" style={{ fontSize: Math.min(86, Math.floor(1100 / Math.max(1, String(view.word ?? '').length))), lineHeight: 0.95, color: 'var(--yellow)', textShadow: '0 0 30px rgba(255,212,71,.45)', marginBottom: 6, overflowWrap: 'break-word' }}>{view.word}</h1>
           {banner && (
             <div className="display" style={{ fontSize: 34, fontWeight: 800, color: view.stolenBy != null ? TEAM[view.stolenBy].color : view.teamWon ? TEAM[view.drawingTeam].color : 'var(--muted)' }}>
@@ -644,7 +669,7 @@ function DrawPad({ view, t, send }: ControllerViewProps) {
   return (
     <div ref={boxRef} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <svg ref={svgRef} viewBox="0 0 1000 1000" width={size} height={size} aria-label={t('draw.label')}
-        style={{ alignSelf: 'center', background: '#FFFDF7', borderRadius: 22, touchAction: 'none', display: 'block', userSelect: 'none', WebkitUserSelect: 'none', opacity: active ? 1 : 0.7 } as CSSProperties}
+        style={{ alignSelf: 'center', background: '#FFFDF7', borderRadius: 22, boxShadow: levelFrame(view.level, 4), touchAction: 'none', display: 'block', userSelect: 'none', WebkitUserSelect: 'none', opacity: active ? 1 : 0.7 } as CSSProperties}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         {all.map((s, i) => (
           <path key={i} d={strokePath(s.p)} fill="none" stroke={DRAW_COLORS[s.c]} strokeWidth={DRAW_WIDTHS[s.w]} strokeLinecap="round" strokeLinejoin="round" />
@@ -690,7 +715,7 @@ function DrawScreen(props: ControllerViewProps) {
       <PhoneTimer deadline={view.deadline} duration={view.duration} hurryText={steal ? undefined : t('timer.hurry')} />
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)', letterSpacing: '.08em', textTransform: 'uppercase' }}>{t('draw.label')}</span>
+          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)', letterSpacing: '.08em', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 8, marginBottom: 3 }}>{t('draw.label')}<LevelTag t={t} level={view.level} size={12} style={{ letterSpacing: 0, textTransform: 'none' }} /></span>
           {/* Absichtlich klein und unauffällig, wie bei der Wortauswahl */}
           <span style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.2, overflowWrap: 'anywhere' }}>{view.word}</span>
         </div>
@@ -796,7 +821,7 @@ function GuessScreen({ view, t, send, player }: ControllerViewProps) {
   const rest = (guessing ? 150 : 95) + (view.steal ? 28 : 0);
   // Viel Platz (Tastatur zu): Emotes als Zeile unter dem Bild; wenig Platz: Emotes als Spalte daneben
   const roomy = vh - rest - 50 >= boxW;
-  const size = roomy ? boxW : Math.max(140, Math.min(boxW - 52, vh - rest));
+  const size = roomy ? boxW : Math.max(140, Math.min(boxW - 56, vh - rest));
   const drawer = player(view.drawerId);
   const guesses = (view.guesses ?? []) as { text: string; close: boolean }[];
 
@@ -812,10 +837,11 @@ function GuessScreen({ view, t, send, player }: ControllerViewProps) {
     <div ref={boxRef} style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: -6 }}>
       <PhoneTimer deadline={view.deadline} duration={view.duration} />
       {view.steal && guessing && <p role="status" className="display" style={{ fontWeight: 800, fontSize: 18, color: '#FF8A8E', lineHeight: 1.2 }}>{t('steal.you')}</p>}
-      <div style={{ display: 'flex', flexDirection: roomy ? 'column' : 'row', gap: 6 }}>
+      <div style={{ display: 'flex', flexDirection: roomy ? 'column' : 'row', gap: 10 }}>
         <div style={{ position: 'relative', flex: 'none', alignSelf: 'flex-start' }}>
-          <LiveDrawing strokes={view.strokes} round={view.round} size={size} style={{ borderRadius: 16 }} />
+          <LiveDrawing strokes={view.strokes} round={view.round} size={size} style={{ borderRadius: 16, boxShadow: levelFrame(view.level, 4) }} />
           <span style={{ position: 'absolute', left: 6, top: 6, fontSize: 11, fontWeight: 800, background: PINK, color: '#fff', padding: '2px 7px', borderRadius: 999, letterSpacing: '.06em' }}>{t('guess.live')}</span>
+          <LevelTag t={t} level={view.level} size={11} style={{ position: 'absolute', left: 6, top: 28 }} />
           {drawer && (
             <span style={{ position: 'absolute', right: 6, top: 6, display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, background: 'rgba(17,13,36,.75)', color: '#fff', padding: '2px 8px 2px 2px', borderRadius: 999, maxWidth: '60%' }}>
               <Avatar player={drawer} size={20} /><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{drawer.name}</span>
@@ -876,7 +902,7 @@ function SolvedScreen({ view, t, player, send }: ControllerViewProps) {
           {view.word && <span style={{ fontSize: 11, fontWeight: 600, opacity: 0.55, overflowWrap: 'anywhere' }}>{view.word}</span>}
         </span>
       </div>
-      <LiveDrawing strokes={view.strokes} round={view.round} size={size} style={{ alignSelf: 'center', borderRadius: 22 }} />
+      <LiveDrawing strokes={view.strokes} round={view.round} size={size} style={{ alignSelf: 'center', borderRadius: 22, boxShadow: levelFrame(view.level, 4) }} />
       {view.feed?.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)', letterSpacing: '.08em', textTransform: 'uppercase' }}>{t('solved.other')}</span>
@@ -1146,7 +1172,6 @@ function PhoneGallery({ view, t, player, me, send }: ControllerViewProps) {
 }
 
 function PickScreen({ view, t, send }: ControllerViewProps) {
-  const colors = [['#4BE3A1', '#23A872', '#110D24'], ['#FFD447', '#C79E1A', '#110D24'], [PINK, PINK_D, '#fff']];
   return (
     <>
       <PhoneTimer deadline={view.deadline} duration={view.duration} />
@@ -1156,10 +1181,10 @@ function PickScreen({ view, t, send }: ControllerViewProps) {
       </div>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 16 }}>
         {(view.words as { i: number; word: string; level: number; points: number }[]).map((w, k) => {
-          const [bg, sh, fg] = colors[Math.max(0, Math.min(2, w.level - 1))];
+          const { color, dark } = LEVELS[levelOf(w.level) - 1];
           return (
             <button key={w.i} type="button" onClick={() => send({ type: 'pick', i: w.i })} className="anim-pop"
-              style={{ minHeight: 112, border: 0, borderRadius: 22, background: bg, color: fg, boxShadow: `0 6px 0 ${sh}`, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: 6, padding: '0 22px', textAlign: 'left', animationDelay: `${k * 0.08}s` }}>
+              style={{ minHeight: 112, border: 0, borderRadius: 22, background: color, color: '#110D24', boxShadow: `0 6px 0 ${dark}`, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: 6, padding: '0 22px', textAlign: 'left', animationDelay: `${k * 0.08}s` }}>
               <span style={{ fontSize: 14, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>{t(`pick.level${w.level}`)}</span>
               {/* Absichtlich klein: Wer daneben sitzt, soll die Begriffe nicht mitlesen können */}
               <span style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.2, overflowWrap: 'anywhere' }}>{w.word}</span>

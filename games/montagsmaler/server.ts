@@ -430,13 +430,13 @@ export default {
         case 'draw':
         case 'steal':
           return {
-            screen: 'draw', ...common(), phase, drawerId: drawer, drawingTeam, strokes, slots: slots(false), letters: slots(true).length,
+            screen: 'draw', ...common(), phase, drawerId: drawer, drawingTeam, level: word?.level ?? 2, strokes, slots: slots(false), letters: slots(true).length,
             feed, toast, emotes, solvedIds: solved.map((s) => s.id), members, scores: scores.snapshot(), reports: reporters.size,
             deadline: timer?.deadline, duration: timer?.duration, stolenBy, teamWon,
           };
         case 'reveal':
           return {
-            screen: 'reveal', ...common(), word: word?.word, strokes, drawerId: drawer, drawingTeam,
+            screen: 'reveal', ...common(), word: word?.word, level: word?.level ?? 2, strokes, drawerId: drawer, drawingTeam,
             solved, missed: (teamMode ? [] : members.filter((id) => id !== drawer && connected(id) && !hasSolved(id))),
             drawerPoints: revealView.drawerPoints, cheat: revealView.cheat, stolenBy, teamWon, emotes,
           };
@@ -465,7 +465,7 @@ export default {
         case 'draw':
         case 'steal': {
           const timing = { deadline: timer?.deadline, duration: timer?.duration };
-          const shared = { ...base, ...timing, phase, round, strokes, drawerId: drawer, drawingTeam, stolenBy, teamWon };
+          const shared = { ...base, ...timing, phase, round, level: word?.level ?? 2, strokes, drawerId: drawer, drawingTeam, stolenBy, teamWon };
           if (id === drawer) {
             return { screen: 'draw', ...shared, input: phase === 'draw', word: word?.word, solved: solved.length, total: present(guessers()).length || members.length - 1 };
           }

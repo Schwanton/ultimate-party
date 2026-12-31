@@ -2,6 +2,10 @@
 
 Neue Versionen werden in der TV-Lobby angezeigt und lassen sich mit einem Klick installieren.
 
+## 0.103.0
+
+- **Montagsmaler, wie schwer ist das Wort?** Beim Raten seht ihr jetzt, ob ein leichtes, mittleres oder schweres Wort gemalt wird: Der Rahmen ums Bild leuchtet grün, gelb oder rot, dazu steht die Stufe auf einem Schild mit ein bis drei Punkten. Auf dem Fernseher und auf allen Handys
+
 ## 0.102.1
 
 - **Spielstände sind besser geschützt:** UP! hebt zu jedem Spiel mit Spielstand auch den vorigen Stand auf. Ist eine Datei nach einem Absturz oder Stromausfall beschädigt, geht es damit weiter, statt von vorn anzufangen

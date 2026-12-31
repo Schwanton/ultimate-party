@@ -13,7 +13,7 @@
   "tags": ["draw", "guess"],
   "sdkVersion": 1,
   "contentFields": ["word"],
-  "version": "1.4.0",
+  "version": "1.5.0",
   "author": "UP!",
   "write": {
     "field": "word",
